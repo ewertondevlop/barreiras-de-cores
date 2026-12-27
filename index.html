@@ -10,6 +10,8 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- SDK stat.io (Start.io) para compilação HTML5/Sketchware -->
+<script type="text/javascript" src="https://startappservice.com/startapp.js"></script>
 <style>
 :root{
   --bg0:#05030f; --bg1:#0d0926; --surface:rgba(19,12,44,.92); --surface2:rgba(28,18,62,.85);
@@ -303,6 +305,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(61,255,136,.5);animation:starPop .5s both}
 #pay-success .ok svg.ic{width:34px;height:34px}
 #pay-success b{font-family:var(--disp);font-size:20px;color:var(--green)}
+#pay-success-txt{font-family:var(--disp);font-size:20px;color:var(--green)}
 #modal-ad{z-index:80}
 .ad-box{width:min(94vw,400px);background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:panelIn .35s both}
 .ad-tag{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--dim);border-bottom:1px solid var(--line2)}
@@ -386,7 +389,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-help" class="btn ghost"><svg class="ic"><use href="#i-help"/></svg>AJUDA</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v1.1</p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v1.2</p>
   </div>
 </section>
 
@@ -417,7 +420,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </header>
   <div id="shop-scroll" class="scroll">
     <h3 class="shop-sec"><svg class="ic"><use href="#i-gem"/></svg>PACOTES DE DIAMANTES</h3>
-    <p class="shop-note">Pagamento via <b>PIX</b> ou <b>compra nativa da Play Store</b> — provedor ainda em definição. O fluxo abaixo é uma <b>simulação</b> pronta para receber a integração real.</p>
+    <p class="shop-note">Pagamento via <b>PIX</b> ou <b>compra nativa da Play Store</b>. O fluxo abaixo é uma <b>simulação</b> pronta para receber a integração real.</p>
     <div class="pack"><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>100 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Punhado de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p100">R$ 4,90</button></div>
     <div class="pack"><span class="tag">+10% BÔNUS</span><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>550 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Baú de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p550">R$ 19,90</button></div>
     <div class="pack"><span class="tag">MELHOR VALOR</span><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>1.500 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Cofre de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p1500">R$ 49,90</button></div>
@@ -489,11 +492,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="reason" id="dead-reason"></div>
       <div class="big-score" id="dead-score">0</div>
       <span class="rec-chip" id="dead-rec">★ NOVO RECORDE!</span>
-      <button id="btn-revive-ad" class="btn primary"><svg class="ic"><use href="#i-play"/></svg><span>CONTINUAR<span class="sub">VER ANÚNCIO · 1× POR PARTIDA</span></span></button>
+      <button id="btn-revive-ad" class="btn primary"><svg class="ic"><use href="#i-play"/></svg><span>CONTINUAR<span class="sub">VER ANÚNCIO stat.io · 1× POR PARTIDA</span></span></button>
       <button id="btn-revive-gem" class="btn ghost" style="border-color:rgba(33,230,255,.4);color:var(--cyan)"><svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>REVIVER · 30 💎</button>
       <button id="btn-restart-d" class="btn ghost"><svg class="ic"><use href="#i-restart"/></svg>RECOMEÇAR</button>
       <button id="btn-quit-d" class="linkbtn">VOLTAR AO MAPA</button>
-      <p class="note">O revive por anúncio depende da disponibilidade de anúncios.</p>
+      <p class="note">O revive por anúncio depende da disponibilidade de anúncios stat.io.</p>
     </div>
   </div>
 
@@ -566,7 +569,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <span id="ad-timer">Fechar em 3s…</span>
       <button id="ad-close" class="btn primary small" style="display:none">FECHAR ✕</button>
       <button id="ad-cancel" class="linkbtn" style="align-self:center;display:none">pular sem recompensa</button>
-      <p class="ad-note">No aplicativo Android este espaço é um anúncio real do Appodeal.<br>Aqui no navegador é apenas uma demonstração.</p>
+      <p class="ad-note">No aplicativo Android este espaço é um anúncio real do stat.io (Start.io).<br>Aqui no navegador é apenas uma demonstração.</p>
     </div>
   </div>
 </div>
@@ -578,7 +581,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 (function(){
 'use strict';
 /* ================================================================
-   BARREIRAS DE CORES v1.1 — Appodeal automático + GitHub Pages
+   BARREIRAS DE CORES v1.2 — stat.io (Start.io) automático + Sketchware
+   ID do App: 211279041
    ================================================================ */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const TAU=Math.PI*2;
@@ -656,12 +660,174 @@ const Music={timer:null,next:0,bar:0,
 };
 
 /* ================================================================
-   ANÚNCIOS — 100% AUTOMÁTICO
-   • Dentro do app Sketchware: detecta a ponte "Android", usa Appodeal
-     (interstitial ao perder + premiado no revive). Sem nenhuma tela
-     de configuração: inicializa, pré-carrega e mostra sozinho.
-   • No navegador (GitHub Pages aberto no Chrome): demonstração.
+   ANÚNCIOS — Integração Principal: stat.io (Start.io)
+   ID do App: 211279041
+   Ambiente: Sketchware (WebView Android) com fallback HTML5
+   
+   NOTA PARA SKETCHWARE:
+   Para que os callbacks funcionem, configure sua WebView no Sketchware para injetar esta interface:
+   webView.addJavascriptInterface(new Object() {
+       @JavascriptInterface
+       public void onAdEvent(String type, String event) {
+           // type: "interstitial" ou "rewarded"
+           // event: "loaded", "fail", "shown", "finished", "closed"
+           webView.post(() -> webView.evaluateJavascript("Ads.event('" + type + "','" + event + "');", null));
+       }
+   }, "Android");
    ================================================================ */
+const STAT_IO_APP_ID = "211279041";
+
+const Ads = {
+  native: typeof window.Android !== 'undefined' || typeof window.StatIO !== 'undefined' || typeof window.StartApp !== 'undefined',
+  loaded: { interstitial: false, rewarded: false },
+  pending: null,
+
+  init() {
+    if (!this.native) return;
+    try {
+      // 1. Ponte nativa personalizada do Sketchware para stat.io
+      if (typeof window.Android !== 'undefined' && window.Android.initStatIO) {
+        window.Android.initStatIO(STAT_IO_APP_ID);
+      } 
+      // 2. SDK HTML5 oficial do Start.io (stat.io)
+      else if (typeof window.StartApp !== 'undefined') {
+        window.StartApp.init(STAT_IO_APP_ID);
+      } 
+      // 3. Interface genérica StatIO
+      else if (typeof window.StatIO !== 'undefined' && window.StatIO.init) {
+        window.StatIO.init(STAT_IO_APP_ID);
+      }
+      console.log("stat.io inicializado com sucesso. App ID:", STAT_IO_APP_ID);
+    } catch (e) {
+      console.warn("Erro ao inicializar stat.io:", e);
+    }
+  },
+
+  showInterstitial(cb) {
+    cb = cb || {};
+    if (!this.native) {
+      MockAd.open('interstitial', cb);
+      return;
+    }
+    if (this.pending) {
+      cb.onClose && cb.onClose();
+      return;
+    }
+
+    this.pending = { type: 'interstitial', cb, shown: false, reward: false,
+      t: setTimeout(() => {
+        if (this.pending && !this.pending.shown) this.settle(false);
+      }, 4000)
+    };
+
+    try {
+      if (typeof window.Android !== 'undefined' && window.Android.showInterstitial) {
+        window.Android.showInterstitial(STAT_IO_APP_ID);
+      } else if (typeof window.StartApp !== 'undefined') {
+        window.StartApp.showAd("INTERSTITIAL", () => this.settle(true));
+      } else if (typeof window.StatIO !== 'undefined' && window.StatIO.showInterstitial) {
+        window.StatIO.showInterstitial(() => this.settle(true));
+      } else {
+        this.settle(false);
+      }
+    } catch (e) {
+      console.warn("Falha ao exibir interstitial stat.io:", e);
+      this.settle(false);
+    }
+  },
+
+  showRewarded(cb) {
+    cb = cb || {};
+    if (!this.native) {
+      MockAd.open('rewarded', cb);
+      return;
+    }
+    if (this.pending) {
+      toast('warn', 'Anúncio stat.io ainda carregando — tente em instantes');
+      cb.onClose && cb.onClose();
+      return;
+    }
+
+    this.pending = { type: 'rewarded', cb, shown: false, reward: false,
+      t: setTimeout(() => {
+        if (this.pending && !this.pending.shown) {
+          toast('warn', 'Anúncio stat.io não abriu — tente de novo');
+          this.settle(false);
+        }
+      }, 6000)
+    };
+
+    try {
+      if (typeof window.Android !== 'undefined' && window.Android.showRewarded) {
+        window.Android.showRewarded(STAT_IO_APP_ID);
+      } else if (typeof window.StartApp !== 'undefined') {
+        window.StartApp.showAd("REWARDED", (rewarded) => {
+          this.pending.reward = rewarded;
+          this.settle(true);
+        });
+      } else if (typeof window.StatIO !== 'undefined' && window.StatIO.showRewarded) {
+        window.StatIO.showRewarded((rewarded) => {
+          this.pending.reward = rewarded;
+          this.settle(true);
+        });
+      } else {
+        this.settle(false);
+      }
+    } catch (e) {
+      console.warn("Falha ao exibir rewarded stat.io:", e);
+      this.settle(false);
+    }
+  },
+
+  event(type, ev) {
+    // Callbacks vindos da ponte nativa do Sketchware
+    if (ev === 'loaded') {
+      this.loaded[type] = true;
+      this.refreshDead();
+      return;
+    }
+    if (ev === 'fail') {
+      this.loaded[type] = false;
+      this.refreshDead();
+      if (this.pending && this.pending.type === type && !this.pending.shown) this.settle(false);
+      return;
+    }
+    const p = this.pending;
+    if (!p || p.type !== type) return;
+    
+    if (ev === 'shown') {
+      p.shown = true;
+      clearTimeout(p.t);
+      return;
+    }
+    if (ev === 'finished' || ev === 'rewarded') {
+      p.reward = true;
+      return;
+    }
+    if (ev === 'closed') {
+      this.settle(true);
+    }
+  },
+
+  settle(closed) {
+    const p = this.pending;
+    if (!p) return;
+    this.pending = null;
+    clearTimeout(p.t);
+    
+    if (closed) this.loaded[p.type] = false;
+    
+    if (p.type === 'rewarded' && p.reward && p.cb.onReward) {
+      p.cb.onReward();
+    }
+    p.cb.onClose && p.cb.onClose();
+  },
+
+  refreshDead() {
+    if ($('#ov-dead').classList.contains('show')) updateAdReviveBtn();
+  }
+};
+
 const MockAd={iv:null,cbs:null,type:null,left:0,total:0,claimed:false,
   open(type,cbs){this.close(true);this.type=type;this.cbs=cbs;this.claimed=false;
     this.total=this.left=type==='rewarded'?5:3;
@@ -681,48 +847,8 @@ const MockAd={iv:null,cbs:null,type:null,left:0,total:0,claimed:false,
       c&&c.onReward&&c.onReward();c&&c.onClose&&c.onClose();}
     else this.close(false);}
 };
-const Ads={
-  native:(typeof window.Android!=='undefined'&&!!window.Android.showInterstitial),
-  loaded:{interstitial:false,rewarded:false},
-  pending:null,
-  init(){if(!this.native)return;
-    try{this.loaded.interstitial=!!window.Android.isLoaded('interstitial');
-        this.loaded.rewarded=!!window.Android.isLoaded('rewarded');}catch(e){}},
-  sync(){if(!this.native)return;
-    try{this.loaded.interstitial=!!window.Android.isLoaded('interstitial');
-        this.loaded.rewarded=!!window.Android.isLoaded('rewarded');}catch(e){}},
-  showInterstitial(cb){cb=cb||{};
-    if(!this.native){MockAd.open('interstitial',cb);return;}
-    this.sync();
-    if(this.pending||!this.loaded.interstitial){cb.onClose&&cb.onClose();return;}
-    this.pending={type:'interstitial',cb,shown:false,reward:false,
-      t:setTimeout(()=>{if(this.pending&&!this.pending.shown)this.settle(false);},4000)};
-    try{window.Android.showInterstitial();}catch(e){this.settle(false);}},
-  showRewarded(cb){cb=cb||{};
-    if(!this.native){MockAd.open('rewarded',cb);return;}
-    this.sync();
-    if(this.pending||!this.loaded.rewarded){toast('warn','Anúncio ainda carregando — tente em instantes');cb.onClose&&cb.onClose();return;}
-    this.pending={type:'rewarded',cb,shown:false,reward:false,
-      t:setTimeout(()=>{if(this.pending&&!this.pending.shown){toast('warn','Anúncio não abriu — tente de novo');this.settle(false);}},6000)};
-    try{window.Android.showRewarded();}catch(e){this.settle(false);}},
-  event(type,ev){
-    if(ev==='loaded'){this.loaded[type]=true;this.refreshDead();return;}
-    if(ev==='fail'){this.loaded[type]=false;this.refreshDead();
-      if(this.pending&&this.pending.type===type&&!this.pending.shown)this.settle(false);return;}
-    const p=this.pending;if(!p||p.type!==type)return;
-    if(ev==='shown'){p.shown=true;clearTimeout(p.t);return;}
-    if(ev==='finished'){p.reward=true;return;}
-    if(ev==='closed'){this.settle(true);}},
-  settle(closed){const p=this.pending;if(!p)return;this.pending=null;clearTimeout(p.t);
-    if(closed)this.loaded[p.type]=false;
-    if(p.type==='rewarded'&&p.reward&&p.cb.onReward)p.cb.onReward();
-    p.cb.onClose&&p.cb.onClose();},
-  refreshDead(){if($('#ov-dead').classList.contains('show'))updateAdReviveBtn();}
-};
 
-/* ================================================================
-   PAGAMENTOS — simulação pronta (PIX / Play Store) para o provedor
-   ================================================================ */
+/* ---------------- PAGAMENTOS ---------------- */
 const PACKS={p100:{gems:100,price:'R$ 4,90'},p550:{gems:550,price:'R$ 19,90'},p1500:{gems:1500,price:'R$ 49,90'}};
 const Payments={pack:null,credited:false,
   open(id){this.pack=PACKS[id];this.credited=false;if(!this.pack)return;
@@ -753,7 +879,7 @@ const Payments={pack:null,credited:false,
       toast('success','+'+fmt(this.pack.gems)+' diamantes (simulação)');},900);}
 };
 
-/* ---------------- SENSOR (nativo automático + fallback) ---------------- */
+/* ---------------- SENSOR ---------------- */
 const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutral:0,fbTimer:null,onOri:null,
   angle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}
     return (typeof window.orientation==='number')?window.orientation:0;},
@@ -765,8 +891,7 @@ const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutr
     if(!this.listening){this.onOri=e=>this.handle(e);window.addEventListener('deviceorientation',this.onOri);this.listening=true;}
     clearTimeout(this.fbTimer);this.fbTimer=setTimeout(()=>{if(!this.got)this.fallback('sem leitura');},1600);
     this.status();},
-  handleNative(v){ /* alimentado pelo app Sketchware via __bcTilt */
-    this.native=true;this.lat=this.lat==null?v:lerp(this.lat,v,.35);
+  handleNative(v){ this.native=true;this.lat=this.lat==null?v:lerp(this.lat,v,.35);
     if(!this.got){this.got=true;this.neutral=this.lat;}
     if(!this.active){this.active=true;clearTimeout(this.fbTimer);this.status();toast('success','Sensor do celular ativo ✓');}},
   handle(e){if(this.native)return;const a=this.angle();let v;
@@ -1144,8 +1269,8 @@ function hideHint(){$('#hud-hint').classList.remove('show');G.hintT=0;}
 function updateAdReviveBtn(){
   const b=$('#btn-revive-ad'),s=b.querySelector('span');
   if(G.usedAd){b.disabled=true;s.innerHTML='ANÚNCIO JÁ USADO<span class="sub">1× POR PARTIDA</span>';return;}
-  if(Ads.native&&!Ads.loaded.rewarded){b.disabled=true;s.innerHTML='ANÚNCIO CARREGANDO…<span class="sub">fica pronto em instantes</span>';return;}
-  b.disabled=false;s.innerHTML='CONTINUAR<span class="sub">VER ANÚNCIO · 1× POR PARTIDA</span>';}
+  if(Ads.native&&!Ads.loaded.rewarded){b.disabled=true;s.innerHTML='ANÚNCIO stat.io CARREGANDO…<span class="sub">fica pronto em instantes</span>';return;}
+  b.disabled=false;s.innerHTML='CONTINUAR<span class="sub">VER ANÚNCIO stat.io · 1× POR PARTIDA</span>';}
 
 /* ---------------- FLUXO ---------------- */
 function showScreen(id){$$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
@@ -1186,7 +1311,7 @@ function showDeadPanel(){
     :'Sua cor <span class="sw" style="background:'+hueCSS(d.need)+';color:'+hueCSS(d.need)+'"></span> bateu em <span class="sw" style="background:'+hueCSS(d.hit)+';color:'+hueCSS(d.hit)+'"></span> — cor errada!';
   $('#dead-score').textContent=fmt(G.score);
   $('#dead-rec').classList.toggle('show',!!d.rec);
-  Ads.sync();updateAdReviveBtn();
+  Ads.init(); Ads.refreshDead(); updateAdReviveBtn();
   const gem=$('#btn-revive-gem');const can=!G.usedGem&&Save.data.diamonds>=30;
   gem.disabled=!can;gem.innerHTML='<svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>'+
     (G.usedGem?'DIAMANTES JÁ USADOS':Save.data.diamonds<30?'REVIVER · 30 💎 (insuficiente)':'REVIVER · 30 💎');
@@ -1328,7 +1453,7 @@ function bindUI(){
   $('#btn-special').addEventListener('click',trySpecial);
   $('#pause-sens').addEventListener('input',e=>setSens(+e.target.value));
   $('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;
-    if(Ads.native&&!Ads.loaded.rewarded){toast('warn','Anúncio ainda carregando');return;}
+    if(Ads.native&&!Ads.loaded.rewarded){toast('warn','Anúncio stat.io ainda carregando');return;}
     A.click();Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
   $('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
     Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
