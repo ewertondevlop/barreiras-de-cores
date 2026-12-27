@@ -1,903 +1,137 @@
-<!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Barreiras de Cores — Pro</title>
-<style>
-  :root {
-    --bg: #05030f;
-    --panel: rgba(13, 9, 32, 0.88);
-    --border: rgba(33, 230, 255, 0.28);
-    --cyan: #21e6ff;
-    --pink: #ff2e93;
-    --gold: #ffd447;
-    --green: #2dff88;
-  }
-  * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
-  html, body {
-    margin: 0; padding: 0; width: 100%; height: 100%;
-    background: var(--bg); color: #fff;
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    overflow: hidden;
-  }
-  canvas { display: block; width: 100%; height: 100%; }
+// ===== BARREIRAS DE CORES · START.IO  ID 211279041 =====
+final android.app.Activity _act = this;
+final String GAME_URL = "https://ewertondevlop.github.io/barreiras-de-cores/";
+final String STARTIO_ID = "211279041";
+final boolean TEST_MODE = true; // false quando publicar
 
-  /* HUD SUPERIOR */
-  #hud {
-    position: fixed; top: 12px; left: 12px; right: 12px;
-    display: flex; justify-content: space-between; align-items: center;
-    pointer-events: none; z-index: 6; gap: 8px;
-  }
-  .hud-group { display: flex; align-items: center; gap: 8px; }
-  .pill {
-    background: rgba(10, 7, 28, 0.72);
-    border: 1px solid var(--border);
-    padding: 6px 12px; border-radius: 999px;
-    font-weight: 800; font-size: 14px; letter-spacing: 0.4px;
-    backdrop-filter: blur(8px);
-    display: flex; align-items: center; gap: 6px;
-  }
-  #scoreVal { color: var(--cyan); font-size: 17px; }
-  #comboBadge {
-    background: linear-gradient(90deg, var(--pink), var(--gold));
-    color: #05030f; border: none; font-size: 12px;
-    padding: 4px 10px; border-radius: 999px; font-weight: 900;
-    transform: scale(0); transition: transform 0.15s cubic-bezier(.2,1.5,.4,1);
-  }
-  #comboBadge.active { transform: scale(1); }
-  .icon-btn {
-    pointer-events: auto;
-    width: 38px; height: 38px; border-radius: 12px;
-    border: 1px solid var(--border);
-    background: rgba(10, 7, 28, 0.8);
-    color: #fff; font-size: 18px; font-weight: 700;
-    display: flex; align-items: center; justify-content: center;
-    cursor: pointer; backdrop-filter: blur(8px);
-  }
-  .icon-btn:active { transform: scale(0.92); }
-
-  /* OVERLAYS / MENUS */
-  .overlay {
-    position: fixed; inset: 0;
-    background: radial-gradient(circle at 50% 35%, rgba(33, 230, 255, 0.10), rgba(5, 3, 15, 0.90) 65%);
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 20px; text-align: center; z-index: 12;
-    backdrop-filter: blur(10px);
-    transition: opacity 0.2s ease;
-  }
-  .hidden { display: none !important; }
-
-  .card {
-    width: 100%; max-width: 360px;
-    background: var(--panel);
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 24px;
-    padding: 24px 20px;
-    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(33, 230, 255, 0.08);
-  }
-
-  .logo {
-    margin: 0 0 4px; font-size: 30px; font-weight: 900; line-height: 1.05;
-    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: 0.8px; text-transform: uppercase;
-  }
-  .tagline {
-    margin: 0 0 18px; font-size: 13px; color: #b5b0d6;
-  }
-
-  .stats-row {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
-    margin-bottom: 18px;
-  }
-  .stat-box {
-    background: rgba(255,255,255,0.04);
-    border: 1px solid rgba(255,255,255,0.08);
-    border-radius: 14px; padding: 10px;
-  }
-  .stat-box small { display: block; font-size: 11px; color: #9a94bf; letter-spacing: 0.6px; text-transform: uppercase; }
-  .stat-box strong { font-size: 20px; font-weight: 900; }
-
-  .btn {
-    width: 100%; padding: 14px 18px; margin: 6px 0;
-    border: none; border-radius: 14px;
-    font-size: 15px; font-weight: 900; letter-spacing: 0.6px;
-    cursor: pointer; transition: transform 0.1s ease, filter 0.1s ease;
-    text-transform: uppercase;
-  }
-  .btn:active { transform: scale(0.96); }
-  .btn:disabled { opacity: 0.5; filter: grayscale(0.5); }
-  .btn-play {
-    background: linear-gradient(90deg, #21e6ff, #0088ff);
-    color: #05030f;
-    box-shadow: 0 8px 24px rgba(33, 230, 255, 0.30);
-  }
-  .btn-rew {
-    background: linear-gradient(90deg, #ffd447, #ff8800);
-    color: #05030f;
-    box-shadow: 0 8px 24px rgba(255, 170, 0, 0.25);
-  }
-  .btn-sec {
-    background: rgba(255,255,255,0.08);
-    color: #e8e6f8;
-    border: 1px solid rgba(255,255,255,0.14);
-  }
-  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
-
-  /* CONTROLES & CONFIGURAÇÕES */
-  .setting-item {
-    text-align: left; margin-bottom: 14px;
-    background: rgba(255,255,255,0.03);
-    border: 1px solid rgba(255,255,255,0.07);
-    border-radius: 14px; padding: 10px 12px;
-  }
-  .setting-header {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; font-weight: 700; color: #ddd9f5; margin-bottom: 6px;
-  }
-  .setting-header span.val { color: var(--cyan); font-weight: 900; }
-  input[type="range"] {
-    width: 100%; accent-color: var(--cyan); height: 6px; cursor: pointer;
-  }
-  select {
-    width: 100%; padding: 8px 10px; border-radius: 10px;
-    background: #120d2e; color: #fff; border: 1px solid rgba(255,255,255,0.18);
-    font-size: 14px; font-weight: 600;
-  }
-  .toggle-row {
-    display: flex; justify-content: space-between; align-items: center;
-    font-size: 13px; font-weight: 700; color: #ddd9f5;
-  }
-  .toggle-row input { width: 20px; height: 20px; accent-color: var(--green); }
-
-  /* LOJA DE SKINS */
-  .skin-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
-  .skin-card {
-    background: rgba(255,255,255,0.04);
-    border: 2px solid rgba(255,255,255,0.1);
-    border-radius: 16px; padding: 12px 8px;
-    cursor: pointer; text-align: center;
-  }
-  .skin-card.equipped { border-color: var(--cyan); background: rgba(33, 230, 255, 0.12); }
-  .skin-dot {
-    width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 8px;
-    box-shadow: 0 0 14px rgba(255,255,255,0.4);
-  }
-  .skin-card strong { display: block; font-size: 13px; }
-  .skin-card small { font-size: 11px; color: var(--gold); font-weight: 800; }
-
-  #statusAd { margin-top: 10px; font-size: 11px; color: #8c86b8; min-height: 14px; }
-</style>
-</head>
-<body>
-
-<!-- HUD -->
-<div id="hud">
-  <div class="hud-group">
-    <div class="pill"><span id="scoreVal">0</span></div>
-    <div id="comboBadge">x1</div>
-  </div>
-  <div class="hud-group">
-    <div class="pill" style="color:var(--gold)">◆ <span id="coinsVal">0</span></div>
-    <button class="icon-btn hidden" id="btnPause">❚❚</button>
-  </div>
-</div>
-
-<canvas id="game"></canvas>
-
-<!-- MENU PRINCIPAL -->
-<div id="menu" class="overlay">
-  <div class="card">
-    <h1 class="logo">Barreiras<br>de Cores</h1>
-    <p class="tagline">Edição Pro · Desvie rápido, faça combos e colete moedas</p>
-    <div class="stats-row">
-      <div class="stat-box">
-        <small>Recorde</small>
-        <strong id="menuBest" style="color:var(--cyan)">0</strong>
-      </div>
-      <div class="stat-box">
-        <small>Moedas</small>
-        <strong id="menuCoins" style="color:var(--gold)">0</strong>
-      </div>
-    </div>
-    <button class="btn btn-play" id="btnStart">▶ Jogar</button>
-    <div class="btn-grid">
-      <button class="btn btn-sec" id="btnOpenShop">🎨 Skins</button>
-      <button class="btn btn-sec" id="btnOpenSettings">⚙ Ajustes</button>
-    </div>
-    <button class="btn btn-sec" id="btnExit" style="margin-top:8px; font-size:13px; padding:11px;">Sair do Jogo</button>
-    <div id="statusAd"></div>
-  </div>
-</div>
-
-<!-- CONFIGURAÇÕES (SENSIBILIDADE & CONTROLES) -->
-<div id="settings" class="overlay hidden">
-  <div class="card">
-    <h2 class="logo" style="font-size:22px; margin-bottom:14px;">Configurações</h2>
-
-    <div class="setting-item">
-      <div class="setting-header"><span>Modo de Controle</span></div>
-      <select id="ctrlMode">
-        <option value="hybrid">Híbrido (Toque + Inclinação)</option>
-        <option value="touch">Somente Toque / Arrastar</option>
-        <option value="tilt">Somente Inclinação (Sensor)</option>
-      </select>
-    </div>
-
-    <div class="setting-item">
-      <div class="setting-header">
-        <span>Sensibilidade da Inclinação</span>
-        <span class="val" id="tiltSensVal">1.2x</span>
-      </div>
-      <input type="range" id="tiltSens" min="0.4" max="2.5" step="0.1" value="1.2">
-    </div>
-
-    <div class="setting-item">
-      <div class="setting-header">
-        <span>Sensibilidade do Toque</span>
-        <span class="val" id="touchSensVal">1.0x</span>
-      </div>
-      <input type="range" id="touchSens" min="0.5" max="2.0" step="0.1" value="1.0">
-    </div>
-
-    <div class="setting-item">
-      <div class="toggle-row">
-        <span>Efeitos Sonoros</span>
-        <input type="checkbox" id="optSound" checked>
-      </div>
-    </div>
-
-    <div class="setting-item">
-      <div class="toggle-row">
-        <span>Vibração (Haptics)</span>
-        <input type="checkbox" id="optVib" checked>
-      </div>
-    </div>
-
-    <button class="btn btn-play" id="btnCloseSettings">Salvar e Voltar</button>
-  </div>
-</div>
-
-<!-- LOJA DE SKINS -->
-<div id="shop" class="overlay hidden">
-  <div class="card">
-    <h2 class="logo" style="font-size:22px; margin-bottom:6px;">Loja de Skins</h2>
-    <p class="tagline" style="margin-bottom:8px;">Suas moedas: <b style="color:var(--gold)" id="shopCoins">0</b></p>
-    <div class="skin-list" id="skinList"></div>
-    <button class="btn btn-play" id="btnCloseShop">Voltar</button>
-  </div>
-</div>
-
-<!-- PAUSA -->
-<div id="pause" class="overlay hidden">
-  <div class="card">
-    <h2 class="logo" style="font-size:24px; margin-bottom:16px;">Pausado</h2>
-    <button class="btn btn-play" id="btnResume">Continuar</button>
-    <button class="btn btn-sec" id="btnPauseSettings">⚙ Sensibilidade</button>
-    <button class="btn btn-sec" id="btnPauseMenu">Menu Principal</button>
-  </div>
-</div>
-
-<!-- GAME OVER -->
-<div id="gameover" class="overlay hidden">
-  <div class="card">
-    <h2 class="logo" style="font-size:26px;">Fim de Jogo</h2>
-    <p class="tagline" id="goStats">0 pontos</p>
-    <div class="stats-row">
-      <div class="stat-box">
-        <small>Pontuação</small>
-        <strong id="goScore" style="color:var(--cyan)">0</strong>
-      </div>
-      <div class="stat-box">
-        <small>Recorde</small>
-        <strong id="goBest" style="color:var(--gold)">0</strong>
-      </div>
-    </div>
-    <button class="btn btn-rew" id="btnRevive">🎬 Reviver (Vídeo)</button>
-    <button class="btn btn-play" id="btnRetry">Jogar Novamente</button>
-    <button class="btn btn-sec" id="btnGoMenu">Menu</button>
-    <div id="goStatus" style="margin-top:8px; font-size:12px; color:#b5b0d6; min-height:16px;"></div>
-  </div>
-</div>
-
-<script>
-// ================= DADOS & CONFIGURAÇÕES =================
-const STARTIO_APP_ID = "211279041";
-const COLORS = [
-  { name: "CYAN",    hex: "#21e6ff" },
-  { name: "MAGENTA", hex: "#ff2e93" },
-  { name: "YELLOW",  hex: "#ffd447" },
-  { name: "GREEN",   hex: "#2dff88" }
-];
-
-const SKINS = [
-  { id: "classic", name: "Neon",     cost: 0,   style: "solid",   desc: "Grátis" },
-  { id: "ring",    name: "Orbital",  cost: 50,  style: "ring",    desc: "50 ◆" },
-  { id: "core",    name: "Plasma",   cost: 120, style: "core",    desc: "120 ◆" },
-  { id: "diamond", name: "Diamante", cost: 250, style: "diamond", desc: "250 ◆" }
-];
-
-let cfg = JSON.parse(localStorage.getItem("bc_cfg") || "null") || {
-  ctrlMode: "hybrid",
-  tiltSens: 1.2,
-  touchSens: 1.0,
-  sound: true,
-  vib: true
-};
-let best = Number(localStorage.getItem("bc_best") || 0);
-let coins = Number(localStorage.getItem("bc_coins") || 0);
-let unlockedSkins = JSON.parse(localStorage.getItem("bc_skins") || '["classic"]');
-let equippedSkin = localStorage.getItem("bc_skin_eq") || "classic";
-
-function saveData() {
-  localStorage.setItem("bc_cfg", JSON.stringify(cfg));
-  localStorage.setItem("bc_best", best);
-  localStorage.setItem("bc_coins", coins);
-  localStorage.setItem("bc_skins", JSON.stringify(unlockedSkins));
-  localStorage.setItem("bc_skin_eq", equippedSkin);
-}
-
-// ================= ÁUDIO PROCEDURAL (Web Audio API) =================
-let audioCtx = null;
-function initAudio() {
-  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-  if (audioCtx.state === "suspended") audioCtx.resume();
-}
-function playTone(freq, dur, type = "sine", vol = 0.08, slideTo = null) {
-  if (!cfg.sound || !audioCtx) return;
-  try {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
-    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
-    osc.start();
-    osc.stop(audioCtx.currentTime + dur);
-  } catch (e) {}
-}
-function vibrate(ms) {
-  if (cfg.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {}
-}
-
-// ================= PONTE START.IO (SKETCHWARE PRO) =================
-let adPendingAction = null;
-let rewardedEarned = false;
-
-window.__bcAd = function(type, event) {
-  const goSt = document.getElementById("goStatus");
-  if (type === "rewarded") {
-    if (event === "finished") rewardedEarned = true;
-    else if (event === "closed") {
-      if (rewardedEarned) { rewardedEarned = false; revivePlayer(); }
-      else if (goSt) { goSt.textContent = "Assista até o final para reviver."; document.getElementById("btnRevive").disabled = false; }
-    } else if (event === "fail") {
-      if (goSt) goSt.textContent = "Vídeo indisponível no momento.";
-      document.getElementById("btnRevive").disabled = false;
-    }
-  } else if (type === "interstitial") {
-    if (event === "closed" || event === "fail") {
-      if (typeof adPendingAction === "function") {
-        const fn = adPendingAction; adPendingAction = null; fn();
-      }
+final android.webkit.WebView _wv = new android.webkit.WebView(this);
+_wv.setId(8800123);
+setContentView(_wv);
+android.webkit.WebSettings _ws = _wv.getSettings();
+_ws.setJavaScriptEnabled(true);
+_ws.setDomStorageEnabled(true);
+if(android.os.Build.VERSION.SDK_INT >= 17) _ws.setMediaPlaybackRequiresUserGesture(false);
+_ws.setUseWideViewPort(true);
+_ws.setLoadWithOverviewMode(true);
+_ws.setCacheMode(android.webkit.WebSettings.LOAD_NO_CACHE);
+_wv.setKeepScreenOn(true);
+_wv.setOverScrollMode(android.view.View.OVER_SCROLL_NEVER);
+_wv.setBackgroundColor(android.graphics.Color.parseColor("#05030f"));
+_wv.setWebViewClient(new android.webkit.WebViewClient(){
+  @Override public void onReceivedError(android.webkit.WebView v,int c,String d,String u){
+    if(u!=null && u.startsWith(GAME_URL)){
+      v.loadData("<html><body style='margin:0;background:#05030f;color:#fff;font-family:sans-serif;text-align:center;padding-top:40vh'><h2>Sem conexao</h2><a style='color:#21e6ff;font-size:20px' href='"+GAME_URL+"'>TENTAR NOVAMENTE</a></body></html>","text/html","UTF-8");
     }
   }
+});
+
+class _BC {
+  android.app.Activity act; android.webkit.WebView wv;
+  Class sdk, adCls;
+  Object inter, rewarded;
+  boolean interReady=false, rewReady=false, ok=false, rewardEarned=false;
+  String showing=null, err="";
+  void js(final String code){ if(android.os.Build.VERSION.SDK_INT<19)return;
+    act.runOnUiThread(new Runnable(){public void run(){wv.evaluateJavascript(code,null);}}); }
+  void ad(String t,String e){ js("window.__bcAd&&__bcAd('"+t+"','"+e+"');"); }
+  void tilt(float g){ js("window.__bcTilt&&__bcTilt("+g+");"); }
+  void toast(final String m){ act.runOnUiThread(new Runnable(){public void run(){
+    android.widget.Toast.makeText(act,m,android.widget.Toast.LENGTH_LONG).show();}}); }
+  java.lang.reflect.Method find(String name,int n){
+    for(java.lang.reflect.Method m:adCls.getMethods())
+      if(m.getName().equals(name)&&m.getParameterTypes().length==n)return m; return null; }
+  java.lang.reflect.Method findRewLoad(){
+    for(java.lang.reflect.Method m:adCls.getMethods())
+      if(m.getName().equals("loadAd")&&m.getParameterTypes().length==2&&m.getParameterTypes()[0].isEnum())return m; return null; }
+  Object proxy(Class iface, final String kind){
+    return java.lang.reflect.Proxy.newProxyInstance(iface.getClassLoader(),new Class[]{iface},
+      new java.lang.reflect.InvocationHandler(){
+        public Object invoke(Object p,java.lang.reflect.Method m,Object[] a){
+          String n=m.getName();
+          if(n.equals("hashCode"))return Integer.valueOf(System.identityHashCode(p));
+          if(n.equals("toString"))return "BC";
+          if(n.equals("equals"))return Boolean.valueOf(p==a[0]);
+          if(n.equals("onReceiveAd")){ if(kind.equals("interstitial"))interReady=true; else rewReady=true; ad(kind,"loaded"); }
+          else if(n.equals("onFailedToReceiveAd")){ ad(kind,"fail"); }
+          else if(n.equals("onVideoCompleted")){ rewardEarned=true; ad("rewarded","finished"); }
+          return null;
+        }});
+  }
+  Object newAd(){ try{return adCls.getConstructor(android.app.Activity.class).newInstance(act);}
+    catch(Throwable t){ try{return adCls.getConstructor(android.content.Context.class).newInstance(act);}catch(Throwable t2){return null;} } }
+  void loadInterstitial(){ try{ inter=newAd(); if(inter==null)return;
+    java.lang.reflect.Method l=find("loadAd",1);
+    l.invoke(inter,proxy(l.getParameterTypes()[0],"interstitial"));
+    }catch(Throwable t){ err="inter: "+t; } }
+  void loadRewarded(){ try{ rewarded=newAd(); if(rewarded==null)return;
+    java.lang.reflect.Method l=findRewLoad(); if(l==null)return;
+    Class modeCls=l.getParameterTypes()[0]; Object mode=null;
+    for(Object c:modeCls.getEnumConstants()) if(((Enum)c).name().equals("REWARDED_VIDEO")){mode=c;break;}
+    l.invoke(rewarded,mode,proxy(l.getParameterTypes()[1],"rewarded"));
+    }catch(Throwable t){ err="rew: "+t; } }
+  void init(String id,boolean test){
+    try{
+      sdk=Class.forName("com.startapp.sdk.adsbase.StartAppSDK");
+      adCls=Class.forName("com.startapp.sdk.adsbase.StartAppAd");
+      try{ sdk.getMethod("setTestAdsEnabled",boolean.class).invoke(null,Boolean.valueOf(test)); }catch(Throwable t){}
+      java.lang.reflect.Method initM=null;
+      for(java.lang.reflect.Method m:sdk.getMethods())
+        if(m.getName().equals("init")&&m.getParameterTypes().length==2&&m.getParameterTypes()[1]==String.class){initM=m;break;}
+      if(initM!=null) initM.invoke(null,act,id);
+      ok=true; loadInterstitial(); loadRewarded();
+      toast("Start.io iniciado ✓ (modo teste)");
+    }catch(Throwable t){ ok=false; err=t.toString(); toast("Start.io FALHOU: "+err); }
+  }
+  boolean loaded(String t){ return ok && (t.equals("rewarded")?rewReady:interReady); }
+  void show(final String t){
+    act.runOnUiThread(new Runnable(){public void run(){
+      Object ao=t.equals("rewarded")?rewarded:inter;
+      boolean ready=t.equals("rewarded")?rewReady:interReady;
+      if(!ok||ao==null||!ready){ ad(t,"fail"); return; }
+      try{
+        if(t.equals("rewarded")){ rewardEarned=false;
+          java.lang.reflect.Method svl=find("setVideoListener",1);
+          if(svl!=null) svl.invoke(ao,proxy(svl.getParameterTypes()[0],"rewarded")); }
+        java.lang.reflect.Method sh=find("showAd",0);
+        Object r=sh.invoke(ao);
+        boolean shown=(r instanceof Boolean)?((Boolean)r).booleanValue():true;
+        if(shown){ showing=t; ad(t,"shown"); } else ad(t,"fail");
+      }catch(Throwable e){ ad(t,"fail"); }
+    }});
+  }
+  void resumed(){
+    if(showing!=null){ String t=showing; showing=null; ad(t,"closed");
+      if(t.equals("interstitial")){ interReady=false; loadInterstitial(); }
+      else { rewReady=false; loadRewarded(); } }
+  }
+}
+final _BC _bc=new _BC();
+_bc.act=_act; _bc.wv=_wv;
+
+_wv.addJavascriptInterface(new Object(){
+  @android.webkit.JavascriptInterface public void showInterstitial(){ _bc.show("interstitial"); }
+  @android.webkit.JavascriptInterface public void showRewarded(){ _bc.show("rewarded"); }
+  @android.webkit.JavascriptInterface public boolean isLoaded(String t){ return _bc.loaded(t); }
+  @android.webkit.JavascriptInterface public boolean hasAds(){ return _bc.ok; }
+  @android.webkit.JavascriptInterface public void exitApp(){ _act.runOnUiThread(new Runnable(){public void run(){_act.finish();}}); }
+},"Android");
+
+final float[] _g={0f,9.8f,0f};
+final long[] _lt={0L};
+android.hardware.SensorEventListener _sel=new android.hardware.SensorEventListener(){
+  public void onSensorChanged(android.hardware.SensorEvent e){
+    _g[0]=_g[0]*0.55f+e.values[0]*0.45f;
+    _g[1]=_g[1]*0.55f+e.values[1]*0.45f;
+    _g[2]=_g[2]*0.55f+e.values[2]*0.45f;
+    long now=android.os.SystemClock.elapsedRealtime();
+    if(now-_lt[0]<25)return; _lt[0]=now;
+    float deg=(float)Math.toDegrees(Math.atan2(_g[0],Math.sqrt(_g[1]*_g[1]+_g[2]*_g[2])));
+    _bc.tilt(-deg*1.35f);
+  }
+  public void onAccuracyChanged(android.hardware.Sensor s,int a){}
 };
+final Runnable _onResume=new Runnable(){ public void run(){ _bc.resumed(); }};
+_wv.setTag(new Object[]{ _sel, _onResume });
 
-let tiltDeg = 0;
-window.__bcTilt = function(deg) {
-  tiltDeg = Math.max(-40, Math.min(40, deg || 0));
-};
-
-function hasNativeAds() {
-  return !!(window.Android && typeof window.Android.hasAds === "function" && window.Android.hasAds());
-}
-function showInterstitialThen(cb) {
-  if (hasNativeAds() && window.Android.isLoaded("interstitial")) {
-    adPendingAction = cb;
-    window.Android.showInterstitial();
-  } else cb();
-}
-function requestRewardedRevive() {
-  const st = document.getElementById("goStatus");
-  if (hasNativeAds() && window.Android.isLoaded("rewarded")) {
-    st.textContent = "Abrindo vídeo...";
-    document.getElementById("btnRevive").disabled = true;
-    window.Android.showRewarded();
-  } else {
-    st.textContent = "Vídeo carregando. Tente novamente em alguns segundos.";
-  }
-}
-
-// ================= MOTOR GRÁFICO & FÍSICA =================
-const canvas = document.getElementById("game");
-const ctx = canvas.getContext("2d");
-let W = 0, H = 0;
-function resize() {
-  W = canvas.width = window.innerWidth;
-  H = canvas.height = window.innerHeight;
-}
-window.addEventListener("resize", resize);
-resize();
-
-// Estrelas de fundo (Parallax)
-const stars = Array.from({ length: 55 }, () => ({
-  x: Math.random() * 1200,
-  y: Math.random() * 2000,
-  s: 1 + Math.random() * 2.2,
-  sp: 30 + Math.random() * 80
-}));
-
-let state = "menu"; // menu | playing | paused | gameover
-let score = 0, combo = 1, comboTimer = 0, deathCount = 0;
-let speed = 260, shieldTime = 0, shakeTime = 0, shakeMag = 0;
-let lastTime = 0, gridOffset = 0, returnToPause = false;
-let pointerX = null;
-
-const player = { x: W / 2, y: H * 0.78, r: 17, colorIdx: 0, trail: [] };
-let barriers = [], pickups = [], particles = [], floats = [];
-
-function randColor(exclude) {
-  let i = Math.floor(Math.random() * COLORS.length);
-  while (exclude !== undefined && i === exclude) i = Math.floor(Math.random() * COLORS.length);
-  return i;
-}
-
-function spawnBarrier(yPos) {
-  const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-  barriers.push({ y: yPos, h: 26, passed: false, order, segW: W / 4 });
-  if (Math.random() < 0.55) {
-    pickups.push({
-      x: 40 + Math.random() * (W - 80),
-      y: yPos - 110,
-      r: 10,
-      t: Math.random() * Math.PI * 2
-    });
-  }
-}
-
-function burst(x, y, color, count = 18) {
-  for (let i = 0; i < count; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 70 + Math.random() * 250;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 0.45 + Math.random() * 0.35,
-      maxLife: 0.8,
-      color,
-      size: 2.5 + Math.random() * 3.5
-    });
-  }
-}
-
-function addFloat(x, y, text, color) {
-  floats.push({ x, y, text, color, life: 0.85 });
-}
-
-function updateHud() {
-  document.getElementById("scoreVal").textContent = score;
-  document.getElementById("coinsVal").textContent = coins;
-  document.getElementById("menuBest").textContent = best;
-  document.getElementById("menuCoins").textContent = coins;
-  document.getElementById("shopCoins").textContent = coins;
-  const cb = document.getElementById("comboBadge");
-  cb.textContent = `x${combo}`;
-  if (combo > 1) cb.classList.add("active"); else cb.classList.remove("active");
-}
-
-function startGame() {
-  initAudio();
-  playTone(520, 0.12, "triangle", 0.08, 780);
-  score = 0; combo = 1; comboTimer = 0; speed = 260; shieldTime = 1.0;
-  shakeTime = 0;
-  player.x = W / 2; player.y = H * 0.78; player.colorIdx = randColor(); player.trail = [];
-  barriers = []; pickups = []; particles = []; floats = [];
-  spawnBarrier(-60);
-  spawnBarrier(-H * 0.55);
-  state = "playing";
-  document.querySelectorAll(".overlay").forEach(el => el.classList.add("hidden"));
-  document.getElementById("btnPause").classList.remove("hidden");
-  updateHud();
-}
-
-function revivePlayer() {
-  shieldTime = 2.4;
-  barriers = barriers.filter(b => b.y < player.y - 140 || b.y > player.y + 90);
-  state = "playing";
-  document.getElementById("gameover").classList.add("hidden");
-  document.getElementById("btnPause").classList.remove("hidden");
-  document.getElementById("btnRevive").disabled = false;
-  playTone(440, 0.25, "sine", 0.1, 880);
-}
-
-function triggerGameOver() {
-  state = "gameover";
-  deathCount++;
-  shakeTime = 0.35; shakeMag = 11;
-  vibrate(140);
-  playTone(220, 0.35, "sawtooth", 0.1, 55);
-  burst(player.x, player.y, COLORS[player.colorIdx].hex, 30);
-
-  if (score > best) best = score;
-  saveData();
-  updateHud();
-
-  document.getElementById("btnPause").classList.add("hidden");
-  document.getElementById("goScore").textContent = score;
-  document.getElementById("goBest").textContent = best;
-  document.getElementById("goStats").textContent = score >= best && score > 0 ? "🏆 Novo Recorde!" : "Continue tentando bater seu recorde";
-  document.getElementById("goStatus").textContent = "";
-  document.getElementById("btnRevive").disabled = false;
-  document.getElementById("gameover").classList.remove("hidden");
-}
-
-// ================= RENDERIZAÇÃO DE SKINS =================
-function drawPlayer() {
-  const col = COLORS[player.colorIdx].hex;
-  // Rastro neon (Motion trail)
-  for (let i = 0; i < player.trail.length; i++) {
-    const tr = player.trail[i];
-    const alpha = (i + 1) / player.trail.length;
-    ctx.globalAlpha = alpha * 0.35;
-    ctx.fillStyle = col;
-    ctx.beginPath();
-    ctx.arc(tr.x, tr.y, player.r * (0.45 + alpha * 0.45), 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  ctx.save();
-  ctx.translate(player.x, player.y);
-  ctx.shadowColor = col;
-  ctx.shadowBlur = 20;
-
-  if (equippedSkin === "ring") {
-    ctx.strokeStyle = col;
-    ctx.lineWidth = 6;
-    ctx.beginPath(); ctx.arc(0, 0, player.r - 2, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = "#fff";
-    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
-  } else if (equippedSkin === "core") {
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
-    ctx.beginPath(); ctx.arc(0, 0, player.r - 5, 0, Math.PI * 2); ctx.stroke();
-  } else if (equippedSkin === "diamond") {
-    ctx.rotate(Math.PI / 4);
-    ctx.fillStyle = col;
-    ctx.fillRect(-player.r * 0.85, -player.r * 0.85, player.r * 1.7, player.r * 1.7);
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(-player.r * 0.3, -player.r * 0.3, player.r * 0.6, player.r * 0.6);
-  } else {
-    ctx.fillStyle = col;
-    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
-  }
-
-  if (shieldTime > 0) {
-    ctx.rotate(0);
-    ctx.strokeStyle = "rgba(255,255,255,0.85)";
-    ctx.lineWidth = 3;
-    ctx.setLineDash([8, 6]);
-    ctx.beginPath(); ctx.arc(0, 0, player.r + 8, 0, Math.PI * 2); ctx.stroke();
-    ctx.setLineDash([]);
-  }
-  ctx.restore();
-}
-
-// ================= LOOP PRINCIPAL =================
-function update(dt) {
-  gridOffset = (gridOffset + (state === "playing" ? speed * 0.55 : 40) * dt) % 52;
-  for (const s of stars) {
-    s.y += s.sp * (state === "playing" ? (speed / 240) : 0.35) * dt;
-    if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
-  }
-
-  if (shakeTime > 0) shakeTime -= dt;
-
-  if (state === "playing") {
-    if (shieldTime > 0) shieldTime -= dt;
-    if (comboTimer > 0) {
-      comboTimer -= dt;
-      if (comboTimer <= 0) { combo = 1; updateHud(); }
-    }
-
-    // Controle conforme configurações de sensibilidade
-    const useTouch = cfg.ctrlMode === "hybrid" || cfg.ctrlMode === "touch";
-    const useTilt = cfg.ctrlMode === "hybrid" || cfg.ctrlMode === "tilt";
-
-    if (useTouch && pointerX !== null) {
-      const followRate = 12 * cfg.touchSens;
-      player.x += (pointerX - player.x) * Math.min(1, dt * followRate);
-    } else if (useTilt && Math.abs(tiltDeg) > 1.0) {
-      player.x += (tiltDeg / 22) * (420 * cfg.tiltSens) * dt;
-    }
-    player.x = Math.max(player.r, Math.min(W - player.r, player.x));
-
-    // Trail
-    player.trail.push({ x: player.x, y: player.y });
-    if (player.trail.length > 9) player.trail.shift();
-
-    // Barreiras
-    for (let i = barriers.length - 1; i >= 0; i--) {
-      const b = barriers[i];
-      b.segW = W / 4;
-      b.y += speed * dt;
-
-      if (!b.passed && b.y + b.h >= player.y - player.r && b.y <= player.y + player.r) {
-        const idx = Math.max(0, Math.min(3, Math.floor(player.x / b.segW)));
-        const hitColor = b.order[idx];
-        if (hitColor === player.colorIdx || shieldTime > 0) {
-          b.passed = true;
-          combo = Math.min(8, combo + 1);
-          comboTimer = 3.2;
-          const pts = 1 * combo;
-          score += pts;
-          speed = Math.min(640, speed + 9);
-          player.colorIdx = randColor(player.colorIdx);
-          burst(player.x, b.y + b.h / 2, COLORS[hitColor].hex, 16);
-          addFloat(player.x, b.y, `+${pts}`, COLORS[hitColor].hex);
-          playTone(440 + combo * 55, 0.11, "triangle", 0.08, 660 + combo * 65);
-          vibrate(18);
-          updateHud();
-        } else {
-          triggerGameOver();
-          return;
-        }
-      }
-      if (b.y > H + 60) barriers.splice(i, 1);
-    }
-
-    // Moedas
-    for (let i = pickups.length - 1; i >= 0; i--) {
-      const c = pickups[i];
-      c.y += speed * dt;
-      c.t += dt * 5;
-      const dist = Math.hypot(player.x - c.x, player.y - c.y);
-      if (dist < player.r + c.r + 6) {
-        coins += 1;
-        saveData();
-        burst(c.x, c.y, "#ffd447", 10);
-        addFloat(c.x, c.y, "+1 ◆", "#ffd447");
-        playTone(980, 0.09, "sine", 0.07, 1320);
-        pickups.splice(i, 1);
-        updateHud();
-      } else if (c.y > H + 40) pickups.splice(i, 1);
-    }
-
-    const topB = barriers.reduce((m, b) => Math.min(m, b.y), Infinity);
-    if (barriers.length === 0 || topB > H * 0.34) spawnBarrier(-40);
-  }
-
-  for (let i = particles.length - 1; i >= 0; i--) {
-    const p = particles[i];
-    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
-    if (p.life <= 0) particles.splice(i, 1);
-  }
-  for (let i = floats.length - 1; i >= 0; i--) {
-    const f = floats[i];
-    f.y -= 55 * dt; f.life -= dt;
-    if (f.life <= 0) floats.splice(i, 1);
-  }
-}
-
-function draw() {
-  ctx.save();
-  if (shakeTime > 0) {
-    ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
-  }
-
-  // Fundo escuro com gradiente sutil
-  const grad = ctx.createLinearGradient(0, 0, 0, H);
-  grad.addColorStop(0, "#05030f");
-  grad.addColorStop(1, "#0b0724");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, W, H);
-
-  // Grade neon de velocidade
-  ctx.strokeStyle = "rgba(33, 230, 255, 0.055)";
-  ctx.lineWidth = 1;
-  for (let y = gridOffset; y < H; y += 52) {
-    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
-  }
-  for (let i = 1; i < 4; i++) {
-    const x = (W / 4) * i;
-    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
-  }
-
-  // Estrelas
-  ctx.fillStyle = "rgba(255,255,255,0.45)";
-  for (const s of stars) ctx.fillRect(s.x % W, s.y, s.s, s.s);
-
-  // Barreiras com brilho
-  for (const b of barriers) {
-    for (let i = 0; i < 4; i++) {
-      const col = COLORS[b.order[i]].hex;
-      ctx.save();
-      ctx.shadowColor = col;
-      ctx.shadowBlur = 10;
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.roundRect(i * b.segW + 4, b.y, b.segW - 8, b.h, 8);
-      ctx.fill();
-      ctx.restore();
-    }
-  }
-
-  // Moedas
-  for (const c of pickups) {
-    const pulse = 1 + Math.sin(c.t) * 0.14;
-    ctx.save();
-    ctx.translate(c.x, c.y);
-    ctx.scale(pulse, pulse);
-    ctx.rotate(Math.PI / 4);
-    ctx.shadowColor = "#ffd447"; ctx.shadowBlur = 12;
-    ctx.fillStyle = "#ffd447";
-    ctx.fillRect(-7, -7, 14, 14);
-    ctx.restore();
-  }
-
-  // Jogador
-  if (state === "playing" || state === "paused") drawPlayer();
-
-  // Partículas
-  for (const p of particles) {
-    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
-    ctx.fillStyle = p.color;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  // Textos flutuantes
-  ctx.font = "900 18px sans-serif";
-  ctx.textAlign = "center";
-  for (const f of floats) {
-    ctx.globalAlpha = Math.max(0, f.life);
-    ctx.fillStyle = f.color;
-    ctx.fillText(f.text, f.x, f.y);
-  }
-  ctx.globalAlpha = 1;
-  ctx.restore();
-}
-
-function loop(ts) {
-  const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
-  lastTime = ts;
-  update(dt);
-  draw();
-  requestAnimationFrame(loop);
-}
-
-// ================= EVENTOS DE INTERFACE =================
-canvas.addEventListener("pointerdown", e => { if (state === "playing") pointerX = e.clientX; });
-canvas.addEventListener("pointermove", e => { if (state === "playing" && pointerX !== null) pointerX = e.clientX; });
-window.addEventListener("pointerup", () => { pointerX = null; });
-
-document.getElementById("btnStart").onclick = startGame;
-document.getElementById("btnRetry").onclick = () => {
-  if (deathCount % 2 === 0) showInterstitialThen(startGame); else startGame();
-};
-document.getElementById("btnGoMenu").onclick = () => {
-  document.getElementById("gameover").classList.add("hidden");
-  document.getElementById("menu").classList.remove("hidden");
-};
-document.getElementById("btnRevive").onclick = requestRewardedRevive;
-document.getElementById("btnExit").onclick = () => {
-  if (window.Android && typeof window.Android.exitApp === "function") window.Android.exitApp();
-};
-
-// Pausa
-document.getElementById("btnPause").onclick = () => {
-  if (state !== "playing") return;
-  state = "paused";
-  document.getElementById("pause").classList.remove("hidden");
-};
-document.getElementById("btnResume").onclick = () => {
-  state = "playing";
-  document.getElementById("pause").classList.add("hidden");
-};
-document.getElementById("btnPauseMenu").onclick = () => {
-  state = "menu";
-  document.getElementById("pause").classList.add("hidden");
-  document.getElementById("btnPause").classList.add("hidden");
-  document.getElementById("menu").classList.remove("hidden");
-};
-document.getElementById("btnPauseSettings").onclick = () => {
-  returnToPause = true;
-  document.getElementById("pause").classList.add("hidden");
-  openSettings();
-};
-
-// Configurações
-function openSettings() {
-  document.getElementById("ctrlMode").value = cfg.ctrlMode;
-  document.getElementById("tiltSens").value = cfg.tiltSens;
-  document.getElementById("tiltSensVal").textContent = Number(cfg.tiltSens).toFixed(1) + "x";
-  document.getElementById("touchSens").value = cfg.touchSens;
-  document.getElementById("touchSensVal").textContent = Number(cfg.touchSens).toFixed(1) + "x";
-  document.getElementById("optSound").checked = cfg.sound;
-  document.getElementById("optVib").checked = cfg.vib;
-  document.getElementById("settings").classList.remove("hidden");
-}
-document.getElementById("btnOpenSettings").onclick = () => {
-  returnToPause = false;
-  document.getElementById("menu").classList.add("hidden");
-  openSettings();
-};
-document.getElementById("tiltSens").oninput = e => {
-  document.getElementById("tiltSensVal").textContent = Number(e.target.value).toFixed(1) + "x";
-};
-document.getElementById("touchSens").oninput = e => {
-  document.getElementById("touchSensVal").textContent = Number(e.target.value).toFixed(1) + "x";
-};
-document.getElementById("btnCloseSettings").onclick = () => {
-  cfg.ctrlMode = document.getElementById("ctrlMode").value;
-  cfg.tiltSens = Number(document.getElementById("tiltSens").value);
-  cfg.touchSens = Number(document.getElementById("touchSens").value);
-  cfg.sound = document.getElementById("optSound").checked;
-  cfg.vib = document.getElementById("optVib").checked;
-  saveData();
-  document.getElementById("settings").classList.add("hidden");
-  if (returnToPause) document.getElementById("pause").classList.remove("hidden");
-  else document.getElementById("menu").classList.remove("hidden");
-};
-
-// Loja
-function renderShop() {
-  const list = document.getElementById("skinList");
-  list.innerHTML = "";
-  for (const s of SKINS) {
-    const owned = unlockedSkins.includes(s.id);
-    const eq = equippedSkin === s.id;
-    const div = document.createElement("div");
-    div.className = "skin-card" + (eq ? " equipped" : "");
-    div.innerHTML = `
-      <div class="skin-dot" style="background:${s.id==='ring'?'transparent':COLORS[0].hex}; border:${s.id==='ring'?'5px solid '+COLORS[0].hex:'none'}; border-radius:${s.id==='diamond'?'6px':'50%'}"></div>
-      <strong>${s.name}</strong>
-      <small>${eq ? "EQUIPADA" : (owned ? "USAR" : s.desc)}</small>
-    `;
-    div.onclick = () => {
-      initAudio();
-      if (owned) {
-        equippedSkin = s.id;
-        playTone(620, 0.08, "sine", 0.07);
-      } else if (coins >= s.cost) {
-        coins -= s.cost;
-        unlockedSkins.push(s.id);
-        equippedSkin = s.id;
-        playTone(760, 0.16, "triangle", 0.09, 1120);
-      } else {
-        playTone(180, 0.12, "square", 0.06);
-      }
-      saveData(); updateHud(); renderShop();
-    };
-    list.appendChild(div);
-  }
-}
-document.getElementById("btnOpenShop").onclick = () => {
-  updateHud(); renderShop();
-  document.getElementById("menu").classList.add("hidden");
-  document.getElementById("shop").classList.remove("hidden");
-};
-document.getElementById("btnCloseShop").onclick = () => {
-  document.getElementById("shop").classList.add("hidden");
-  document.getElementById("menu").classList.remove("hidden");
-};
-
-// Inicialização
-updateHud();
-setTimeout(() => {
-  document.getElementById("statusAd").textContent = hasNativeAds()
-    ? `Start.io conectado · ID ${STARTIO_APP_ID}`
-    : "Modo navegador · Anúncios ativos no APK";
-}, 700);
-
-requestAnimationFrame(loop);
-</script>
-</body>
-</html>
+_bc.init(STARTIO_ID, TEST_MODE);
+_wv.loadUrl(GAME_URL);
