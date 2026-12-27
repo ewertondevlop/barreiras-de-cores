@@ -3,96 +3,306 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Barreiras de Cores</title>
+<title>Barreiras de Cores — Pro</title>
 <style>
+  :root {
+    --bg: #05030f;
+    --panel: rgba(13, 9, 32, 0.88);
+    --border: rgba(33, 230, 255, 0.28);
+    --cyan: #21e6ff;
+    --pink: #ff2e93;
+    --gold: #ffd447;
+    --green: #2dff88;
+  }
   * { box-sizing: border-box; user-select: none; -webkit-user-select: none; touch-action: none; }
   html, body {
     margin: 0; padding: 0; width: 100%; height: 100%;
-    background: #05030f; color: #fff;
+    background: var(--bg); color: #fff;
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     overflow: hidden;
   }
   canvas { display: block; width: 100%; height: 100%; }
 
+  /* HUD SUPERIOR */
   #hud {
-    position: fixed; top: 14px; left: 16px; right: 16px;
+    position: fixed; top: 12px; left: 12px; right: 12px;
     display: flex; justify-content: space-between; align-items: center;
-    pointer-events: none; z-index: 5;
+    pointer-events: none; z-index: 6; gap: 8px;
   }
-  .badge {
-    background: rgba(15, 10, 40, 0.72);
-    border: 1px solid rgba(33, 230, 255, 0.35);
-    padding: 6px 14px; border-radius: 999px;
-    font-weight: 700; font-size: 16px; letter-spacing: 0.5px;
-    backdrop-filter: blur(6px);
+  .hud-group { display: flex; align-items: center; gap: 8px; }
+  .pill {
+    background: rgba(10, 7, 28, 0.72);
+    border: 1px solid var(--border);
+    padding: 6px 12px; border-radius: 999px;
+    font-weight: 800; font-size: 14px; letter-spacing: 0.4px;
+    backdrop-filter: blur(8px);
+    display: flex; align-items: center; gap: 6px;
   }
-  #scoreVal { color: #21e6ff; }
-  #bestVal { color: #ffd447; }
+  #scoreVal { color: var(--cyan); font-size: 17px; }
+  #comboBadge {
+    background: linear-gradient(90deg, var(--pink), var(--gold));
+    color: #05030f; border: none; font-size: 12px;
+    padding: 4px 10px; border-radius: 999px; font-weight: 900;
+    transform: scale(0); transition: transform 0.15s cubic-bezier(.2,1.5,.4,1);
+  }
+  #comboBadge.active { transform: scale(1); }
+  .icon-btn {
+    pointer-events: auto;
+    width: 38px; height: 38px; border-radius: 12px;
+    border: 1px solid var(--border);
+    background: rgba(10, 7, 28, 0.8);
+    color: #fff; font-size: 18px; font-weight: 700;
+    display: flex; align-items: center; justify-content: center;
+    cursor: pointer; backdrop-filter: blur(8px);
+  }
+  .icon-btn:active { transform: scale(0.92); }
 
+  /* OVERLAYS / MENUS */
   .overlay {
     position: fixed; inset: 0;
-    background: rgba(5, 3, 15, 0.82);
+    background: radial-gradient(circle at 50% 35%, rgba(33, 230, 255, 0.10), rgba(5, 3, 15, 0.90) 65%);
     display: flex; flex-direction: column; align-items: center; justify-content: center;
-    padding: 24px; text-align: center; z-index: 10;
-    backdrop-filter: blur(6px);
+    padding: 20px; text-align: center; z-index: 12;
+    backdrop-filter: blur(10px);
+    transition: opacity 0.2s ease;
   }
   .hidden { display: none !important; }
 
-  h1 {
-    margin: 0 0 8px; font-size: 36px; font-weight: 900;
-    background: linear-gradient(90deg, #21e6ff, #ff2e93, #ffd447);
-    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-    letter-spacing: 1px;
+  .card {
+    width: 100%; max-width: 360px;
+    background: var(--panel);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 24px;
+    padding: 24px 20px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65), 0 0 30px rgba(33, 230, 255, 0.08);
   }
-  p.sub { margin: 0 0 24px; color: #b9b5d6; font-size: 15px; max-width: 300px; line-height: 1.4; }
+
+  .logo {
+    margin: 0 0 4px; font-size: 30px; font-weight: 900; line-height: 1.05;
+    background: linear-gradient(90deg, var(--cyan), var(--pink), var(--gold));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    letter-spacing: 0.8px; text-transform: uppercase;
+  }
+  .tagline {
+    margin: 0 0 18px; font-size: 13px; color: #b5b0d6;
+  }
+
+  .stats-row {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+    margin-bottom: 18px;
+  }
+  .stat-box {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 14px; padding: 10px;
+  }
+  .stat-box small { display: block; font-size: 11px; color: #9a94bf; letter-spacing: 0.6px; text-transform: uppercase; }
+  .stat-box strong { font-size: 20px; font-weight: 900; }
 
   .btn {
-    width: 100%; max-width: 260px;
-    padding: 15px 20px; margin: 7px 0;
+    width: 100%; padding: 14px 18px; margin: 6px 0;
     border: none; border-radius: 14px;
-    font-size: 16px; font-weight: 800; letter-spacing: 0.6px;
-    cursor: pointer; transition: transform 0.1s ease;
+    font-size: 15px; font-weight: 900; letter-spacing: 0.6px;
+    cursor: pointer; transition: transform 0.1s ease, filter 0.1s ease;
+    text-transform: uppercase;
   }
   .btn:active { transform: scale(0.96); }
-  .btn-play { background: linear-gradient(90deg, #21e6ff, #0099ff); color: #05030f; }
-  .btn-rew  { background: linear-gradient(90deg, #ffd447, #ff8800); color: #05030f; }
-  .btn-exit { background: rgba(255,255,255,0.1); color: #ddd; border: 1px solid rgba(255,255,255,0.2); }
-
-  #statusAd {
-    margin-top: 12px; font-size: 12px; color: #7e78a8; min-height: 16px;
+  .btn:disabled { opacity: 0.5; filter: grayscale(0.5); }
+  .btn-play {
+    background: linear-gradient(90deg, #21e6ff, #0088ff);
+    color: #05030f;
+    box-shadow: 0 8px 24px rgba(33, 230, 255, 0.30);
   }
+  .btn-rew {
+    background: linear-gradient(90deg, #ffd447, #ff8800);
+    color: #05030f;
+    box-shadow: 0 8px 24px rgba(255, 170, 0, 0.25);
+  }
+  .btn-sec {
+    background: rgba(255,255,255,0.08);
+    color: #e8e6f8;
+    border: 1px solid rgba(255,255,255,0.14);
+  }
+  .btn-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 6px; }
+
+  /* CONTROLES & CONFIGURAÇÕES */
+  .setting-item {
+    text-align: left; margin-bottom: 14px;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 14px; padding: 10px 12px;
+  }
+  .setting-header {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: #ddd9f5; margin-bottom: 6px;
+  }
+  .setting-header span.val { color: var(--cyan); font-weight: 900; }
+  input[type="range"] {
+    width: 100%; accent-color: var(--cyan); height: 6px; cursor: pointer;
+  }
+  select {
+    width: 100%; padding: 8px 10px; border-radius: 10px;
+    background: #120d2e; color: #fff; border: 1px solid rgba(255,255,255,0.18);
+    font-size: 14px; font-weight: 600;
+  }
+  .toggle-row {
+    display: flex; justify-content: space-between; align-items: center;
+    font-size: 13px; font-weight: 700; color: #ddd9f5;
+  }
+  .toggle-row input { width: 20px; height: 20px; accent-color: var(--green); }
+
+  /* LOJA DE SKINS */
+  .skin-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+  .skin-card {
+    background: rgba(255,255,255,0.04);
+    border: 2px solid rgba(255,255,255,0.1);
+    border-radius: 16px; padding: 12px 8px;
+    cursor: pointer; text-align: center;
+  }
+  .skin-card.equipped { border-color: var(--cyan); background: rgba(33, 230, 255, 0.12); }
+  .skin-dot {
+    width: 34px; height: 34px; border-radius: 50%; margin: 0 auto 8px;
+    box-shadow: 0 0 14px rgba(255,255,255,0.4);
+  }
+  .skin-card strong { display: block; font-size: 13px; }
+  .skin-card small { font-size: 11px; color: var(--gold); font-weight: 800; }
+
+  #statusAd { margin-top: 10px; font-size: 11px; color: #8c86b8; min-height: 14px; }
 </style>
 </head>
 <body>
 
+<!-- HUD -->
 <div id="hud">
-  <div class="badge">PONTOS: <span id="scoreVal">0</span></div>
-  <div class="badge">RECORDE: <span id="bestVal">0</span></div>
+  <div class="hud-group">
+    <div class="pill"><span id="scoreVal">0</span></div>
+    <div id="comboBadge">x1</div>
+  </div>
+  <div class="hud-group">
+    <div class="pill" style="color:var(--gold)">◆ <span id="coinsVal">0</span></div>
+    <button class="icon-btn hidden" id="btnPause">❚❚</button>
+  </div>
 </div>
 
 <canvas id="game"></canvas>
 
-<!-- TELA INICIAL -->
+<!-- MENU PRINCIPAL -->
 <div id="menu" class="overlay">
-  <h1>BARREIRAS DE CORES</h1>
-  <p class="sub">Incline o celular ou deslize o dedo para atravessar a barreira da <b>mesma cor</b> da sua bola!</p>
-  <button class="btn btn-play" id="btnStart">JOGAR</button>
-  <button class="btn btn-exit" id="btnExit">SAIR</button>
-  <div id="statusAd"></div>
+  <div class="card">
+    <h1 class="logo">Barreiras<br>de Cores</h1>
+    <p class="tagline">Edição Pro · Desvie rápido, faça combos e colete moedas</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <small>Recorde</small>
+        <strong id="menuBest" style="color:var(--cyan)">0</strong>
+      </div>
+      <div class="stat-box">
+        <small>Moedas</small>
+        <strong id="menuCoins" style="color:var(--gold)">0</strong>
+      </div>
+    </div>
+    <button class="btn btn-play" id="btnStart">▶ Jogar</button>
+    <div class="btn-grid">
+      <button class="btn btn-sec" id="btnOpenShop">🎨 Skins</button>
+      <button class="btn btn-sec" id="btnOpenSettings">⚙ Ajustes</button>
+    </div>
+    <button class="btn btn-sec" id="btnExit" style="margin-top:8px; font-size:13px; padding:11px;">Sair do Jogo</button>
+    <div id="statusAd"></div>
+  </div>
+</div>
+
+<!-- CONFIGURAÇÕES (SENSIBILIDADE & CONTROLES) -->
+<div id="settings" class="overlay hidden">
+  <div class="card">
+    <h2 class="logo" style="font-size:22px; margin-bottom:14px;">Configurações</h2>
+
+    <div class="setting-item">
+      <div class="setting-header"><span>Modo de Controle</span></div>
+      <select id="ctrlMode">
+        <option value="hybrid">Híbrido (Toque + Inclinação)</option>
+        <option value="touch">Somente Toque / Arrastar</option>
+        <option value="tilt">Somente Inclinação (Sensor)</option>
+      </select>
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-header">
+        <span>Sensibilidade da Inclinação</span>
+        <span class="val" id="tiltSensVal">1.2x</span>
+      </div>
+      <input type="range" id="tiltSens" min="0.4" max="2.5" step="0.1" value="1.2">
+    </div>
+
+    <div class="setting-item">
+      <div class="setting-header">
+        <span>Sensibilidade do Toque</span>
+        <span class="val" id="touchSensVal">1.0x</span>
+      </div>
+      <input type="range" id="touchSens" min="0.5" max="2.0" step="0.1" value="1.0">
+    </div>
+
+    <div class="setting-item">
+      <div class="toggle-row">
+        <span>Efeitos Sonoros</span>
+        <input type="checkbox" id="optSound" checked>
+      </div>
+    </div>
+
+    <div class="setting-item">
+      <div class="toggle-row">
+        <span>Vibração (Haptics)</span>
+        <input type="checkbox" id="optVib" checked>
+      </div>
+    </div>
+
+    <button class="btn btn-play" id="btnCloseSettings">Salvar e Voltar</button>
+  </div>
+</div>
+
+<!-- LOJA DE SKINS -->
+<div id="shop" class="overlay hidden">
+  <div class="card">
+    <h2 class="logo" style="font-size:22px; margin-bottom:6px;">Loja de Skins</h2>
+    <p class="tagline" style="margin-bottom:8px;">Suas moedas: <b style="color:var(--gold)" id="shopCoins">0</b></p>
+    <div class="skin-list" id="skinList"></div>
+    <button class="btn btn-play" id="btnCloseShop">Voltar</button>
+  </div>
+</div>
+
+<!-- PAUSA -->
+<div id="pause" class="overlay hidden">
+  <div class="card">
+    <h2 class="logo" style="font-size:24px; margin-bottom:16px;">Pausado</h2>
+    <button class="btn btn-play" id="btnResume">Continuar</button>
+    <button class="btn btn-sec" id="btnPauseSettings">⚙ Sensibilidade</button>
+    <button class="btn btn-sec" id="btnPauseMenu">Menu Principal</button>
+  </div>
 </div>
 
 <!-- GAME OVER -->
 <div id="gameover" class="overlay hidden">
-  <h1 style="font-size:32px;">FIM DE JOGO</h1>
-  <p class="sub" id="goStats">Você fez 0 pontos.</p>
-  <button class="btn btn-rew" id="btnRevive">🎬 REVIVER (VÍDEO)</button>
-  <button class="btn btn-play" id="btnRetry">JOGAR NOVAMENTE</button>
-  <button class="btn btn-exit" id="btnMenu">MENU</button>
-  <div id="goStatus"></div>
+  <div class="card">
+    <h2 class="logo" style="font-size:26px;">Fim de Jogo</h2>
+    <p class="tagline" id="goStats">0 pontos</p>
+    <div class="stats-row">
+      <div class="stat-box">
+        <small>Pontuação</small>
+        <strong id="goScore" style="color:var(--cyan)">0</strong>
+      </div>
+      <div class="stat-box">
+        <small>Recorde</small>
+        <strong id="goBest" style="color:var(--gold)">0</strong>
+      </div>
+    </div>
+    <button class="btn btn-rew" id="btnRevive">🎬 Reviver (Vídeo)</button>
+    <button class="btn btn-play" id="btnRetry">Jogar Novamente</button>
+    <button class="btn btn-sec" id="btnGoMenu">Menu</button>
+    <div id="goStatus" style="margin-top:8px; font-size:12px; color:#b5b0d6; min-height:16px;"></div>
+  </div>
 </div>
 
 <script>
-// ================= CONFIGURAÇÃO & PONTE START.IO =================
+// ================= DADOS & CONFIGURAÇÕES =================
 const STARTIO_APP_ID = "211279041";
 const COLORS = [
   { name: "CYAN",    hex: "#21e6ff" },
@@ -101,56 +311,97 @@ const COLORS = [
   { name: "GREEN",   hex: "#2dff88" }
 ];
 
+const SKINS = [
+  { id: "classic", name: "Neon",     cost: 0,   style: "solid",   desc: "Grátis" },
+  { id: "ring",    name: "Orbital",  cost: 50,  style: "ring",    desc: "50 ◆" },
+  { id: "core",    name: "Plasma",   cost: 120, style: "core",    desc: "120 ◆" },
+  { id: "diamond", name: "Diamante", cost: 250, style: "diamond", desc: "250 ◆" }
+];
+
+let cfg = JSON.parse(localStorage.getItem("bc_cfg") || "null") || {
+  ctrlMode: "hybrid",
+  tiltSens: 1.2,
+  touchSens: 1.0,
+  sound: true,
+  vib: true
+};
+let best = Number(localStorage.getItem("bc_best") || 0);
+let coins = Number(localStorage.getItem("bc_coins") || 0);
+let unlockedSkins = JSON.parse(localStorage.getItem("bc_skins") || '["classic"]');
+let equippedSkin = localStorage.getItem("bc_skin_eq") || "classic";
+
+function saveData() {
+  localStorage.setItem("bc_cfg", JSON.stringify(cfg));
+  localStorage.setItem("bc_best", best);
+  localStorage.setItem("bc_coins", coins);
+  localStorage.setItem("bc_skins", JSON.stringify(unlockedSkins));
+  localStorage.setItem("bc_skin_eq", equippedSkin);
+}
+
+// ================= ÁUDIO PROCEDURAL (Web Audio API) =================
+let audioCtx = null;
+function initAudio() {
+  if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  if (audioCtx.state === "suspended") audioCtx.resume();
+}
+function playTone(freq, dur, type = "sine", vol = 0.08, slideTo = null) {
+  if (!cfg.sound || !audioCtx) return;
+  try {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    if (slideTo) osc.frequency.exponentialRampToValueAtTime(slideTo, audioCtx.currentTime + dur);
+    gain.gain.setValueAtTime(vol, audioCtx.currentTime);
+    gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+    osc.start();
+    osc.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+function vibrate(ms) {
+  if (cfg.vib && navigator.vibrate) try { navigator.vibrate(ms); } catch (e) {}
+}
+
+// ================= PONTE START.IO (SKETCHWARE PRO) =================
 let adPendingAction = null;
 let rewardedEarned = false;
 
-// Recebe eventos vindos do código Java do Sketchware Pro
 window.__bcAd = function(type, event) {
-  const statusEl = document.getElementById("goStatus");
+  const goSt = document.getElementById("goStatus");
   if (type === "rewarded") {
-    if (event === "finished") {
-      rewardedEarned = true;
-    } else if (event === "closed") {
-      if (rewardedEarned) {
-        rewardedEarned = false;
-        revivePlayer();
-      } else if (statusEl) {
-        statusEl.textContent = "Assista até o final para reviver.";
-      }
+    if (event === "finished") rewardedEarned = true;
+    else if (event === "closed") {
+      if (rewardedEarned) { rewardedEarned = false; revivePlayer(); }
+      else if (goSt) { goSt.textContent = "Assista até o final para reviver."; document.getElementById("btnRevive").disabled = false; }
     } else if (event === "fail") {
-      if (statusEl) statusEl.textContent = "Vídeo indisponível no momento.";
+      if (goSt) goSt.textContent = "Vídeo indisponível no momento.";
       document.getElementById("btnRevive").disabled = false;
     }
   } else if (type === "interstitial") {
     if (event === "closed" || event === "fail") {
       if (typeof adPendingAction === "function") {
-        const fn = adPendingAction;
-        adPendingAction = null;
-        fn();
+        const fn = adPendingAction; adPendingAction = null; fn();
       }
     }
   }
 };
 
-// Recebe inclinação do acelerômetro do Sketchware Pro
 let tiltDeg = 0;
 window.__bcTilt = function(deg) {
-  tiltDeg = Math.max(-35, Math.min(35, deg || 0));
+  tiltDeg = Math.max(-40, Math.min(40, deg || 0));
 };
 
 function hasNativeAds() {
   return !!(window.Android && typeof window.Android.hasAds === "function" && window.Android.hasAds());
 }
-
-function showInterstitialThen(callback) {
+function showInterstitialThen(cb) {
   if (hasNativeAds() && window.Android.isLoaded("interstitial")) {
-    adPendingAction = callback;
+    adPendingAction = cb;
     window.Android.showInterstitial();
-  } else {
-    callback();
-  }
+  } else cb();
 }
-
 function requestRewardedRevive() {
   const st = document.getElementById("goStatus");
   if (hasNativeAds() && window.Android.isLoaded("rewarded")) {
@@ -158,11 +409,11 @@ function requestRewardedRevive() {
     document.getElementById("btnRevive").disabled = true;
     window.Android.showRewarded();
   } else {
-    st.textContent = "Anúncio ainda carregando. Tente em instantes.";
+    st.textContent = "Vídeo carregando. Tente novamente em alguns segundos.";
   }
 }
 
-// ================= MOTOR DO JOGO =================
+// ================= MOTOR GRÁFICO & FÍSICA =================
 const canvas = document.getElementById("game");
 const ctx = canvas.getContext("2d");
 let W = 0, H = 0;
@@ -173,223 +424,345 @@ function resize() {
 window.addEventListener("resize", resize);
 resize();
 
-let state = "menu"; // menu | playing | gameover
-let score = 0;
-let best = Number(localStorage.getItem("bc_best") || 0);
-let deathCount = 0;
-let shieldTime = 0;
-let speed = 260;
-let lastTime = 0;
+// Estrelas de fundo (Parallax)
+const stars = Array.from({ length: 55 }, () => ({
+  x: Math.random() * 1200,
+  y: Math.random() * 2000,
+  s: 1 + Math.random() * 2.2,
+  sp: 30 + Math.random() * 80
+}));
+
+let state = "menu"; // menu | playing | paused | gameover
+let score = 0, combo = 1, comboTimer = 0, deathCount = 0;
+let speed = 260, shieldTime = 0, shakeTime = 0, shakeMag = 0;
+let lastTime = 0, gridOffset = 0, returnToPause = false;
 let pointerX = null;
 
-const player = { x: W / 2, y: H * 0.78, r: 18, colorIdx: 0 };
-let barriers = [];
-let particles = [];
+const player = { x: W / 2, y: H * 0.78, r: 17, colorIdx: 0, trail: [] };
+let barriers = [], pickups = [], particles = [], floats = [];
 
-document.getElementById("bestVal").textContent = best;
-
-function randColor(excludeIdx) {
+function randColor(exclude) {
   let i = Math.floor(Math.random() * COLORS.length);
-  while (excludeIdx !== undefined && i === excludeIdx) {
-    i = Math.floor(Math.random() * COLORS.length);
-  }
+  while (exclude !== undefined && i === exclude) i = Math.floor(Math.random() * COLORS.length);
   return i;
 }
 
 function spawnBarrier(yPos) {
-  const count = 4;
   const order = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
-  barriers.push({
-    y: yPos,
-    h: 28,
-    passed: false,
-    order: order,
-    segW: W / count
-  });
-}
-
-function burst(x, y, color) {
-  for (let i = 0; i < 18; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const sp = 80 + Math.random() * 220;
-    particles.push({
-      x, y,
-      vx: Math.cos(a) * sp,
-      vy: Math.sin(a) * sp,
-      life: 0.55 + Math.random() * 0.25,
-      color
+  barriers.push({ y: yPos, h: 26, passed: false, order, segW: W / 4 });
+  if (Math.random() < 0.55) {
+    pickups.push({
+      x: 40 + Math.random() * (W - 80),
+      y: yPos - 110,
+      r: 10,
+      t: Math.random() * Math.PI * 2
     });
   }
 }
 
-function resetGame() {
-  score = 0;
-  speed = 250;
-  shieldTime = 0;
-  player.x = W / 2;
-  player.y = H * 0.78;
-  player.colorIdx = randColor();
-  barriers = [];
-  particles = [];
-  spawnBarrier(-60);
-  spawnBarrier(-H * 0.55);
-  updateHud();
+function burst(x, y, color, count = 18) {
+  for (let i = 0; i < count; i++) {
+    const a = Math.random() * Math.PI * 2;
+    const sp = 70 + Math.random() * 250;
+    particles.push({
+      x, y,
+      vx: Math.cos(a) * sp,
+      vy: Math.sin(a) * sp,
+      life: 0.45 + Math.random() * 0.35,
+      maxLife: 0.8,
+      color,
+      size: 2.5 + Math.random() * 3.5
+    });
+  }
+}
+
+function addFloat(x, y, text, color) {
+  floats.push({ x, y, text, color, life: 0.85 });
 }
 
 function updateHud() {
   document.getElementById("scoreVal").textContent = score;
-  document.getElementById("bestVal").textContent = best;
+  document.getElementById("coinsVal").textContent = coins;
+  document.getElementById("menuBest").textContent = best;
+  document.getElementById("menuCoins").textContent = coins;
+  document.getElementById("shopCoins").textContent = coins;
+  const cb = document.getElementById("comboBadge");
+  cb.textContent = `x${combo}`;
+  if (combo > 1) cb.classList.add("active"); else cb.classList.remove("active");
 }
 
 function startGame() {
-  resetGame();
+  initAudio();
+  playTone(520, 0.12, "triangle", 0.08, 780);
+  score = 0; combo = 1; comboTimer = 0; speed = 260; shieldTime = 1.0;
+  shakeTime = 0;
+  player.x = W / 2; player.y = H * 0.78; player.colorIdx = randColor(); player.trail = [];
+  barriers = []; pickups = []; particles = []; floats = [];
+  spawnBarrier(-60);
+  spawnBarrier(-H * 0.55);
   state = "playing";
-  document.getElementById("menu").classList.add("hidden");
-  document.getElementById("gameover").classList.add("hidden");
-  document.getElementById("btnRevive").disabled = false;
-  document.getElementById("goStatus").textContent = "";
+  document.querySelectorAll(".overlay").forEach(el => el.classList.add("hidden"));
+  document.getElementById("btnPause").classList.remove("hidden");
+  updateHud();
 }
 
 function revivePlayer() {
-  shieldTime = 2.0; // 2 segundos de escudo ao reviver
-  barriers = barriers.filter(b => b.y < player.y - 120 || b.y > player.y + 80);
+  shieldTime = 2.4;
+  barriers = barriers.filter(b => b.y < player.y - 140 || b.y > player.y + 90);
   state = "playing";
   document.getElementById("gameover").classList.add("hidden");
+  document.getElementById("btnPause").classList.remove("hidden");
   document.getElementById("btnRevive").disabled = false;
+  playTone(440, 0.25, "sine", 0.1, 880);
 }
 
 function triggerGameOver() {
   state = "gameover";
   deathCount++;
-  burst(player.x, player.y, COLORS[player.colorIdx].hex);
-  if (score > best) {
-    best = score;
-    localStorage.setItem("bc_best", best);
-  }
+  shakeTime = 0.35; shakeMag = 11;
+  vibrate(140);
+  playTone(220, 0.35, "sawtooth", 0.1, 55);
+  burst(player.x, player.y, COLORS[player.colorIdx].hex, 30);
+
+  if (score > best) best = score;
+  saveData();
   updateHud();
-  document.getElementById("goStats").textContent = `Você fez ${score} pontos · Recorde: ${best}`;
+
+  document.getElementById("btnPause").classList.add("hidden");
+  document.getElementById("goScore").textContent = score;
+  document.getElementById("goBest").textContent = best;
+  document.getElementById("goStats").textContent = score >= best && score > 0 ? "🏆 Novo Recorde!" : "Continue tentando bater seu recorde";
   document.getElementById("goStatus").textContent = "";
   document.getElementById("btnRevive").disabled = false;
   document.getElementById("gameover").classList.remove("hidden");
 }
 
-// Controles por toque/mouse (funciona junto com o acelerômetro)
-canvas.addEventListener("pointerdown", e => { pointerX = e.clientX; });
-canvas.addEventListener("pointermove", e => { if (pointerX !== null) pointerX = e.clientX; });
-window.addEventListener("pointerup", () => { pointerX = null; });
+// ================= RENDERIZAÇÃO DE SKINS =================
+function drawPlayer() {
+  const col = COLORS[player.colorIdx].hex;
+  // Rastro neon (Motion trail)
+  for (let i = 0; i < player.trail.length; i++) {
+    const tr = player.trail[i];
+    const alpha = (i + 1) / player.trail.length;
+    ctx.globalAlpha = alpha * 0.35;
+    ctx.fillStyle = col;
+    ctx.beginPath();
+    ctx.arc(tr.x, tr.y, player.r * (0.45 + alpha * 0.45), 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
 
-// Botões
-document.getElementById("btnStart").onclick = startGame;
-document.getElementById("btnRetry").onclick = () => {
-  if (deathCount % 2 === 0) showInterstitialThen(startGame);
-  else startGame();
-};
-document.getElementById("btnMenu").onclick = () => {
-  document.getElementById("gameover").classList.add("hidden");
-  document.getElementById("menu").classList.remove("hidden");
-};
-document.getElementById("btnRevive").onclick = requestRewardedRevive;
-document.getElementById("btnExit").onclick = () => {
-  if (window.Android && typeof window.Android.exitApp === "function") window.Android.exitApp();
-};
+  ctx.save();
+  ctx.translate(player.x, player.y);
+  ctx.shadowColor = col;
+  ctx.shadowBlur = 20;
 
+  if (equippedSkin === "ring") {
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 6;
+    ctx.beginPath(); ctx.arc(0, 0, player.r - 2, 0, Math.PI * 2); ctx.stroke();
+    ctx.fillStyle = "#fff";
+    ctx.beginPath(); ctx.arc(0, 0, 5, 0, Math.PI * 2); ctx.fill();
+  } else if (equippedSkin === "core") {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = "#fff"; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.arc(0, 0, player.r - 5, 0, Math.PI * 2); ctx.stroke();
+  } else if (equippedSkin === "diamond") {
+    ctx.rotate(Math.PI / 4);
+    ctx.fillStyle = col;
+    ctx.fillRect(-player.r * 0.85, -player.r * 0.85, player.r * 1.7, player.r * 1.7);
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(-player.r * 0.3, -player.r * 0.3, player.r * 0.6, player.r * 0.6);
+  } else {
+    ctx.fillStyle = col;
+    ctx.beginPath(); ctx.arc(0, 0, player.r, 0, Math.PI * 2); ctx.fill();
+  }
+
+  if (shieldTime > 0) {
+    ctx.rotate(0);
+    ctx.strokeStyle = "rgba(255,255,255,0.85)";
+    ctx.lineWidth = 3;
+    ctx.setLineDash([8, 6]);
+    ctx.beginPath(); ctx.arc(0, 0, player.r + 8, 0, Math.PI * 2); ctx.stroke();
+    ctx.setLineDash([]);
+  }
+  ctx.restore();
+}
+
+// ================= LOOP PRINCIPAL =================
 function update(dt) {
+  gridOffset = (gridOffset + (state === "playing" ? speed * 0.55 : 40) * dt) % 52;
+  for (const s of stars) {
+    s.y += s.sp * (state === "playing" ? (speed / 240) : 0.35) * dt;
+    if (s.y > H) { s.y = -5; s.x = Math.random() * W; }
+  }
+
+  if (shakeTime > 0) shakeTime -= dt;
+
   if (state === "playing") {
     if (shieldTime > 0) shieldTime -= dt;
+    if (comboTimer > 0) {
+      comboTimer -= dt;
+      if (comboTimer <= 0) { combo = 1; updateHud(); }
+    }
 
-    // Movimento pelo toque ou pelo acelerômetro (__bcTilt)
-    if (pointerX !== null) {
-      player.x += (pointerX - player.x) * Math.min(1, dt * 14);
-    } else if (Math.abs(tiltDeg) > 1.2) {
-      player.x += (tiltDeg / 25) * 460 * dt;
+    // Controle conforme configurações de sensibilidade
+    const useTouch = cfg.ctrlMode === "hybrid" || cfg.ctrlMode === "touch";
+    const useTilt = cfg.ctrlMode === "hybrid" || cfg.ctrlMode === "tilt";
+
+    if (useTouch && pointerX !== null) {
+      const followRate = 12 * cfg.touchSens;
+      player.x += (pointerX - player.x) * Math.min(1, dt * followRate);
+    } else if (useTilt && Math.abs(tiltDeg) > 1.0) {
+      player.x += (tiltDeg / 22) * (420 * cfg.tiltSens) * dt;
     }
     player.x = Math.max(player.r, Math.min(W - player.r, player.x));
 
-    // Atualiza barreiras
+    // Trail
+    player.trail.push({ x: player.x, y: player.y });
+    if (player.trail.length > 9) player.trail.shift();
+
+    // Barreiras
     for (let i = barriers.length - 1; i >= 0; i--) {
       const b = barriers[i];
-      b.segW = W / b.order.length;
+      b.segW = W / 4;
       b.y += speed * dt;
 
-      // Checa colisão
       if (!b.passed && b.y + b.h >= player.y - player.r && b.y <= player.y + player.r) {
-        const idx = Math.max(0, Math.min(b.order.length - 1, Math.floor(player.x / b.segW)));
+        const idx = Math.max(0, Math.min(3, Math.floor(player.x / b.segW)));
         const hitColor = b.order[idx];
         if (hitColor === player.colorIdx || shieldTime > 0) {
           b.passed = true;
-          score++;
-          speed = Math.min(620, speed + 10);
+          combo = Math.min(8, combo + 1);
+          comboTimer = 3.2;
+          const pts = 1 * combo;
+          score += pts;
+          speed = Math.min(640, speed + 9);
           player.colorIdx = randColor(player.colorIdx);
-          burst(player.x, b.y + b.h / 2, COLORS[hitColor].hex);
+          burst(player.x, b.y + b.h / 2, COLORS[hitColor].hex, 16);
+          addFloat(player.x, b.y, `+${pts}`, COLORS[hitColor].hex);
+          playTone(440 + combo * 55, 0.11, "triangle", 0.08, 660 + combo * 65);
+          vibrate(18);
           updateHud();
         } else {
           triggerGameOver();
           return;
         }
       }
-
-      if (b.y > H + 60) {
-        barriers.splice(i, 1);
-      }
+      if (b.y > H + 60) barriers.splice(i, 1);
     }
 
-    const topBarrier = barriers.reduce((min, b) => Math.min(min, b.y), Infinity);
-    if (barriers.length === 0 || topBarrier > H * 0.32) {
-      spawnBarrier(-40);
+    // Moedas
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const c = pickups[i];
+      c.y += speed * dt;
+      c.t += dt * 5;
+      const dist = Math.hypot(player.x - c.x, player.y - c.y);
+      if (dist < player.r + c.r + 6) {
+        coins += 1;
+        saveData();
+        burst(c.x, c.y, "#ffd447", 10);
+        addFloat(c.x, c.y, "+1 ◆", "#ffd447");
+        playTone(980, 0.09, "sine", 0.07, 1320);
+        pickups.splice(i, 1);
+        updateHud();
+      } else if (c.y > H + 40) pickups.splice(i, 1);
     }
+
+    const topB = barriers.reduce((m, b) => Math.min(m, b.y), Infinity);
+    if (barriers.length === 0 || topB > H * 0.34) spawnBarrier(-40);
   }
 
-  // Partículas
   for (let i = particles.length - 1; i >= 0; i--) {
     const p = particles[i];
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt;
+    p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt;
     if (p.life <= 0) particles.splice(i, 1);
+  }
+  for (let i = floats.length - 1; i >= 0; i--) {
+    const f = floats[i];
+    f.y -= 55 * dt; f.life -= dt;
+    if (f.life <= 0) floats.splice(i, 1);
   }
 }
 
 function draw() {
-  ctx.fillStyle = "#05030f";
+  ctx.save();
+  if (shakeTime > 0) {
+    ctx.translate((Math.random() - 0.5) * shakeMag, (Math.random() - 0.5) * shakeMag);
+  }
+
+  // Fundo escuro com gradiente sutil
+  const grad = ctx.createLinearGradient(0, 0, 0, H);
+  grad.addColorStop(0, "#05030f");
+  grad.addColorStop(1, "#0b0724");
+  ctx.fillStyle = grad;
   ctx.fillRect(0, 0, W, H);
 
-  // Barreiras
+  // Grade neon de velocidade
+  ctx.strokeStyle = "rgba(33, 230, 255, 0.055)";
+  ctx.lineWidth = 1;
+  for (let y = gridOffset; y < H; y += 52) {
+    ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+  }
+  for (let i = 1; i < 4; i++) {
+    const x = (W / 4) * i;
+    ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, H); ctx.stroke();
+  }
+
+  // Estrelas
+  ctx.fillStyle = "rgba(255,255,255,0.45)";
+  for (const s of stars) ctx.fillRect(s.x % W, s.y, s.s, s.s);
+
+  // Barreiras com brilho
   for (const b of barriers) {
-    for (let i = 0; i < b.order.length; i++) {
-      ctx.fillStyle = COLORS[b.order[i]].hex;
-      ctx.fillRect(i * b.segW + 2, b.y, b.segW - 4, b.h);
+    for (let i = 0; i < 4; i++) {
+      const col = COLORS[b.order[i]].hex;
+      ctx.save();
+      ctx.shadowColor = col;
+      ctx.shadowBlur = 10;
+      ctx.fillStyle = col;
+      ctx.beginPath();
+      ctx.roundRect(i * b.segW + 4, b.y, b.segW - 8, b.h, 8);
+      ctx.fill();
+      ctx.restore();
     }
   }
+
+  // Moedas
+  for (const c of pickups) {
+    const pulse = 1 + Math.sin(c.t) * 0.14;
+    ctx.save();
+    ctx.translate(c.x, c.y);
+    ctx.scale(pulse, pulse);
+    ctx.rotate(Math.PI / 4);
+    ctx.shadowColor = "#ffd447"; ctx.shadowBlur = 12;
+    ctx.fillStyle = "#ffd447";
+    ctx.fillRect(-7, -7, 14, 14);
+    ctx.restore();
+  }
+
+  // Jogador
+  if (state === "playing" || state === "paused") drawPlayer();
 
   // Partículas
   for (const p of particles) {
-    ctx.globalAlpha = Math.max(0, p.life);
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
     ctx.fillStyle = p.color;
-    ctx.beginPath();
-    ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
-    ctx.fill();
+    ctx.beginPath(); ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2); ctx.fill();
   }
   ctx.globalAlpha = 1;
 
-  // Bola do jogador
-  if (state !== "menu") {
-    ctx.save();
-    ctx.shadowColor = COLORS[player.colorIdx].hex;
-    ctx.shadowBlur = 18;
-    ctx.fillStyle = COLORS[player.colorIdx].hex;
-    ctx.beginPath();
-    ctx.arc(player.x, player.y, player.r, 0, Math.PI * 2);
-    ctx.fill();
-
-    if (shieldTime > 0) {
-      ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.arc(player.x, player.y, player.r + 7, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-    ctx.restore();
+  // Textos flutuantes
+  ctx.font = "900 18px sans-serif";
+  ctx.textAlign = "center";
+  for (const f of floats) {
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
   }
+  ctx.globalAlpha = 1;
+  ctx.restore();
 }
 
 function loop(ts) {
@@ -400,15 +773,129 @@ function loop(ts) {
   requestAnimationFrame(loop);
 }
 
-// Exibe status do SDK na tela inicial
-setTimeout(() => {
-  const st = document.getElementById("statusAd");
-  if (st) {
-    st.textContent = hasNativeAds()
-      ? `Start.io conectado (ID ${STARTIO_APP_ID})`
-      : "Modo navegador (anúncios ativos no APK)";
+// ================= EVENTOS DE INTERFACE =================
+canvas.addEventListener("pointerdown", e => { if (state === "playing") pointerX = e.clientX; });
+canvas.addEventListener("pointermove", e => { if (state === "playing" && pointerX !== null) pointerX = e.clientX; });
+window.addEventListener("pointerup", () => { pointerX = null; });
+
+document.getElementById("btnStart").onclick = startGame;
+document.getElementById("btnRetry").onclick = () => {
+  if (deathCount % 2 === 0) showInterstitialThen(startGame); else startGame();
+};
+document.getElementById("btnGoMenu").onclick = () => {
+  document.getElementById("gameover").classList.add("hidden");
+  document.getElementById("menu").classList.remove("hidden");
+};
+document.getElementById("btnRevive").onclick = requestRewardedRevive;
+document.getElementById("btnExit").onclick = () => {
+  if (window.Android && typeof window.Android.exitApp === "function") window.Android.exitApp();
+};
+
+// Pausa
+document.getElementById("btnPause").onclick = () => {
+  if (state !== "playing") return;
+  state = "paused";
+  document.getElementById("pause").classList.remove("hidden");
+};
+document.getElementById("btnResume").onclick = () => {
+  state = "playing";
+  document.getElementById("pause").classList.add("hidden");
+};
+document.getElementById("btnPauseMenu").onclick = () => {
+  state = "menu";
+  document.getElementById("pause").classList.add("hidden");
+  document.getElementById("btnPause").classList.add("hidden");
+  document.getElementById("menu").classList.remove("hidden");
+};
+document.getElementById("btnPauseSettings").onclick = () => {
+  returnToPause = true;
+  document.getElementById("pause").classList.add("hidden");
+  openSettings();
+};
+
+// Configurações
+function openSettings() {
+  document.getElementById("ctrlMode").value = cfg.ctrlMode;
+  document.getElementById("tiltSens").value = cfg.tiltSens;
+  document.getElementById("tiltSensVal").textContent = Number(cfg.tiltSens).toFixed(1) + "x";
+  document.getElementById("touchSens").value = cfg.touchSens;
+  document.getElementById("touchSensVal").textContent = Number(cfg.touchSens).toFixed(1) + "x";
+  document.getElementById("optSound").checked = cfg.sound;
+  document.getElementById("optVib").checked = cfg.vib;
+  document.getElementById("settings").classList.remove("hidden");
+}
+document.getElementById("btnOpenSettings").onclick = () => {
+  returnToPause = false;
+  document.getElementById("menu").classList.add("hidden");
+  openSettings();
+};
+document.getElementById("tiltSens").oninput = e => {
+  document.getElementById("tiltSensVal").textContent = Number(e.target.value).toFixed(1) + "x";
+};
+document.getElementById("touchSens").oninput = e => {
+  document.getElementById("touchSensVal").textContent = Number(e.target.value).toFixed(1) + "x";
+};
+document.getElementById("btnCloseSettings").onclick = () => {
+  cfg.ctrlMode = document.getElementById("ctrlMode").value;
+  cfg.tiltSens = Number(document.getElementById("tiltSens").value);
+  cfg.touchSens = Number(document.getElementById("touchSens").value);
+  cfg.sound = document.getElementById("optSound").checked;
+  cfg.vib = document.getElementById("optVib").checked;
+  saveData();
+  document.getElementById("settings").classList.add("hidden");
+  if (returnToPause) document.getElementById("pause").classList.remove("hidden");
+  else document.getElementById("menu").classList.remove("hidden");
+};
+
+// Loja
+function renderShop() {
+  const list = document.getElementById("skinList");
+  list.innerHTML = "";
+  for (const s of SKINS) {
+    const owned = unlockedSkins.includes(s.id);
+    const eq = equippedSkin === s.id;
+    const div = document.createElement("div");
+    div.className = "skin-card" + (eq ? " equipped" : "");
+    div.innerHTML = `
+      <div class="skin-dot" style="background:${s.id==='ring'?'transparent':COLORS[0].hex}; border:${s.id==='ring'?'5px solid '+COLORS[0].hex:'none'}; border-radius:${s.id==='diamond'?'6px':'50%'}"></div>
+      <strong>${s.name}</strong>
+      <small>${eq ? "EQUIPADA" : (owned ? "USAR" : s.desc)}</small>
+    `;
+    div.onclick = () => {
+      initAudio();
+      if (owned) {
+        equippedSkin = s.id;
+        playTone(620, 0.08, "sine", 0.07);
+      } else if (coins >= s.cost) {
+        coins -= s.cost;
+        unlockedSkins.push(s.id);
+        equippedSkin = s.id;
+        playTone(760, 0.16, "triangle", 0.09, 1120);
+      } else {
+        playTone(180, 0.12, "square", 0.06);
+      }
+      saveData(); updateHud(); renderShop();
+    };
+    list.appendChild(div);
   }
-}, 800);
+}
+document.getElementById("btnOpenShop").onclick = () => {
+  updateHud(); renderShop();
+  document.getElementById("menu").classList.add("hidden");
+  document.getElementById("shop").classList.remove("hidden");
+};
+document.getElementById("btnCloseShop").onclick = () => {
+  document.getElementById("shop").classList.add("hidden");
+  document.getElementById("menu").classList.remove("hidden");
+};
+
+// Inicialização
+updateHud();
+setTimeout(() => {
+  document.getElementById("statusAd").textContent = hasNativeAds()
+    ? `Start.io conectado · ID ${STARTIO_APP_ID}`
+    : "Modo navegador · Anúncios ativos no APK";
+}, 700);
 
 requestAnimationFrame(loop);
 </script>
