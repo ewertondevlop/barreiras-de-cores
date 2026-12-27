@@ -33,6 +33,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .scroll::-webkit-scrollbar{width:9px}
 .scroll::-webkit-scrollbar-track{background:#120b2e;border-radius:8px}
 .scroll::-webkit-scrollbar-thumb{background:linear-gradient(180deg,var(--magenta),var(--violet),var(--cyan));border-radius:8px;border:2px solid #120b2e}
+.scroll::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--cyan),var(--green))}
 #bg{position:fixed;inset:0;z-index:0;touch-action:none;display:block}
 #grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.055;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.6'/%3E%3C/svg%3E")}
@@ -257,7 +258,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--violet);cursor:pointer}
 .note{font-size:10px;color:var(--dim);text-align:center;line-height:1.6;letter-spacing:.04em}
 #pause-sensor.ok{color:var(--success)}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13.5px;font-weight:600}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:13.5px;font-weight:600}
 .set-row .desc{font-size:10.5px;color:var(--dim);font-weight:400;display:block;margin-top:2px}
 .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:calc(64px + var(--sat)) 14px calc(18px + var(--sab));
   background:rgba(3,1,10,.8);backdrop-filter:blur(8px)}
@@ -332,6 +333,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 </style>
 </head>
 <body>
+
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
@@ -343,7 +345,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 9v6h4l6 5V4L7 9z"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
-  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v8h-8z"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.6 12.4A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.4 2.5c-1 .7-1.6 1.2-1.6 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3"/></symbol>
@@ -360,8 +361,10 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <div id="grain"></div>
 <div id="vignette"></div>
 <div id="flash"></div>
+
 <button id="btn-sound" class="clickable" aria-label="Som ligado/desligado" aria-pressed="true"><svg class="ic"><use id="sound-ic" href="#i-sound"/></svg></button>
 
+<!-- ================= MENU ================= -->
 <section id="screen-menu" class="screen active">
   <div class="aura a1"></div><div class="aura a2"></div>
   <div class="menu-inner">
@@ -387,6 +390,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- ================= FASES ================= -->
 <section id="screen-levels" class="screen">
   <header class="head">
     <button id="lv-back" class="iconbtn" aria-label="Voltar"><svg class="ic"><use href="#i-back"/></svg></button>
@@ -404,6 +408,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- ================= LOJA ================= -->
 <section id="screen-shop" class="screen">
   <header class="head">
     <button id="shop-back" class="iconbtn" aria-label="Voltar"><svg class="ic"><use href="#i-back"/></svg></button>
@@ -424,6 +429,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- ================= JOGO ================= -->
 <section id="screen-game" class="screen">
   <div id="hud">
     <div class="hud-top">
@@ -467,7 +473,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <h3>PAUSADO</h3>
       <div class="mini-stats"><span>PONTOS <b id="pause-score">0</b></span><span>BARREIRAS <b id="pause-prog">0</b></span></div>
       <div class="slider-row">SENSIB.<input type="range" id="pause-sens" min="0.5" max="2" step="0.05" value="1"><output id="pause-sens-val">1.00</output></div>
-      <div class="set-row" style="border:0;padding:2px 0"><span style="font-size:12.5px">Inverter lado<span class="desc">Se o movimento sair trocado</span></span><label class="switch"><input type="checkbox" id="pause-invert"><span class="tr"></span></label></div>
+      <div class="set-row"><span style="font-size:12.5px">Inverter lado<span class="desc">Se o movimento sair trocado</span></span><label class="switch"><input type="checkbox" id="pause-invert"><span class="tr"></span></label></div>
       <button id="pause-calib" class="btn ghost small"><svg class="ic" style="width:17px;height:17px"><use href="#i-target"/></svg>CALIBRAR CENTRO (segure confortável)</button>
       <p class="note" id="pause-sensor">SENSOR…</p>
       <button id="btn-resume" class="btn primary"><svg class="ic"><use href="#i-play"/></svg>CONTINUAR</button>
@@ -509,6 +515,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- ================= MODAIS ================= -->
 <div id="modal-tutorial" class="modal" role="dialog" aria-modal="true">
   <div class="panel">
     <div class="modal-head"><h3 style="color:var(--cyan)">COMO JOGAR</h3><button id="tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
@@ -521,7 +528,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <div id="modal-pay" class="modal" role="dialog" aria-modal="true">
   <div class="panel scroll">
     <div class="modal-head"><h3 style="color:var(--green)">PAGAMENTO</h3><button id="pay-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
-    <p class="note" style="text-align:left">SIMULAÇÃO — conecte seu provedor PIX ou o faturamento nativo da Play Store em <b>Payments</b>.</p>
+    <p class="note" style="text-align:left">SIMULAÇÃO — o fluxo PIX / Play Store será ativado quando o provedor de pagamento for definido.</p>
     <div class="pay-pack"><svg class="ic"><use href="#i-gem"/></svg><b id="pay-pack-name">550 diamantes</b><span id="pay-pack-price">R$ 19,90</span></div>
     <div id="pay-form" style="display:flex;flex-direction:column;gap:12px">
       <div class="pay-tabs"><button id="tab-pix" class="on">PIX</button><button id="tab-play">PLAY STORE</button></div>
@@ -547,7 +554,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <div id="modal-ad" class="modal" role="dialog" aria-modal="true">
   <div class="ad-box">
-    <div class="ad-tag"><span id="ad-kind">ANÚNCIO · SIMULAÇÃO</span><span>AD</span></div>
+    <div class="ad-tag"><span id="ad-kind">ANÚNCIO · DEMONSTRAÇÃO</span><span>AD</span></div>
     <div class="ad-creative">
       <span class="ad-logo">BARREIRAS<br>DE CORES</span>
       <span class="ad-offer">💎 550 DIAMANTES</span>
@@ -559,7 +566,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <span id="ad-timer">Fechar em 3s…</span>
       <button id="ad-close" class="btn primary small" style="display:none">FECHAR ✕</button>
       <button id="ad-cancel" class="linkbtn" style="align-self:center;display:none">pular sem recompensa</button>
-      <p class="ad-note">No app Android, este espaço é um anúncio real do Appodeal.<br>No navegador, é uma demonstração.</p>
+      <p class="ad-note">No aplicativo Android este espaço é um anúncio real do Appodeal.<br>Aqui no navegador é apenas uma demonstração.</p>
     </div>
   </div>
 </div>
@@ -570,6 +577,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <script>
 (function(){
 'use strict';
+/* ================================================================
+   BARREIRAS DE CORES v1.1 — Appodeal automático + GitHub Pages
+   ================================================================ */
 const $=s=>document.querySelector(s), $$=s=>Array.from(document.querySelectorAll(s));
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>v<a?a:v>b?b:v;
@@ -579,6 +589,7 @@ const hueCSS=(h,s,l,a)=>`hsla(${mod(h,360).toFixed(1)},${s===undefined?100:s}%,$
 const fmt=n=>n.toLocaleString('pt-BR');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 
+/* ---------------- SAVE ---------------- */
 const KEY='barreiras-de-cores-v1';
 function defaultSave(){return{v:1,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
   settings:{sound:true,music:true,sens:1,invert:false},tutorialSeen:false}}
@@ -591,6 +602,7 @@ const Save={data:null,
 };
 Save.load();
 
+/* ---------------- ÁUDIO ---------------- */
 const A={ctx:null,master:null,sfx:null,mus:null,
   init(){if(this.ctx)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
     try{this.ctx=new AC();this.master=this.ctx.createGain();this.master.connect(this.ctx.destination);
@@ -643,11 +655,17 @@ const Music={timer:null,next:0,bar:0,
   }
 };
 
-/* ============ ANÚNCIOS: Appodeal automático no app / demonstração no navegador ============ */
+/* ================================================================
+   ANÚNCIOS — 100% AUTOMÁTICO
+   • Dentro do app Sketchware: detecta a ponte "Android", usa Appodeal
+     (interstitial ao perder + premiado no revive). Sem nenhuma tela
+     de configuração: inicializa, pré-carrega e mostra sozinho.
+   • No navegador (GitHub Pages aberto no Chrome): demonstração.
+   ================================================================ */
 const MockAd={iv:null,cbs:null,type:null,left:0,total:0,claimed:false,
   open(type,cbs){this.close(true);this.type=type;this.cbs=cbs;this.claimed=false;
     this.total=this.left=type==='rewarded'?5:3;
-    $('#ad-kind').textContent=(type==='rewarded'?'ANÚNCIO PREMIADO':'ANÚNCIO INTERSTICIAL')+' · DEMONSTRAÇÃO';
+    $('#ad-kind').textContent=(type==='rewarded'?'ANÚNCIO PREMIADO':'ANÚNCIO')+' · DEMONSTRAÇÃO';
     $('#ad-close').style.display='none';$('#ad-close').innerHTML=type==='rewarded'?'RESGATAR RECOMPENSA ✓':'FECHAR ✕';
     $('#ad-cancel').style.display=type==='rewarded'?'block':'none';
     $('#ad-bar-fill').style.width='100%';this.label();
@@ -670,16 +688,19 @@ const Ads={
   init(){if(!this.native)return;
     try{this.loaded.interstitial=!!window.Android.isLoaded('interstitial');
         this.loaded.rewarded=!!window.Android.isLoaded('rewarded');}catch(e){}},
-  hasSdk(){if(!this.native)return false;
-    try{return typeof window.Android.hasAds==='function'?!!window.Android.hasAds():true;}catch(e){return true;}},
+  sync(){if(!this.native)return;
+    try{this.loaded.interstitial=!!window.Android.isLoaded('interstitial');
+        this.loaded.rewarded=!!window.Android.isLoaded('rewarded');}catch(e){}},
   showInterstitial(cb){cb=cb||{};
     if(!this.native){MockAd.open('interstitial',cb);return;}
+    this.sync();
     if(this.pending||!this.loaded.interstitial){cb.onClose&&cb.onClose();return;}
     this.pending={type:'interstitial',cb,shown:false,reward:false,
       t:setTimeout(()=>{if(this.pending&&!this.pending.shown)this.settle(false);},4000)};
     try{window.Android.showInterstitial();}catch(e){this.settle(false);}},
   showRewarded(cb){cb=cb||{};
     if(!this.native){MockAd.open('rewarded',cb);return;}
+    this.sync();
     if(this.pending||!this.loaded.rewarded){toast('warn','Anúncio ainda carregando — tente em instantes');cb.onClose&&cb.onClose();return;}
     this.pending={type:'rewarded',cb,shown:false,reward:false,
       t:setTimeout(()=>{if(this.pending&&!this.pending.shown){toast('warn','Anúncio não abriu — tente de novo');this.settle(false);}},6000)};
@@ -691,7 +712,7 @@ const Ads={
     const p=this.pending;if(!p||p.type!==type)return;
     if(ev==='shown'){p.shown=true;clearTimeout(p.t);return;}
     if(ev==='finished'){p.reward=true;return;}
-    if(ev==='closed')this.settle(true);},
+    if(ev==='closed'){this.settle(true);}},
   settle(closed){const p=this.pending;if(!p)return;this.pending=null;clearTimeout(p.t);
     if(closed)this.loaded[p.type]=false;
     if(p.type==='rewarded'&&p.reward&&p.cb.onReward)p.cb.onReward();
@@ -699,8 +720,11 @@ const Ads={
   refreshDead(){if($('#ov-dead').classList.contains('show'))updateAdReviveBtn();}
 };
 
+/* ================================================================
+   PAGAMENTOS — simulação pronta (PIX / Play Store) para o provedor
+   ================================================================ */
 const PACKS={p100:{gems:100,price:'R$ 4,90'},p550:{gems:550,price:'R$ 19,90'},p1500:{gems:1500,price:'R$ 49,90'}};
-const Payments={provider:'mock',pack:null,credited:false,
+const Payments={pack:null,credited:false,
   open(id){this.pack=PACKS[id];this.credited=false;if(!this.pack)return;
     $('#pay-pack-name').textContent=fmt(this.pack.gems)+' diamantes';
     $('#pay-pack-price').textContent=this.pack.price;
@@ -729,6 +753,7 @@ const Payments={provider:'mock',pack:null,credited:false,
       toast('success','+'+fmt(this.pack.gems)+' diamantes (simulação)');},900);}
 };
 
+/* ---------------- SENSOR (nativo automático + fallback) ---------------- */
 const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutral:0,fbTimer:null,onOri:null,
   angle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}
     return (typeof window.orientation==='number')?window.orientation:0;},
@@ -740,7 +765,8 @@ const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutr
     if(!this.listening){this.onOri=e=>this.handle(e);window.addEventListener('deviceorientation',this.onOri);this.listening=true;}
     clearTimeout(this.fbTimer);this.fbTimer=setTimeout(()=>{if(!this.got)this.fallback('sem leitura');},1600);
     this.status();},
-  handleNative(v){this.native=true;this.lat=this.lat==null?v:lerp(this.lat,v,.35);
+  handleNative(v){ /* alimentado pelo app Sketchware via __bcTilt */
+    this.native=true;this.lat=this.lat==null?v:lerp(this.lat,v,.35);
     if(!this.got){this.got=true;this.neutral=this.lat;}
     if(!this.active){this.active=true;clearTimeout(this.fbTimer);this.status();toast('success','Sensor do celular ativo ✓');}},
   handle(e){if(this.native)return;const a=this.angle();let v;
@@ -762,6 +788,7 @@ const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutr
     else{el.textContent='MODO TESTE — teclado ← → ou arraste';el.classList.remove('ok');gm.textContent='TESTE';gm.classList.add('fb');}}
 };
 
+/* ---------------- ESTADO / MUNDO ---------------- */
 const canvas=$('#bg'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,DPR=1,anchor=H*.68,PR=14;
 const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0,hueIdx:0,
@@ -769,15 +796,18 @@ const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0
   revives:0,usedAd:false,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
   deadT:0,adShown:false,completeT:0,panelShown:false,compData:null,deathInfo:null,hintT:0,sparkAcc:0,immuneAcc:0,
   speed:.16,cd:0,cdPrev:0,lastTilt:0,
-  player:{x:.5,vx:0},trail:[],barriers:[],enemies:[],gems:[],parts:[],texts:[],confetti:[],
-  stars:[],dust:[]};
+  player:{x:.5,vx:0},trail:[],barriers:[],enemies:[],gems:[],parts:[],texts:[],confetti:[],stars:[],dust:[]};
 const keys={l:false,r:false},drag={on:false,x:.5};
 
 function levelCfg(n){const t=(n-1)/59;return{
-  barriers:Math.min(30,8+Math.floor(n*.36)),speed:.205+.215*t,
-  segments:n<4?3:n<12?4:n<26?5:6,spread:Math.max(15,82-n*1.1),
-  enemyProb:n<3?0:Math.min(.85,.12+t*.8),enemyFreq:.35+.75*t,
-  moving:n>=14,moveAmp:Math.min(.20,.05+.17*t),gemProb:.5};}
+  barriers:Math.min(30,8+Math.floor(n*.36)),
+  speed:.205+.215*t,
+  segments:n<4?3:n<12?4:n<26?5:6,
+  spread:Math.max(15,82-n*1.1),
+  enemyProb:n<3?0:Math.min(.85,.12+t*.8),
+  enemyFreq:.35+.75*t,
+  moving:n>=14,moveAmp:Math.min(.20,.05+.17*t),
+  gemProb:.5};}
 function dynCfg(idx){
   if(G.mode==='level'||G.mode==='attract')return G.cfg;
   return{segments:3+Math.min(3,Math.floor(idx/12)),spread:Math.max(14,80-idx*.9),
@@ -821,6 +851,8 @@ function genAhead(){
       else if(G.rng()<G.cfg.gemProb)G.gems.push({y:G.lastPrevY+span*.45,x:.12+.76*G.rng(),t:G.rng()*TAU,got:false});}
     G.barriers.push(b);G.lastPrevY=b.y;G.nextY+=.30+.10*G.rng();}
 }
+
+/* ---------------- PARTÍCULAS ---------------- */
 function spawnSpark(x,y,h){G.parts.push({type:'spark',x,y,vx:(Math.random()-.5)*.3,vy:(Math.random()-.5)*.3,g:.3,t:0,life:.5,h,size:2+Math.random()*2});}
 function burst(x,y,color,n){for(let i=0;i<n;i++){const a=Math.random()*TAU,v=.15+Math.random()*.5;
   G.parts.push({type:'spark',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,g:.5,t:0,life:.5+Math.random()*.5,color,size:2+Math.random()*3});}cap();}
@@ -846,6 +878,7 @@ const flashEl=$('#flash');
 function flash(color,ms){flashEl.style.transition='none';flashEl.style.background=color;flashEl.style.opacity='1';
   void flashEl.offsetWidth;flashEl.style.transition='opacity '+ms+'ms ease-out';flashEl.style.opacity='0';}
 
+/* ---------------- LÓGICA ---------------- */
 function updateWorld(dt){
   const P=G.player,rF=PR/H;G.time+=dt;
   const spd=G.mode==='endless'?.205+Math.min(.24,G.passed*.0032):G.cfg.speed;
@@ -942,6 +975,7 @@ function trySpecial(){
 function activateSpecial(){G.immune=5;A.special();flash('rgba(33,230,255,.22)',350);
   ring(G.player.x,G.cam,190);burst(G.player.x,G.cam,'#21e6ff',20);toast('success','IMUNE por 5 segundos!');}
 
+/* ---------------- RENDER ---------------- */
 function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
   canvas.style.width=W+'px';canvas.style.height=H+'px';
@@ -966,7 +1000,7 @@ function render(){
     ctx.beginPath();ctx.arc(x,y,d.s,0,TAU);ctx.fill();}
   ctx.save();
   if(G.shake>.2)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
-  drawBarriers(ph);drawGems();drawEnemies();drawTrail();if(G.state!=='dead')drawPlayer(ph);
+  drawBarriers();drawGems();drawEnemies();drawTrail();if(G.state!=='dead')drawPlayer(ph);
   drawParts();drawTexts();
   ctx.restore();
   drawConfetti();
@@ -974,7 +1008,7 @@ function render(){
     for(let i=0;i<9;i++){const x=mod(i*.113+i*i*.037,1)*W,y=mod(G.rt*(1.1+i*.13)+i*.23,1)*(H+80)-40;
       ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+H*.12);ctx.stroke();}}
 }
-function drawBarriers(ph){
+function drawBarriers(){
   const tutorial=G.mode==='level'&&G.level<=5;
   for(const b of G.barriers){
     if(b.resolved)continue;
@@ -1046,11 +1080,11 @@ function drawPlayer(ph){
 }
 function drawParts(){
   for(const p of G.parts){const y=anchor-(p.y-G.cam)*H,x=p.x*W,a=1-p.t;
-    if(p.type==='ring'){ctx.strokeStyle=p.color||hueCSS(p.h,100,65,a);ctx.lineWidth=3*a;
+    if(p.type==='ring'){ctx.strokeStyle=hueCSS(p.h,100,65,a);ctx.lineWidth=3*a;
       ctx.beginPath();ctx.arc(x,y,10+p.t*90,0,TAU);ctx.stroke();}
     else if(p.type==='shard'){ctx.save();ctx.translate(x,y);ctx.rotate(p.rot);
       ctx.fillStyle=hueCSS(p.h,100,58,a);ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size/2);ctx.restore();}
-    else{ctx.globalAlpha=a;ctx.fillStyle=p.color||hueCSS(p.h,100,65,1);
+    else{ctx.globalAlpha=a;ctx.fillStyle=p.color||hueCSS(p.h,100,65);
       ctx.beginPath();ctx.arc(x,y,p.size,0,TAU);ctx.fill();ctx.globalAlpha=1;}}
 }
 function drawTexts(){
@@ -1065,6 +1099,7 @@ function drawConfetti(){
     ctx.fillStyle=hueCSS(c.hue,100,60,1-c.t);ctx.fillRect(-c.w/2,-c.h/2,c.w,c.h);ctx.restore();}
 }
 
+/* ---------------- HUD ---------------- */
 const hudCache={score:-1,combo:-1,frac:'',gems:-1};
 function setPh(h){document.documentElement.style.setProperty('--ph',h.toFixed(1));
   $('#sw-cur').style.background=hueCSS(h);$('#sw-cur').style.color=hueCSS(h);
@@ -1106,7 +1141,13 @@ function refreshStats(){$('#stat-stars').textContent=totalStars()+'/180';$('#lv-
   $('#stat-best').textContent=fmt(Save.data.endlessBest);$('#endless-best').textContent=fmt(Save.data.endlessBest);
   const cur=currentLevel();$('#play-sub').textContent=totalStars()>=180?'CAMPEÃO · FASE 60':'FASE '+cur;}
 function hideHint(){$('#hud-hint').classList.remove('show');G.hintT=0;}
+function updateAdReviveBtn(){
+  const b=$('#btn-revive-ad'),s=b.querySelector('span');
+  if(G.usedAd){b.disabled=true;s.innerHTML='ANÚNCIO JÁ USADO<span class="sub">1× POR PARTIDA</span>';return;}
+  if(Ads.native&&!Ads.loaded.rewarded){b.disabled=true;s.innerHTML='ANÚNCIO CARREGANDO…<span class="sub">fica pronto em instantes</span>';return;}
+  b.disabled=false;s.innerHTML='CONTINUAR<span class="sub">VER ANÚNCIO · 1× POR PARTIDA</span>';}
 
+/* ---------------- FLUXO ---------------- */
 function showScreen(id){$$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
   if(id==='screen-menu'){refreshStats();refreshWallet();}
   if(id==='screen-levels'){refreshGrid();refreshStats();refreshWallet();}
@@ -1122,9 +1163,9 @@ function startRun(mode,level){
   resetWorld(mode,level);
   if(Save.data.inv.shield>0){Save.data.inv.shield--;Save.save();refreshInv();G.pendingShield=true;}
   G.state='count';G.cd=3.45;G.cdPrev=99;
-  const hint=Sensor.active?'SEGURE CONFORTÁVEL…<br>⟵ INCLINE PARA MOVER ⟶':'MODO TESTE SEM SENSOR<br>← → OU ARRASTE NA TELA';
+  const hint=(Sensor.active||Ads.native)?'SEGURE CONFORTÁVEL…<br>⟵ INCLINE PARA MOVER ⟶':'MODO TESTE SEM SENSOR<br>← → OU ARRASTE NA TELA';
   showCount(hint);
-  $('#hud-hint').textContent=Sensor.active?'⟵ INCLINE O CELULAR ⟶':'MODO TESTE: ← → OU ARRASTE';
+  $('#hud-hint').textContent=(Sensor.active||Ads.native)?'⟵ INCLINE O CELULAR ⟶':'MODO TESTE: ← → OU ARRASTE';
 }
 function beginPlay(){G.state='play';hideOv('ov-count');Sensor.calibrate(true);
   if(G.pendingShield){G.pendingShield=false;G.immune=3;toast('success','Escudo inicial: imune por 3s!');}
@@ -1138,13 +1179,6 @@ function pauseGame(){if(G.state!=='play')return;G.state='pause';A.duck(true);
 function resumeGame(){hideOv('ov-pause');A.duck(false);G.state='count';G.cd=1.45;G.cdPrev=99;showCount('PREPARAR…');}
 function exitTo(where){hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');hideOv('ov-count');A.duck(false);
   resetWorld('attract',0);G.state='menu';showScreen(where==='menu'?'screen-menu':'screen-levels');}
-function updateAdReviveBtn(){
-  const b=$('#btn-revive-ad'),s=b.querySelector('span');
-  if(G.usedAd){b.disabled=true;s.innerHTML='ANÚNCIO JÁ USADO<span class="sub">1× POR PARTIDA</span>';return;}
-  if(Ads.native&&!Ads.hasSdk()){b.disabled=true;s.innerHTML='ANÚNCIO INDISPONÍVEL<span class="sub">SDK não carregou neste aparelho</span>';return;}
-  if(Ads.native&&!Ads.loaded.rewarded){b.disabled=true;s.innerHTML='ANÚNCIO CARREGANDO…<span class="sub">fica pronto em instantes</span>';return;}
-  b.disabled=false;s.innerHTML='CONTINUAR<span class="sub">VER ANÚNCIO · 1× POR PARTIDA</span>';
-}
 function showDeadPanel(){
   const d=G.deathInfo||{type:'color'};
   $('#dead-reason').innerHTML=d.type==='enemy'
@@ -1152,8 +1186,7 @@ function showDeadPanel(){
     :'Sua cor <span class="sw" style="background:'+hueCSS(d.need)+';color:'+hueCSS(d.need)+'"></span> bateu em <span class="sw" style="background:'+hueCSS(d.hit)+';color:'+hueCSS(d.hit)+'"></span> — cor errada!';
   $('#dead-score').textContent=fmt(G.score);
   $('#dead-rec').classList.toggle('show',!!d.rec);
-  if(Ads.native){try{Ads.loaded.rewarded=!!window.Android.isLoaded('rewarded');}catch(e){}}
-  updateAdReviveBtn();
+  Ads.sync();updateAdReviveBtn();
   const gem=$('#btn-revive-gem');const can=!G.usedGem&&Save.data.diamonds>=30;
   gem.disabled=!can;gem.innerHTML='<svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>'+
     (G.usedGem?'DIAMANTES JÁ USADOS':Save.data.diamonds<30?'REVIVER · 30 💎 (insuficiente)':'REVIVER · 30 💎');
@@ -1177,12 +1210,22 @@ function showCompletePanel(){
   $('#next-label').textContent=G.level<60?'PRÓXIMA FASE':'MODO INFINITO ∞';
   $('#ov-complete').classList.add('show');
 }
+function nativeBack(){
+  if($('#modal-ad').classList.contains('open')){if(!MockAd.iv)MockAd.finish();return;}
+  const m=$$('.modal.open').pop();if(m){m.classList.remove('open');return;}
+  if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
+  if(G.state==='play')pauseGame();
+  else if(G.state==='pause')resumeGame();
+  else if($('#screen-levels').classList.contains('active')||$('#screen-shop').classList.contains('active'))exitTo('menu');
+  else if(G.state==='menu'&&Ads.native){try{window.Android.exitApp();}catch(e){}}
+}
 
+/* ---------------- GRID ---------------- */
 const WORLDS=[['CIDADE NEON',210],['ZONA ELÉTRICA',190],['SELVA ÁCIDA',140],['DESERTO ÂMBAR',40],['ABISMO MAGENTA',320],['NÚCLEO CROMÁTICO',265]];
 function buildLevels(){
   const root=$('#level-grid');let html='';
-  for(let w=0;w<6;w++){const [name,h]=WORLDS[w];
-    html+='<div class="world"><div class="world-head"><span class="dot" style="background:'+hueCSS(h)+';color:'+hueCSS(h)+'"></span><b>'+name+'</b><span id="wst'+w+'"></span></div><div class="lv-grid">';
+  for(let w=0;w<6;w++){const wh=WORLDS[w];
+    html+='<div class="world"><div class="world-head"><span class="dot" style="background:'+hueCSS(wh[1])+';color:'+hueCSS(wh[1])+'"></span><b>'+wh[0]+'</b><span id="wst'+w+'"></span></div><div class="lv-grid">';
     for(let n=w*10+1;n<=w*10+10;n++)html+='<button class="lv" data-lv="'+n+'" aria-label="Fase '+n+'"></button>';
     html+='</div></div>';}
   root.innerHTML=html;
@@ -1205,6 +1248,7 @@ function refreshGrid(){
     $('#wst'+w).textContent=s+'/30 ★';}
 }
 
+/* ---------------- TUTORIAL ---------------- */
 const TUT=[
  {h:'INCLINE PARA MOVER',p:'O personagem <b>sobe sozinho</b>. Use o <b>sensor do celular</b>: incline para a esquerda e para a direita. Sem botões de movimento — só o giro do aparelho.',
   art:'<svg width="90" height="110" viewBox="0 0 90 110" class="tilt-phone"><rect x="27" y="14" width="36" height="66" rx="7" fill="#1c1244" stroke="#21e6ff" stroke-width="2.5"/><circle cx="45" cy="72" r="3" fill="#21e6ff"/><rect x="36" y="20" width="18" height="3" rx="1.5" fill="#8b5cff"/><path d="M8 45 L20 40 M8 45 L20 50 M82 45 L70 40 M82 45 L70 50" stroke="#ff2ec4" stroke-width="3" stroke-linecap="round" fill="none"/></svg>'},
@@ -1224,6 +1268,7 @@ function openTutorial(start){pendingStart=start;
   if(start!=null&&!Sensor.active)Sensor.enable();
   tutIdx=0;tutRender();openModal('modal-tutorial');}
 
+/* ---------------- TOASTS ---------------- */
 function toast(type,msg){const box=$('#toasts');
   const icons={success:'i-check',warn:'i-help',error:'i-x',info:'i-bolt'};
   const el=document.createElement('div');el.className='toast '+type;
@@ -1231,19 +1276,7 @@ function toast(type,msg){const box=$('#toasts');
   box.appendChild(el);if(box.children.length>3)box.firstChild.remove();
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320);},2400);}
 
-function nativeBack(){
-  if($('#modal-ad').classList.contains('open')){if(!MockAd.iv)MockAd.finish();return;}
-  const m=$$('.modal.open').pop();if(m){m.classList.remove('open');return;}
-  if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
-  if(G.state==='play')pauseGame();
-  else if(G.state==='pause')resumeGame();
-  else if($('#screen-levels').classList.contains('active')||$('#screen-shop').classList.contains('active'))exitTo('menu');
-  else if(G.state==='menu'&&Ads.native){try{window.Android.exitApp();}catch(e){}}
-}
-window.__bcAd=(t,e)=>Ads.event(String(t),String(e));
-window.__bcTilt=v=>Sensor.handleNative(+v||0);
-window.__bcBack=nativeBack;
-
+/* ---------------- LOOP ---------------- */
 let last=performance.now();
 function frame(now){
   const dt=Math.min(.033,(now-last)/1000);last=now;G.rt+=dt;G.frame++;
@@ -1266,6 +1299,7 @@ function frame(now){
   requestAnimationFrame(frame);
 }
 
+/* ---------------- BIND ---------------- */
 function bindUI(){
   document.addEventListener('pointerdown',()=>{A.init();A.resume();Music.start();},{capture:true});
   $('#btn-sound').addEventListener('click',()=>{const s=Save.data.settings;s.sound=!s.sound;Save.save();A.apply();soundIcon();if(s.sound)A.click();});
@@ -1294,7 +1328,7 @@ function bindUI(){
   $('#btn-special').addEventListener('click',trySpecial);
   $('#pause-sens').addEventListener('input',e=>setSens(+e.target.value));
   $('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;
-    if(Ads.native&&(!Ads.hasSdk()||!Ads.loaded.rewarded)){toast('warn','Anúncio ainda indisponível');return;}
+    if(Ads.native&&!Ads.loaded.rewarded){toast('warn','Anúncio ainda carregando');return;}
     A.click();Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
   $('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
     Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
@@ -1319,7 +1353,7 @@ function bindUI(){
   $('#btn-copy-pix').addEventListener('click',async()=>{A.click();const code=$('#pix-code').textContent;
     try{await navigator.clipboard.writeText(code);toast('success','Código PIX copiado!');}
     catch(e){const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente: '+code.slice(0,24)+'…');}
+      try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente o código');}
       ta.remove();}});
   $('#ad-close').addEventListener('click',()=>{A.click();MockAd.finish();});
   $('#ad-cancel').addEventListener('click',()=>{A.click();MockAd.close(false);});
@@ -1355,6 +1389,12 @@ function soundIcon(){const on=Save.data.settings.sound;
 function applySettingsUI(){const s=Save.data.settings;
   $('#pause-invert').checked=s.invert;setSens(s.sens);soundIcon();A.apply();}
 
+/* ---------------- PONTE NATIVA (chamada pelo Sketchware) ---------------- */
+window.__bcAd=(t,e)=>Ads.event(String(t),String(e));
+window.__bcTilt=v=>Sensor.handleNative(+v||0);
+window.__bcBack=nativeBack;
+
+/* ---------------- INIT ---------------- */
 resize();buildAmbient();buildLevels();bindUI();applySettingsUI();
 refreshWallet();refreshInv();refreshStats();Sensor.status();Ads.init();
 resetWorld('attract',0);G.state='menu';showScreen('screen-menu');
