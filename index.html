@@ -46,7 +46,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 #screen-game .clickable{pointer-events:auto}
 #screen-menu{background:radial-gradient(ellipse at 50% 26%,rgba(12,7,36,.30) 0%,rgba(5,3,15,.88) 78%)}
 #screen-levels,#screen-shop{background:linear-gradient(180deg,rgba(6,3,18,.92),rgba(9,5,26,.95))}
-.aura{position:absolute;border-radius:50%;filter:blur(40px);opacity:.22;pointer-events:none;animation:hueSpin 14s linear infinite;will-change:transform}
+.aura{position:absolute;border-radius:50%;filter:blur(40px);opacity:.25;pointer-events:none;animation:hueSpin 14s linear infinite;will-change:transform}
 .aura.a1{width:60vmax;height:60vmax;left:-25vmax;top:-20vmax;background:radial-gradient(circle,#8b5cff,transparent 65%)}
 .aura.a2{width:55vmax;height:55vmax;right:-22vmax;bottom:-18vmax;background:radial-gradient(circle,#ff2ec4,transparent 65%);animation-duration:19s;animation-direction:reverse}
 @keyframes hueSpin{to{filter:blur(40px) hue-rotate(360deg)}}
@@ -97,8 +97,9 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .menu-row .btn:nth-child(2) svg.ic{color:var(--amber)}
 .menu-row .btn:nth-child(3) svg.ic{color:var(--magenta)}
 .menu-foot{margin-top:14px;color:var(--dim);font-size:10.5px;letter-spacing:.1em;text-align:center;line-height:1.7}
+#btn-settings{position:fixed;top:calc(10px + var(--sat));left:10px;z-index:8;color:var(--muted)}
 .head{position:relative;z-index:3;display:flex;align-items:center;gap:12px;padding:calc(12px + var(--sat)) 66px 12px 14px;
-  border-bottom:1px solid var(--line2);background:rgba(8,4,22,.82)}
+  border-bottom:1px solid var(--line2);background:rgba(8,4,22,.88)}
 .head h2{font-family:var(--disp);font-size:20px;letter-spacing:.05em;flex:1;
   background:linear-gradient(90deg,var(--cyan),var(--magenta));-webkit-background-clip:text;background-clip:text;color:transparent}
 .head .wallet{display:flex;align-items:center;gap:6px;font-weight:700;font-size:14px;color:var(--cyan);
@@ -177,7 +178,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
   border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--cyan)}
 .hud-gems svg.ic{width:15px;height:15px}
 #hud-immune{position:absolute;top:calc(118px + var(--sat));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:7px;
-  font-family:var(--disp);font-size:13px;color:var(--cyan);background:rgba(4,20,28,.85);border:1px solid var(--cyan);
+  font-family:var(--disp);font-size:13px;color:var(--cyan);background:rgba(4,20,28,.88);border:1px solid var(--cyan);
   padding:7px 16px;border-radius:999px;box-shadow:0 0 14px rgba(33,230,255,.45);animation:immunePulse .7s ease-in-out infinite}
 #hud-immune.show{display:flex}
 #hud-immune svg.ic{width:16px;height:16px}
@@ -214,11 +215,11 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
   font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg0)}
 #sp-label{font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--muted)}
 #hud-hint{position:absolute;left:50%;bottom:calc(128px + var(--sab));transform:translateX(-50%);white-space:nowrap;
-  font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink);background:rgba(8,4,22,.85);border:1px solid var(--line);
+  font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink);background:rgba(8,4,22,.88);border:1px solid var(--line);
   padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .5s;text-align:center}
 #hud-hint.show{opacity:1}
 .ov{position:absolute;inset:0;z-index:7;display:none;align-items:center;justify-content:center;padding:calc(64px + var(--sat)) 16px calc(20px + var(--sab));
-  background:rgba(4,2,13,.82);pointer-events:auto}
+  background:rgba(4,2,13,.85);pointer-events:auto}
 .ov.show{display:flex}
 .ov.clear{background:transparent;pointer-events:none}
 .panel{width:min(94vw,410px);max-height:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;
@@ -258,10 +259,12 @@ input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;
 input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;background:#fff;border:3px solid var(--violet);cursor:pointer}
 .note{font-size:10px;color:var(--dim);text-align:center;line-height:1.6;letter-spacing:.04em}
 #pause-sensor.ok{color:var(--success)}
-.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;font-size:13.5px;font-weight:600}
+.set-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid var(--line2);font-size:13.5px;font-weight:600}
 .set-row .desc{font-size:10.5px;color:var(--dim);font-weight:400;display:block;margin-top:2px}
+#sensor-status{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--amber)}
+#sensor-status.ok{color:var(--green)}
 .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:calc(64px + var(--sat)) 14px calc(18px + var(--sab));
-  background:rgba(3,1,10,.85)}
+  background:rgba(3,1,10,.88)}
 .modal.open{display:flex}
 .modal .panel{max-height:100%;overflow-y:auto}
 .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
@@ -303,7 +306,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(61,255,136,.45);animation:starPop .5s both}
 #pay-success .ok svg.ic{width:34px;height:34px}
 #pay-success b{font-family:var(--disp);font-size:20px;color:var(--green)}
-#pay-success-txt{font-family:var(--disp);font-size:20px;color:var(--green)}
 #modal-ad{z-index:80}
 .ad-box{width:min(94vw,400px);background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden;animation:panelIn .35s both}
 .ad-tag{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--dim);border-bottom:1px solid var(--line2)}
@@ -346,7 +348,9 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9zM16 8a5 5 0 0 1 0 8M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M3 9v6h4l6 5V4L7 9z"/></symbol>
   <symbol id="i-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
   <symbol id="i-back" viewBox="0 0 24 24"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></symbol>
   <symbol id="i-restart" viewBox="0 0 24 24"><path d="M12 4a8 8 0 1 0 8 8" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M20 4v8h-8z"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 12h2M10 12h10M4 17h13M20 17h0" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="12" r="2.4"/><circle cx="19" cy="17" r="2.4"/></symbol>
   <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2l2.6 12.4A2 2 0 0 0 9.6 18h8.8a2 2 0 0 0 2-1.6L22 8H6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="21" r="1.6"/><circle cx="18" cy="21" r="1.6"/></symbol>
   <symbol id="i-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M9.2 9.2a2.9 2.9 0 1 1 4.4 2.5c-1 .7-1.6 1.2-1.6 2.3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="17.4" r="1.3"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12.5l5.5 5.5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -354,6 +358,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="12" cy="12" r="2"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-crown" viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></symbol>
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 15V5a1 1 0 0 1 1-1h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 3v18" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M5 4h13l-3 4 3 4H5z"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
   <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.4 2.4M16.6 16.6 19 19M19 5l-2.4 2.4M7.4 16.6 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#05030f"/></symbol>
 </svg>
@@ -367,6 +372,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <section id="screen-menu" class="screen active">
   <div class="aura a1"></div><div class="aura a2"></div>
+  <button id="btn-settings" class="iconbtn clickable rise" style="--i:0" aria-label="Configurações"><svg class="ic"><use href="#i-gear"/></svg></button>
   <div class="menu-inner">
     <h1 class="logo rise" style="--i:1">
       <span class="l1"><b style="--i:0;color:#ff3355">B</b><b style="--i:1;color:#ff7a1a">A</b><b style="--i:2;color:#ffb020">R</b><b style="--i:3;color:#3dff88">R</b><b style="--i:4;color:#21e6ff">E</b><b style="--i:5;color:#2e6bff">I</b><b style="--i:6;color:#8b5cff">R</b><b style="--i:7;color:#ff2ec4">A</b><b style="--i:8;color:#ff3355">S</b></span>
@@ -386,7 +392,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-help" class="btn ghost"><svg class="ic"><use href="#i-help"/></svg>AJUDA</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v1.5</p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v1.6</p>
   </div>
 </section>
 
@@ -415,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </header>
   <div id="shop-scroll" class="scroll">
     <h3 class="shop-sec"><svg class="ic"><use href="#i-gem"/></svg>PACOTES DE DIAMANTES</h3>
-    <p class="shop-note">Pagamento via <b>PIX</b> ou <b>compra nativa da Play Store</b>. O fluxo abaixo é uma <b>simulação</b> pronta para receber a integração real.</p>
+    <p class="shop-note">Pagamento via <b>PIX</b> ou <b>compra nativa da Play Store</b> — provedor ainda em definição. O fluxo abaixo é uma <b>simulação</b> pronta para receber a integração real.</p>
     <div class="pack"><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>100 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Punhado de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p100">R$ 4,90</button></div>
     <div class="pack"><span class="tag">+10% BÔNUS</span><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>550 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Baú de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p550">R$ 19,90</button></div>
     <div class="pack"><span class="tag">MELHOR VALOR</span><div class="pg"><svg class="ic"><use href="#i-gem"/></svg></div><div class="pt"><b>1.500 <svg viewBox="0 0 24 24"><use href="#i-gem"/></svg></b><span>Cofre de diamantes</span></div><button class="btn primary small buy-pack" data-pack="p1500">R$ 49,90</button></div>
@@ -470,9 +476,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <h3>PAUSADO</h3>
       <div class="mini-stats"><span>PONTOS <b id="pause-score">0</b></span><span>BARREIRAS <b id="pause-prog">0</b></span></div>
       <div class="slider-row">SENSIB.<input type="range" id="pause-sens" min="0.5" max="2" step="0.05" value="1"><output id="pause-sens-val">1.00</output></div>
-      <div class="set-row"><span style="font-size:12.5px">Inverter lado<span class="desc">Se o movimento sair trocado</span></span><label class="switch"><input type="checkbox" id="pause-invert"><span class="tr"></span></label></div>
       <button id="pause-calib" class="btn ghost small"><svg class="ic" style="width:17px;height:17px"><use href="#i-target"/></svg>CALIBRAR CENTRO (segure confortável)</button>
-      <p class="note" id="pause-sensor">SENSOR…</p>
       <button id="btn-resume" class="btn primary"><svg class="ic"><use href="#i-play"/></svg>CONTINUAR</button>
       <button id="btn-restart-p" class="btn ghost"><svg class="ic"><use href="#i-restart"/></svg>RECOMEÇAR</button>
       <button id="btn-quit-p" class="linkbtn">SAIR PARA O MAPA</button>
@@ -490,7 +494,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <button id="btn-revive-gem" class="btn ghost" style="border-color:rgba(33,230,255,.4);color:var(--cyan)"><svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>REVIVER · 30 💎</button>
       <button id="btn-restart-d" class="btn ghost"><svg class="ic"><use href="#i-restart"/></svg>RECOMEÇAR</button>
       <button id="btn-quit-d" class="linkbtn">VOLTAR AO MAPA</button>
-      <p class="note">O revive por anúncio depende da disponibilidade de anúncios Start.io.</p>
+      <p class="note">Anúncio Start.io · ID 211279041</p>
     </div>
   </div>
 
@@ -521,10 +525,23 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
+<div id="modal-settings" class="modal" role="dialog" aria-modal="true">
+  <div class="panel scroll">
+    <div class="modal-head"><h3>CONFIGURAÇÕES</h3><button id="set-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
+    <div class="set-row"><span>Som<span class="desc">Efeitos e música do jogo</span></span><label class="switch"><input type="checkbox" id="set-sound" checked><span class="tr"></span></label></div>
+    <div class="set-row"><span>Música<span class="desc">Trilha ambiente gerada ao vivo</span></span><label class="switch"><input type="checkbox" id="set-music" checked><span class="tr"></span></label></div>
+    <div class="set-row" style="display:block"><div class="slider-row">SENSIBILIDADE<input type="range" id="set-sens" min="0.5" max="2" step="0.05" value="1"><output id="set-sens-val">1.00</output></div></div>
+    <div class="set-row"><span>Inverter eixo<span class="desc">Se inclinar para a direita mover para a esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
+    <div class="set-row"><span>Sensor de movimento<span class="desc" id="sensor-status">Aguardando ativação…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
+    <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
+    <p class="note">Barreiras de Cores v1.6 · Start.io ID 211279041</p>
+  </div>
+</div>
+
 <div id="modal-pay" class="modal" role="dialog" aria-modal="true">
   <div class="panel scroll">
     <div class="modal-head"><h3 style="color:var(--green)">PAGAMENTO</h3><button id="pay-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
-    <p class="note" style="text-align:left">SIMULAÇÃO — o fluxo PIX / Play Store será ativado quando o provedor de pagamento for definido.</p>
+    <p class="note" style="text-align:left">SIMULAÇÃO — conecte seu provedor PIX ou o faturamento nativo da Play Store em <b>Payments</b>.</p>
     <div class="pay-pack"><svg class="ic"><use href="#i-gem"/></svg><b id="pay-pack-name">550 diamantes</b><span id="pay-pack-price">R$ 19,90</span></div>
     <div id="pay-form" style="display:flex;flex-direction:column;gap:12px">
       <div class="pay-tabs"><button id="tab-pix" class="on">PIX</button><button id="tab-play">PLAY STORE</button></div>
@@ -550,7 +567,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 
 <div id="modal-ad" class="modal" role="dialog" aria-modal="true">
   <div class="ad-box">
-    <div class="ad-tag"><span id="ad-kind">ANÚNCIO · DEMONSTRAÇÃO</span><span>AD</span></div>
+    <div class="ad-tag"><span id="ad-kind">ANÚNCIO · START.IO</span><span>AD</span></div>
     <div class="ad-creative">
       <span class="ad-logo">BARREIRAS<br>DE CORES</span>
       <span class="ad-offer">💎 550 DIAMANTES</span>
@@ -562,8 +579,17 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <span id="ad-timer">Fechar em 3s…</span>
       <button id="ad-close" class="btn primary small" style="display:none">FECHAR ✕</button>
       <button id="ad-cancel" class="linkbtn" style="align-self:center;display:none">pular sem recompensa</button>
-      <p class="ad-note">No aplicativo Android este espaço é um anúncio real do Start.io.<br>Aqui no navegador é apenas uma demonstração.</p>
+      <p class="ad-note">Anúncio real do Start.io (ID 211279041) via ponte nativa Android.<br>Fallback de demonstração quando o anúncio não carrega.</p>
     </div>
+  </div>
+</div>
+
+<div id="modal-confirm" class="modal" role="dialog" aria-modal="true">
+  <div class="panel">
+    <h3 id="conf-title" style="font-size:18px">Confirmar?</h3>
+    <p class="psub" id="conf-msg"></p>
+    <button id="conf-ok" class="btn danger">CONFIRMAR</button>
+    <button id="conf-cancel" class="btn ghost">CANCELAR</button>
   </div>
 </div>
 
@@ -731,21 +757,18 @@ const Payments={pack:null,credited:false,
       toast('success','+'+fmt(this.pack.gems)+' diamantes (simulação)');},900);}
 };
 
-const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutral:0,fbTimer:null,onOri:null,
+const Sensor={active:false,got:false,listening:false,lat:null,neutral:0,fbTimer:null,onOri:null,
   angle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}
     return (typeof window.orientation==='number')?window.orientation:0;},
   async enable(){
-    if(this.native||this.active){this.calibrate();toast('success','Sensor ativo — centro recalibrado');return;}
+    if(this.active){this.calibrate();toast('success','Sensor ativo — centro recalibrado');return;}
     if(typeof DeviceOrientationEvent!=='undefined'&&typeof DeviceOrientationEvent.requestPermission==='function'){
       try{const r=await DeviceOrientationEvent.requestPermission();if(r!=='granted'){this.fallback('permissão negada');return;}}
       catch(e){this.fallback('permissão indisponível');return;}}
     if(!this.listening){this.onOri=e=>this.handle(e);window.addEventListener('deviceorientation',this.onOri);this.listening=true;}
     clearTimeout(this.fbTimer);this.fbTimer=setTimeout(()=>{if(!this.got)this.fallback('sem leitura');},1600);
     this.status();},
-  handleNative(v){ this.native=true;this.lat=this.lat==null?v:lerp(this.lat,v,.35);
-    if(!this.got){this.got=true;this.neutral=this.lat;}
-    if(!this.active){this.active=true;clearTimeout(this.fbTimer);this.status();toast('success','Sensor do celular ativo ✓');}},
-  handle(e){if(this.native)return;const a=this.angle();let v;
+  handle(e){const a=this.angle();let v;
     if(a===90)v=e.beta;else if(a===270||a===-90)v=e.beta==null?null:-e.beta;
     else if(a===180)v=e.gamma==null?null:-e.gamma;else v=e.gamma;
     if(v==null||isNaN(v))return;
@@ -758,10 +781,11 @@ const Sensor={active:false,got:false,listening:false,native:false,lat:null,neutr
   calibrate(silent){if(this.lat!=null)this.neutral=this.lat;if(!silent)toast('success','Centro ajustado!');},
   fallback(why){if(this.active)return;this.status();
     toast('warn','Sensor indisponível ('+why+') — modo teste: ← → ou arraste');},
-  status(){const el=$('#pause-sensor'),gm=$('#gauge-mode');
-    if(this.active){el.textContent='SENSOR ATIVO ✓ — incline para mover';el.classList.add('ok');gm.textContent='SENSOR';gm.classList.remove('fb');}
-    else if(Ads.native){el.textContent='AGUARDANDO SENSOR DO CELULAR…';el.classList.remove('ok');gm.textContent='SENSOR';gm.classList.remove('fb');}
-    else{el.textContent='MODO TESTE — teclado ← → ou arraste';el.classList.remove('ok');gm.textContent='TESTE';gm.classList.add('fb');}}
+  status(){const el=$('#sensor-status'),gm=$('#gauge-mode');
+    if(this.active){el.textContent='Ativo ✓ — incline para mover';el.classList.add('ok');gm.textContent='SENSOR';gm.classList.remove('fb');
+      $('#btn-sensor-enable').textContent='RECALIBRAR';}
+    else{el.textContent='Inativo — modo teste (teclado/arraste)';el.classList.remove('ok');gm.textContent='TESTE';gm.classList.add('fb');
+      $('#btn-sensor-enable').textContent='ATIVAR';}}
 };
 
 const canvas=$('#bg'),ctx=canvas.getContext('2d');
@@ -956,11 +980,10 @@ function buildAmbient(){const r=mulberry32(777);G.stars=[];G.dust=[];
   [[40,.10,.9],[30,.22,1.4],[22,.42,2.1]].forEach(L=>{for(let i=0;i<L[0];i++)G.stars.push({x:r(),y:r(),par:L[1],s:L[2]*(.6+.8*r()),tw:.5+2*r(),ph:r()*9});});
   for(let i=0;i<24;i++)G.dust.push({x:r(),y:r(),s:1+2.5*r(),v:.5+r(),ph:r()*9});}
 
-/* cache dos gradientes de fundo (recalcula só quando ph/W/H mudam) */
 let gKey='',gBg=null,gGl1=null,gGl2=null;
 function render(){
   const ph=hueAt(G.hueIdx);
-  const key=ph+'|'+W+'|'+H;
+  const key=ph.toFixed(1)+'|'+W+'|'+H;
   if(key!==gKey){gKey=key;
     gBg=ctx.createLinearGradient(0,0,0,H);gBg.addColorStop(0,hueCSS(ph,55,7));gBg.addColorStop(.5,'#070417');gBg.addColorStop(1,hueCSS(ph+70,45,9));
     gGl1=ctx.createRadialGradient(-W*.05,H*.45,0,-W*.05,H*.45,H*.75);gGl1.addColorStop(0,hueCSS(ph,100,55,.13));gGl1.addColorStop(1,'transparent');
@@ -1147,7 +1170,6 @@ function beginPlay(){G.state='play';hideOv('ov-count');Sensor.calibrate(true);
 function pauseGame(){if(G.state!=='play')return;G.state='pause';A.duck(true);
   $('#pause-score').textContent=fmt(G.score);$('#pause-prog').textContent=G.mode==='endless'?G.passed:G.passed+'/'+G.cfg.barriers;
   $('#pause-sens').value=Save.data.settings.sens;$('#pause-sens-val').textContent=(+Save.data.settings.sens).toFixed(2);
-  $('#pause-invert').checked=Save.data.settings.invert;Sensor.status();
   $('#ov-pause').classList.add('show');}
 function resumeGame(){hideOv('ov-pause');A.duck(false);G.state='count';G.cd=1.45;G.cdPrev=99;showCount('PREPARAR…');}
 function exitTo(where){hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');hideOv('ov-count');A.duck(false);
@@ -1245,6 +1267,9 @@ function toast(type,msg){const box=$('#toasts');
   el.innerHTML='<svg class="ic"><use href="#'+(icons[type]||'i-bolt')+'"/></svg><span>'+msg+'</span>';
   box.appendChild(el);if(box.children.length>3)box.firstChild.remove();
   setTimeout(()=>{el.classList.add('out');setTimeout(()=>el.remove(),320);},2400);}
+let confCb=null;
+function askConfirm(title,msg,ok,cb){$('#conf-title').textContent=title;$('#conf-msg').textContent=msg;
+  $('#conf-ok').textContent=ok;confCb=cb;openModal('modal-confirm');}
 
 let last=performance.now();
 function frame(now){
@@ -1259,9 +1284,7 @@ function frame(now){
     case 'play':updateWorld(dt);updateParts(dt);if(G.state==='play')hudFrame();break;
     case 'pause':break;
     case 'dead':{G.deadT+=dt;updateParts(dt*(G.deadT<.35?.45:1));hudFrame();
-      if(G.deadT>=0.9&&!G.adShown){G.adShown=true;
-        if(Ads.native){showDeadPanel();}
-        else{Ads.showInterstitial({onClose:showDeadPanel});}}break;}
+      if(G.deadT>=0.9&&!G.adShown){G.adShown=true;showDeadPanel();}break;}
     case 'complete':G.completeT+=dt;updateParts(dt);
       if(G.completeT>.55&&!G.panelShown)showCompletePanel();break;
   }
@@ -1271,13 +1294,15 @@ function frame(now){
 
 function bindUI(){
   document.addEventListener('pointerdown',()=>{A.init();A.resume();Music.start();},{capture:true});
-  $('#btn-sound').addEventListener('click',()=>{const s=Save.data.settings;s.sound=!s.sound;Save.save();A.apply();soundIcon();if(s.sound)A.click();});
+  $('#btn-sound').addEventListener('click',()=>{const s=Save.data.settings;s.sound=!s.sound;Save.save();A.apply();soundIcon();
+    $('#set-sound').checked=s.sound;if(s.sound)A.click();});
   $('#btn-play').addEventListener('click',()=>{A.click();Sensor.enable();
     const cur=currentLevel();
     if(!Save.data.tutorialSeen)openTutorial(cur);else startRun('level',cur);});
   $('#btn-levels').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-shop').addEventListener('click',()=>{A.click();showScreen('screen-shop');});
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
+  $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();openModal('modal-settings');});
   $('#lv-back').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#shop-back').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#btn-endless').addEventListener('click',()=>{A.click();Sensor.enable();startRun('endless',0);});
@@ -1292,12 +1317,11 @@ function bindUI(){
   $('#btn-restart-p').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
   $('#btn-quit-p').addEventListener('click',()=>{A.click();exitTo('levels');});
   $('#pause-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
-  $('#pause-invert').addEventListener('change',e=>{Save.data.settings.invert=e.target.checked;Save.save();A.click();});
   $('#btn-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
   $('#btn-special').addEventListener('click',trySpecial);
   $('#pause-sens').addEventListener('input',e=>setSens(+e.target.value));
-  $('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;
-    A.click();Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
+  $('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;A.click();
+    Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
   $('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
     Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
   $('#btn-restart-d').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
@@ -1312,6 +1336,18 @@ function bindUI(){
     if(tutIdx<3){tutIdx++;tutRender();return;}
     closeModal('modal-tutorial');
     if(pendingStart!=null){Save.data.tutorialSeen=true;Save.save();const p=pendingStart;pendingStart=null;startRun('level',p);}});
+  $('#set-close').addEventListener('click',()=>{A.click();closeModal('modal-settings');});
+  $('#set-sound').addEventListener('change',e=>{Save.data.settings.sound=e.target.checked;Save.save();A.apply();soundIcon();});
+  $('#set-music').addEventListener('change',e=>{Save.data.settings.music=e.target.checked;Save.save();A.apply();});
+  $('#set-sens').addEventListener('input',e=>setSens(+e.target.value));
+  $('#set-invert').addEventListener('change',e=>{Save.data.settings.invert=e.target.checked;Save.save();A.click();});
+  $('#btn-sensor-enable').addEventListener('click',()=>{A.click();Sensor.enable();});
+  $('#btn-reset').addEventListener('click',()=>{A.click();
+    askConfirm('Zerar progresso?','Fases, estrelas, diamantes e itens serão apagados para sempre.','ZERAR TUDO',()=>{
+      Save.data=defaultSave();Save.save();applySettingsUI();refreshWallet();refreshInv();refreshStats();
+      closeModal('modal-settings');exitTo('menu');toast('warn','Progresso zerado');});});
+  $('#conf-ok').addEventListener('click',()=>{closeModal('modal-confirm');A.click();if(confCb){const c=confCb;confCb=null;c();}});
+  $('#conf-cancel').addEventListener('click',()=>{closeModal('modal-confirm');confCb=null;A.click();});
   $('#pay-close').addEventListener('click',()=>{A.click();closeModal('modal-pay');});
   $('#pay-done').addEventListener('click',()=>{A.click();closeModal('modal-pay');});
   $('#tab-pix').addEventListener('click',()=>{A.click();Payments.tab('pix');});
@@ -1321,7 +1357,7 @@ function bindUI(){
   $('#btn-copy-pix').addEventListener('click',async()=>{A.click();const code=$('#pix-code').textContent;
     try{await navigator.clipboard.writeText(code);toast('success','Código PIX copiado!');}
     catch(e){const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente o código');}
+      try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente');}
       ta.remove();}});
   $('#ad-close').addEventListener('click',()=>{A.click();MockAd.finish();});
   $('#ad-cancel').addEventListener('click',()=>{A.click();MockAd.close(false);});
@@ -1350,12 +1386,14 @@ function buyItem(key,cost,qty,msg){
   if(Save.data.diamonds<cost){A.deny();toast('warn','Diamantes insuficientes ('+cost+' 💎)');return;}
   Save.data.diamonds-=cost;Save.data.inv[key]+=qty;Save.save();refreshWallet();refreshInv();A.diamond();toast('success',msg);}
 function setSens(v){Save.data.settings.sens=v;Save.save();
-  $('#pause-sens').value=v;$('#pause-sens-val').textContent=v.toFixed(2);}
+  $('#set-sens').value=v;$('#pause-sens').value=v;
+  $('#set-sens-val').textContent=v.toFixed(2);$('#pause-sens-val').textContent=v.toFixed(2);}
 function soundIcon(){const on=Save.data.settings.sound;
   $('#sound-ic').setAttribute('href',on?'#i-sound':'#i-mute');
   $('#btn-sound').classList.toggle('off',!on);$('#btn-sound').setAttribute('aria-pressed',on);}
 function applySettingsUI(){const s=Save.data.settings;
-  $('#pause-invert').checked=s.invert;setSens(s.sens);soundIcon();A.apply();}
+  $('#set-sound').checked=s.sound;$('#set-music').checked=s.music;
+  $('#set-invert').checked=s.invert;setSens(s.sens);soundIcon();A.apply();}
 
 window.__bcAd=(t,e)=>Ads.event(String(t),String(e));
 window.__bcTilt=v=>Sensor.handleNative(+v||0);
