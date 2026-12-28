@@ -345,7 +345,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M5 15V5a1 1 0 0 1 1-1h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
   <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.4 2.4M16.6 16.6 19 19M19 5l-2.4 2.4M7.4 16.6 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#05030f"/></symbol>
-  <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="3" height="3"/><rect x="18" y="14" width="3" height="3"/><rect x="14" y="18" width="3" height="3"/><rect x="18" y="18" width="3" height="3"/></symbol>
 </svg>
 
 <canvas id="bg"></canvas>
@@ -377,7 +376,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-help" class="btn ghost"><svg class="ic"><use href="#i-help"/></svg>AJUDA</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v2.0</p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v2.2<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -475,11 +474,11 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       <div class="reason" id="dead-reason"></div>
       <div class="big-score" id="dead-score">0</div>
       <span class="rec-chip" id="dead-rec">★ NOVO RECORDE!</span>
-      <button id="btn-revive-pix" class="btn primary"><svg class="ic"><use href="#i-qr"/></svg><span>CONTINUAR · R$ 1,00<span class="sub">PIX MERCADO PAGO · 1× POR MORTE</span></span></button>
+      <button id="btn-revive-ad" class="btn primary"><svg class="ic"><use href="#i-play"/></svg><span>CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO · 1× POR MORTE</span></span></button>
       <button id="btn-revive-gem" class="btn ghost" style="border-color:rgba(33,230,255,.4);color:var(--cyan)"><svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>REVIVER · 30 💎</button>
       <button id="btn-restart-d" class="btn ghost"><svg class="ic"><use href="#i-restart"/></svg>RECOMEÇAR</button>
       <button id="btn-quit-d" class="linkbtn">VOLTAR AO MAPA</button>
-      <p class="note">Pague R$ 1,00 via PIX para continuar de onde parou.</p>
+      <p class="note">Assista ao anúncio premiado para continuar de onde parou.</p>
     </div>
   </div>
 
@@ -519,7 +518,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Se inclinar para a direita mover para a esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor de movimento<span class="desc" id="sensor-status">Aguardando ativação…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.0 · pt-BR<br>Sem anúncios · Apoio via PIX R$ 1,00</p>
+    <p class="note">Barreiras de Cores v2.2 · pt-BR<br>Anúncios AdMob · Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -550,44 +549,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
-<!-- ================= MODAL PIX R$1,00 (REVIVE) ================= -->
-<div id="modal-pix" class="modal" role="dialog" aria-modal="true">
-  <div class="panel scroll">
-    <div class="modal-head">
-      <h3 style="color:var(--green)">CONTINUAR · R$ 1,00</h3>
-      <button id="pix-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button>
-    </div>
-    <p class="psub">Pague <b style="color:var(--green)">R$ 1,00</b> via PIX para continuar de onde parou.<br>Se não pagar, a fase recomeça do zero.</p>
-
-    <div style="text-align:center;padding:8px 0">
-      <canvas id="pix-revive-qr" width="180" height="180" style="border-radius:12px;background:#fff;padding:8px;box-shadow:0 0 20px rgba(61,255,136,.25)"></canvas>
-      <p class="qr-lab" style="margin-top:10px">QR CODE PIX · MERCADO PAGO</p>
-    </div>
-
-    <div class="pix-code" style="margin-bottom:12px">
-      <code id="pix-revive-code">00020126580014BR.GOV.BCB.PIX…</code>
-      <button id="btn-copy-revive" aria-label="Copiar código"><svg class="ic" style="width:18px;height:18px"><use href="#i-copy"/></svg></button>
-    </div>
-
-    <div style="display:flex;flex-direction:column;gap:10px">
-      <a id="btn-mp-link" href="#" target="_blank" class="btn primary" style="text-decoration:none;justify-content:center">
-        <svg class="ic"><use href="#i-qr"/></svg>
-        <span>ABRIR MERCADO PAGO<span class="sub">PAGUE NO APP DO BANCO</span></span>
-      </a>
-      <button id="btn-pix-paid" class="btn magenta">
-        <svg class="ic"><use href="#i-check"/></svg>
-        <span>JÁ PAGUEI, CONTINUAR<span class="sub">REVIVE NO PONTO DA MORTE</span></span>
-      </button>
-      <button id="btn-pix-restart" class="btn ghost danger">
-        <svg class="ic"><use href="#i-restart"/></svg>
-        <span>NÃO PAGUEI, RECOMEÇAR<span class="sub">REINICIA A FASE DO ZERO</span></span>
-      </button>
-    </div>
-
-    <p class="note">Pagamento processado pelo Mercado Pago.<br>Ao clicar "JÁ PAGUEI" você confirma o pagamento de R$ 1,00.</p>
-  </div>
-</div>
-
 <div id="modal-confirm" class="modal" role="dialog" aria-modal="true">
   <div class="panel">
     <h3 id="conf-title" style="font-size:18px">Confirmar?</h3>
@@ -611,19 +572,6 @@ const mod=(a,n)=>((a%n)+n)%n;
 const hueCSS=(h,s,l,a)=>`hsla(${mod(h,360).toFixed(1)},${s===undefined?100:s}%,${l===undefined?55:l}%,${a===undefined?1:a})`;
 const fmt=n=>n.toLocaleString('pt-BR');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-
-/* ================================================================
-   PIX MERCADO PAGO — R$ 1,00 para reviver
-   ---------------------------------------------------------------
-   Como gerar o código PIX real:
-   1. Abra o app Mercado Pago → "Cobrar" → "PIX"
-   2. Valor: R$ 1,00 · Descrição: "Barreiras de Cores - Revive"
-   3. Copie o "PIX Copia e Cola" (começa com 000201...)
-   4. Cole abaixo em PIX_CODE_REAL
-   ================================================================ */
-const PIX_CODE_REAL = '00020126720014br.gov.bcb.pix0121sewijo1496@brinkc.com0225Barreiras de Cores - Revi52040000530398654041.005802BR5923ewerton de souza santos6009Sao Paulo62230519daqr14830396733083663049CC0';
-const PIX_AMOUNT = 'R$ 1,00';
-const PIX_LINK_MP = 'https://mpago.la/1tn4Jay'; // troque pelo seu link real
 
 const KEY='barreiras-de-cores-v1';
 function defaultSave(){return{v:1,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
@@ -689,6 +637,34 @@ const Music={timer:null,next:0,bar:0,
   }
 };
 
+/* ================================================================
+   ADMOB — Ponte nativa via window.Android (Sketchware Pro)
+   ================================================================ */
+const Ads={
+  native:(typeof window.Android!=='undefined' && typeof window.Android.showRewarded==='function'),
+  pending:null,
+  showRewarded(cb){
+    cb=cb||{};
+    if(!this.native){toast('warn','Anúncio indisponível');cb.onClose&&cb.onClose();return;}
+    if(this.pending){toast('warn','Aguarde o anúncio atual…');return;}
+    this.pending={cb,shown:false,reward:false,
+      t:setTimeout(()=>{if(this.pending&&!this.pending.shown){toast('warn','Anúncio não abriu');this.settle(false);}},15000)};
+    try{window.Android.showRewarded();}catch(e){this.settle(false);}
+  },
+  event(ev){
+    const p=this.pending;if(!p)return;
+    if(ev==='shown'){p.shown=true;clearTimeout(p.t);}
+    else if(ev==='finished'){p.reward=true;}
+    else if(ev==='closed'){this.settle(true);}
+    else if(ev==='fail'){this.settle(false);}
+  },
+  settle(closed){
+    const p=this.pending;if(!p)return;this.pending=null;clearTimeout(p.t);
+    if(p.reward&&p.cb.onReward)p.cb.onReward();
+    p.cb.onClose&&p.cb.onClose();
+  }
+};
+
 const Sensor={active:false,got:false,listening:false,lat:null,neutral:0,fbTimer:null,onOri:null,
   angle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}
     return (typeof window.orientation==='number')?window.orientation:0;},
@@ -724,7 +700,7 @@ const canvas=$('#bg'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,DPR=1,anchor=H*.68,PR=14;
 const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0,hueIdx:0,
   cam:0,nextY:.55,barCount:0,lastPrevY:null,passed:0,score:0,combo:0,perfects:0,runGems:0,special:0,
-  revives:0,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
+  revives:0,usedAd:false,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
   deadT:0,completeT:0,panelShown:false,compData:null,deathInfo:null,hintT:0,sparkAcc:0,immuneAcc:0,
   speed:.16,cd:0,cdPrev:0,lastTilt:0,
   player:{x:.5,vx:0},trail:[],barriers:[],enemies:[],gems:[],parts:[],texts:[],confetti:[],
@@ -757,7 +733,7 @@ function resetWorld(mode,level){
   G.rng=mulberry32(mode==='level'?level*7919+11:(Math.random()*1e9|0));
   G.hueStart=mode==='level'?(level*47)%360:Math.floor(Math.random()*360);
   G.cam=0;G.nextY=.55;G.barCount=0;G.lastPrevY=null;G.passed=0;G.score=0;G.combo=0;G.perfects=0;G.runGems=0;
-  G.special=mode==='attract'?0:.25;G.revives=0;G.usedGem=false;G.immune=0;G.pendingShield=false;
+  G.special=mode==='attract'?0:.25;G.revives=0;G.usedAd=false;G.usedGem=false;G.immune=0;G.pendingShield=false;
   G.shake=0;G.pop=0;G.deadT=0;G.completeT=0;G.panelShown=false;G.compData=null;G.deathInfo=null;
   G.hintT=0;G.time=0;G.hueIdx=0;G.player.x=.5;G.player.vx=0;G.lastTilt=0;
   G.trail=[];G.barriers=[];G.enemies=[];G.gems=[];G.parts=[];G.texts=[];G.confetti=[];
@@ -1083,7 +1059,7 @@ function hideOv(id){$('#'+id).classList.remove('show');}
 function showCount(hint){$('#cd-hint').innerHTML=hint;$('#cd-num').textContent=Math.ceil(G.cd-.45)||'VAI!';
   $('#ov-count').classList.add('show');}
 function startRun(mode,level){
-  hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');hideOv('modal-pix');
+  hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');
   A.duck(false);showScreen('screen-game');
   resetWorld(mode,level);
   if(Save.data.inv.shield>0){Save.data.inv.shield--;Save.save();refreshInv();G.pendingShield=true;}
@@ -1101,7 +1077,7 @@ function pauseGame(){if(G.state!=='play')return;G.state='pause';A.duck(true);
   $('#pause-sens').value=Save.data.settings.sens;$('#pause-sens-val').textContent=(+Save.data.settings.sens).toFixed(2);
   $('#ov-pause').classList.add('show');}
 function resumeGame(){hideOv('ov-pause');A.duck(false);G.state='count';G.cd=1.45;G.cdPrev=99;showCount('PREPARAR…');}
-function exitTo(where){hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');hideOv('ov-count');hideOv('modal-pix');A.duck(false);
+function exitTo(where){hideOv('ov-dead');hideOv('ov-complete');hideOv('ov-pause');hideOv('ov-count');A.duck(false);
   resetWorld('attract',0);G.state='menu';showScreen(where==='menu'?'screen-menu':'screen-levels');}
 function showDeadPanel(){
   const d=G.deathInfo||{type:'color'};
@@ -1110,6 +1086,8 @@ function showDeadPanel(){
     :'Sua cor <span class="sw" style="background:'+hueCSS(d.need)+';color:'+hueCSS(d.need)+'"></span> bateu em <span class="sw" style="background:'+hueCSS(d.hit)+';color:'+hueCSS(d.hit)+'"></span> — cor errada!';
   $('#dead-score').textContent=fmt(G.score);
   $('#dead-rec').classList.toggle('show',!!d.rec);
+  const ad=$('#btn-revive-ad');ad.disabled=G.usedAd;
+  ad.querySelector('span').innerHTML=G.usedAd?'ANÚNCIO JÁ USADO<span class="sub">1× POR PARTIDA</span>':'CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO · 1× POR MORTE</span>';
   const gem=$('#btn-revive-gem');const can=!G.usedGem&&Save.data.diamonds>=30;
   gem.disabled=!can;gem.innerHTML='<svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>'+
     (G.usedGem?'DIAMANTES JÁ USADOS':Save.data.diamonds<30?'REVIVER · 30 💎 (insuficiente)':'REVIVER · 30 💎');
@@ -1132,34 +1110,6 @@ function showCompletePanel(){
   $('#comp-criteria').textContent='★ concluir · ★ sem reviver · ★ '+c.need+'+ perfeitas';
   $('#next-label').textContent=G.level<60?'PRÓXIMA FASE':'MODO INFINITO ∞';
   $('#ov-complete').classList.add('show');
-}
-
-/* ================= PIX REVIVE ================= */
-function openPixRevive(){
-  // Desenha QR Code falso (visual) baseado no código PIX
-  const cv=$('#pix-revive-qr'),c=cv.getContext('2d');const N=25,cell=cv.width/N;
-  let seed=0;for(const ch of PIX_CODE_REAL)seed=(seed*31+ch.charCodeAt(0))|0;const r=mulberry32(seed);
-  c.fillStyle='#fff';c.fillRect(0,0,cv.width,cv.height);c.fillStyle='#0a0620';
-  const finder=(x,y)=>{c.fillRect(x*cell,y*cell,7*cell,7*cell);c.fillStyle='#fff';c.fillRect((x+1)*cell,(y+1)*cell,5*cell,5*cell);
-    c.fillStyle='#0a0620';c.fillRect((x+2)*cell,(y+2)*cell,3*cell,3*cell);};
-  for(let y=0;y<N;y++)for(let x=0;x<N;x++){const inF=(x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);if(!inF&&r()<.44)c.fillRect(x*cell,y*cell,cell-.5,cell-.5);}
-  finder(0,0);finder(N-7,0);finder(0,N-7);
-  $('#pix-revive-code').textContent=PIX_CODE_REAL;
-  $('#btn-mp-link').href=PIX_LINK_MP;
-  openModal('modal-pix');
-}
-function confirmPixPaid(){
-  closeModal('modal-pix');
-  hideOv('ov-dead');
-  doRevive();
-  toast('success','Pagamento confirmado! Boa sorte!');
-  A.fanfare();
-}
-function restartAfterPix(){
-  closeModal('modal-pix');
-  hideOv('ov-dead');
-  startRun(G.mode==='endless'?'endless':'level',G.level);
-  toast('warn','Fase reiniciada do zero');
 }
 
 const WORLDS=[['CIDADE NEON',210],['ZONA ELÉTRICA',190],['SELVA ÁCIDA',140],['DESERTO ÂMBAR',40],['ABISMO MAGENTA',320],['NÚCLEO CROMÁTICO',265]];
@@ -1267,21 +1217,12 @@ function bindUI(){
   $('#btn-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
   $('#btn-special').addEventListener('click',trySpecial);
   $('#pause-sens').addEventListener('input',e=>setSens(+e.target.value));
-  // === PIX REVIVE ===
-  $('#btn-revive-pix').addEventListener('click',()=>{A.click();openPixRevive();});
+  $('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;A.click();
+    Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
   $('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
     Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
   $('#btn-restart-d').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
   $('#btn-quit-d').addEventListener('click',()=>{A.click();exitTo('levels');});
-  // === MODAL PIX ===
-  $('#pix-close').addEventListener('click',()=>{A.click();closeModal('modal-pix');});
-  $('#btn-copy-revive').addEventListener('click',async()=>{A.click();
-    try{await navigator.clipboard.writeText(PIX_CODE_REAL);toast('success','Código PIX copiado!');}
-    catch(e){const ta=document.createElement('textarea');ta.value=PIX_CODE_REAL;document.body.appendChild(ta);ta.select();
-      try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente');}
-      ta.remove();}});
-  $('#btn-pix-paid').addEventListener('click',()=>{A.click();confirmPixPaid();});
-  $('#btn-pix-restart').addEventListener('click',()=>{A.click();restartAfterPix();});
   $('#btn-next').addEventListener('click',()=>{A.click();
     if(G.level<60)startRun('level',G.level+1);else startRun('endless',0);});
   $('#btn-replay').addEventListener('click',()=>{A.click();startRun('level',G.level);});
@@ -1320,11 +1261,7 @@ function bindUI(){
     if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keys.r=true;if(G.state==='play')e.preventDefault();}
     if(e.key===' '&&G.state==='play'){e.preventDefault();trySpecial();}
     if(e.key==='Escape'){
-      if($('#modal-pix').classList.contains('open')){closeModal('modal-pix');return;}
-      if($('#modal-settings').classList.contains('open')){closeModal('modal-settings');return;}
-      if($('#modal-tutorial').classList.contains('open')){closeModal('modal-tutorial');return;}
-      if($('#modal-pay').classList.contains('open')){closeModal('modal-pay');return;}
-      if($('#modal-confirm').classList.contains('open')){closeModal('modal-confirm');return;}
+      const open=$$('.modal.open').pop();if(open){open.classList.remove('open');return;}
       if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
       if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame();}});
   window.addEventListener('keyup',e=>{
@@ -1356,7 +1293,6 @@ function applySettingsUI(){const s=Save.data.settings;
   $('#set-sound').checked=s.sound;$('#set-music').checked=s.music;
   $('#set-invert').checked=s.invert;setSens(s.sens);soundIcon();A.apply();}
 
-/* Pagamentos da loja (mantido igual) */
 const PACKS={p100:{gems:100,price:'R$ 4,90'},p550:{gems:550,price:'R$ 19,90'},p1500:{gems:1500,price:'R$ 49,90'}};
 const Payments={pack:null,credited:false,
   open(id){this.pack=PACKS[id];this.credited=false;if(!this.pack)return;
@@ -1385,6 +1321,13 @@ const Payments={pack:null,credited:false,
       $('#pay-form').style.display='none';$('#pay-success').style.display='flex';
       $('#pay-success-txt').textContent='+'+fmt(this.pack.gems)+' 💎';A.fanfare();
       toast('success','+'+fmt(this.pack.gems)+' diamantes (simulação)');},900);}
+};
+
+window.__bcAd=(t,e)=>Ads.event(String(t),String(e));
+window.__bcBack=function(){
+  const open=$$('.modal.open').pop();if(open){open.classList.remove('open');return;}
+  if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
+  if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame();
 };
 
 resize();buildAmbient();buildLevels();bindUI();applySettingsUI();
