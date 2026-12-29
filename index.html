@@ -134,25 +134,30 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .rank-item .name .sub{font-size:10px;color:var(--dim);display:block;margin-top:2px}
 .rank-item .score{font-weight:700;color:var(--cyan);font-size:14px}
 @keyframes blink{50%{opacity:.4}}
-#split-screen{position:fixed;inset:0;z-index:6;display:none;flex-direction:column}
-#split-screen.active{display:flex}
-.player-zone{flex:1;position:relative;overflow:hidden;border:2px solid var(--line)}
-.player-zone.p1{border-bottom:3px solid var(--cyan)}
-.player-zone.p2{border-top:3px solid var(--magenta)}
-.player-zone canvas{width:100%;height:100%;display:block}
-.player-label{position:absolute;top:8px;left:12px;font-family:var(--disp);font-size:14px;letter-spacing:.1em;
+
+/* TELA DIVIDIDA - Canvas único com divisão visual */
+#split-overlay{position:fixed;inset:0;z-index:7;display:none;pointer-events:none}
+#split-overlay.active{display:block}
+.split-line{position:absolute;top:50%;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--magenta));
+  box-shadow:0 0 20px rgba(139,92,255,.5)}
+.split-label{position:absolute;font-family:var(--disp);font-size:14px;letter-spacing:.1em;
   padding:6px 12px;border-radius:8px;z-index:2;pointer-events:none}
-.player-label.p1{background:rgba(33,230,255,.2);color:var(--cyan);border:1px solid var(--cyan)}
-.player-label.p2{background:rgba(255,46,196,.2);color:var(--magenta);border:1px solid var(--magenta)}
-.player-score{position:absolute;top:8px;right:12px;font-family:var(--disp);font-size:20px;color:#fff;
+.split-label.p1{top:8px;left:12px;background:rgba(33,230,255,.2);color:var(--cyan);border:1px solid var(--cyan)}
+.split-label.p2{bottom:8px;left:12px;background:rgba(255,46,196,.2);color:var(--magenta);border:1px solid var(--magenta)}
+.split-score{position:absolute;font-family:var(--disp);font-size:20px;color:#fff;
   text-shadow:0 0 10px currentColor;z-index:2;pointer-events:none}
-.player-lives{position:absolute;top:36px;right:12px;display:flex;gap:4px;z-index:2;pointer-events:none}
-.player-lives .heart{width:18px;height:18px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red))}
-.player-lives .heart.lost{fill:#3a3163;filter:none;opacity:.4}
-.vs-divider{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
+.split-score.p1{top:8px;right:12px;color:var(--cyan)}
+.split-score.p2{bottom:8px;right:12px;color:var(--magenta)}
+.split-lives{position:absolute;display:flex;gap:4px;z-index:2;pointer-events:none}
+.split-lives.p1{top:36px;right:12px}
+.split-lives.p2{bottom:36px;right:12px}
+.split-lives .heart{width:18px;height:18px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red))}
+.split-lives .heart.lost{fill:#3a3163;filter:none;opacity:.4}
+.vs-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
   font-family:var(--disp);font-size:32px;color:var(--amber);text-shadow:0 0 20px var(--amber);
   z-index:3;pointer-events:none;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
+
 .endless-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:20px;
   background:linear-gradient(120deg,rgba(255,46,196,.16),rgba(139,92,255,.14),rgba(33,230,255,.14));
   border:1px solid rgba(255,46,196,.4);box-shadow:0 8px 24px rgba(139,92,255,.16)}
@@ -425,7 +430,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.6<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -548,28 +553,24 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div id="hud-hint">⟵ INCLINE O CELULAR ⟶</div>
   </div>
 
-  <div id="split-screen">
-    <div class="player-zone p1">
-      <div class="player-label p1">VOCÊ</div>
-      <div class="player-score" id="p1-score" style="color:var(--cyan)">0</div>
-      <div class="player-lives" id="p1-lives">
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      </div>
-      <canvas id="canvas-p1"></canvas>
+  <!-- Overlay de tela dividida (apenas visual, canvas único embaixo) -->
+  <div id="split-overlay">
+    <div class="split-line"></div>
+    <div class="split-label p1">VOCÊ</div>
+    <div class="split-label p2" id="p2-label">OPONENTE</div>
+    <div class="split-score p1" id="p1-score">0</div>
+    <div class="split-score p2" id="p2-score">0</div>
+    <div class="split-lives p1" id="p1-lives">
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <div class="player-zone p2">
-      <div class="player-label p2" id="p2-label">OPONENTE</div>
-      <div class="player-score" id="p2-score" style="color:var(--magenta)">0</div>
-      <div class="player-lives" id="p2-lives">
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-        <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      </div>
-      <canvas id="canvas-p2"></canvas>
+    <div class="split-lives p2" id="p2-lives">
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <div class="vs-divider">VS</div>
+    <div class="vs-badge">VS</div>
   </div>
 
   <div id="ov-count" class="ov clear"><div><div id="cd-num">3</div><div id="cd-hint"></div></div></div>
@@ -653,7 +654,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.6 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -797,13 +798,13 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER PEERJS COM TELA DIVIDIDA
+   MULTIPLAYER PEERJS - CANVAS ÚNICO + TELA DIVIDIDA VISUAL
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, syncTimer:null,
-  seed:0, lastOppPeerId:null,
+  seed:0, lastOppPeerId:null, connected:false,
 
   init(){ this.loadRanking(); },
 
@@ -811,12 +812,14 @@ const MP={
     this.roomId = 'bc-'+Math.random().toString(36).substring(2,8)+Math.random().toString(36).substring(2,5);
     this.isHost = true;
     this.seed = Math.floor(Math.random()*1000000);
+    this.connected = false;
     
     try{
       this.peer = new Peer(this.roomId);
     }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',(id)=>{
+      console.log('[MP] Sala criada:', id);
       $('#room-id-display').textContent = id;
       $('#room-created').style.display = 'block';
       $('#btn-create-room').disabled = true;
@@ -826,17 +829,22 @@ const MP={
     });
 
     this.peer.on('connection',(conn)=>{
+      console.log('[MP] Jogador conectou!');
       this.conn = conn;
       this.setupConn();
+      this.connected = true;
       $('#room-status').textContent = 'Jogador conectado! Enviando mapa...';
       $('#room-status').className = 'multi-status connected';
+      
+      // Envia seed após conexão estar pronta
       setTimeout(()=>{
+        console.log('[MP] Enviando seed:', this.seed);
         this.send({ type:'seed', seed: this.seed });
-      }, 500);
+      }, 1000);
     });
 
     this.peer.on('error',(err)=>{
-      console.error(err);
+      console.error('[MP] Erro:', err);
       toast('error','Erro ao criar sala');
       $('#btn-create-room').disabled = false;
     });
@@ -845,6 +853,7 @@ const MP={
   joinRoom(roomId){
     this.roomId = roomId;
     this.isHost = false;
+    this.connected = false;
     const myId = 'p-'+Math.random().toString(36).substring(2,8);
     
     try{
@@ -852,27 +861,31 @@ const MP={
     }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',()=>{
+      console.log('[MP] Conectando à sala:', roomId);
       $('#join-status').style.display = 'block';
       $('#join-status').textContent = 'Conectando...';
       $('#join-status').className = 'multi-status waiting';
+      
       this.conn = this.peer.connect(roomId, { reliable: true });
 
       this.conn.on('open',()=>{
+        console.log('[MP] Conectado ao host!');
         this.setupConn();
+        this.connected = true;
         $('#join-status').textContent = 'Conectado! Aguardando mapa...';
         $('#join-status').className = 'multi-status connected';
-        this.send({ type:'hello', name: this.getMyName() });
+        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
       });
 
       this.conn.on('error',(err)=>{
-        console.error(err);
+        console.error('[MP] Erro de conexão:', err);
         $('#join-status').textContent = 'Erro ao conectar';
         $('#join-status').className = 'multi-status error';
       });
     });
 
     this.peer.on('error',(err)=>{
-      console.error(err);
+      console.error('[MP] Erro:', err);
       $('#join-status').style.display = 'block';
       $('#join-status').textContent = 'Sala não encontrada';
       $('#join-status').className = 'multi-status error';
@@ -880,42 +893,63 @@ const MP={
   },
 
   setupConn(){
-    this.conn.on('data',(data)=>this.handleData(data));
+    this.conn.on('data',(data)=>{
+      console.log('[MP] Recebido:', data);
+      this.handleData(data);
+    });
     this.conn.on('close',()=>{
+      console.log('[MP] Conexão fechada');
       if(this.active){
         toast('warn','Oponente desconectou');
         this.endGame(true);
       }
     });
+    this.conn.on('error',(err)=>{
+      console.error('[MP] Erro na conexão:', err);
+    });
   },
 
   handleData(data){
     if(!data || !data.type) return;
+    console.log('[MP] Processando:', data.type);
+    
     switch(data.type){
       case 'hello':
         this.oppName = data.name || 'Jogador 2';
         this.lastOppPeerId = data.peerId || null;
         $('#p2-label').textContent = this.oppName.toUpperCase();
         break;
+        
       case 'seed':
         this.seed = data.seed;
-        $('#join-status').textContent = 'Mapa recebido! Iniciando...';
-        setTimeout(()=>this.startCountdown(), 1000);
+        console.log('[MP] Seed recebida:', this.seed);
+        $('#join-status').textContent = 'Mapa recebido! Iniciando em 3...';
+        setTimeout(()=>{
+          console.log('[MP] Iniciando countdown...');
+          this.startCountdown();
+        }, 1500);
         break;
+        
       case 'sync':
         this.oppScore = data.score || 0;
         this.oppLives = data.lives ?? 3;
         this.updateOppHUD();
         break;
+        
       case 'death':
         toast('info', this.oppName + ' perdeu 1 vida!');
         break;
+        
       case 'start':
+        console.log('[MP] Recebido start do host');
         this.startCountdown();
         break;
+        
       case 'end':
+        console.log('[MP] Fim de jogo, vencedor:', data.winner);
         this.endGame(false, data.winner);
         break;
+        
       case 'rematch-request':
         toast('info', this.oppName + ' quer jogar de novo!');
         if(confirm(this.oppName + ' quer uma revanche! Aceitar?')){
@@ -925,10 +959,12 @@ const MP={
           this.send({ type:'rematch-decline' });
         }
         break;
+        
       case 'rematch-accept':
         toast('success','Revanche aceita! Iniciando...');
         this.startCountdown();
         break;
+        
       case 'rematch-decline':
         toast('warn','Oponente recusou a revanche');
         break;
@@ -937,7 +973,14 @@ const MP={
 
   send(data){
     if(this.conn && this.conn.open){
-      try{ this.conn.send(data); }catch(e){}
+      try{ 
+        this.conn.send(data); 
+        console.log('[MP] Enviado:', data.type);
+      }catch(e){
+        console.error('[MP] Erro ao enviar:', e);
+      }
+    } else {
+      console.warn('[MP] Conexão não está aberta');
     }
   },
 
@@ -963,20 +1006,24 @@ const MP={
   },
 
   startCountdown(){
+    console.log('[MP] Starting countdown...');
     this.active = true;
     this.myLives = 3;
     this.oppLives = 3;
     this.myScore = 0;
     this.oppScore = 0;
 
-    $('#split-screen').classList.add('active');
+    // Mostra overlay de tela dividida
+    $('#split-overlay').classList.add('active');
     $('#hud').style.display = 'none';
     
     this.updateMyHUD();
     this.updateOppHUD();
 
+    // Inicia jogo com a seed compartilhada
     startMultiplayerGame(this.seed);
 
+    // Sincroniza a cada 500ms
     if(this.syncTimer) clearInterval(this.syncTimer);
     this.syncTimer = setInterval(()=>{
       if(this.active) this.syncState();
@@ -1004,16 +1051,17 @@ const MP={
     this.syncState();
 
     if(this.myLives <= 0){
-      // CORREÇÃO: só termina se EU perdi todas as vidas
       this.endGame(false, 'opponent');
     }
   },
 
   endGame(disconnected=false, winner=null){
     if(!this.active) return;
+    console.log('[MP] End game, winner:', winner);
+    
     this.active = false;
     if(this.syncTimer){ clearInterval(this.syncTimer); this.syncTimer=null; }
-    $('#split-screen').classList.remove('active');
+    $('#split-overlay').classList.remove('active');
     $('#hud').style.display = '';
 
     if(disconnected){
@@ -1022,16 +1070,13 @@ const MP={
       return;
     }
 
-    // CORREÇÃO: lógica de vitória correta
+    // Lógica de vitória correta
     if(!winner){
-      // Quem perdeu todas as vidas primeiro, perde
       if(this.myLives <= 0 && this.oppLives > 0) winner = 'opponent';
       else if(this.oppLives <= 0 && this.myLives > 0) winner = 'you';
       else if(this.myLives <= 0 && this.oppLives <= 0){
-        // Ambos perderam - compara pontos
         winner = G.score >= this.oppScore ? 'you' : 'opponent';
       } else {
-        // Nenhum perdeu todas as vidas (não deveria acontecer)
         winner = G.score >= this.oppScore ? 'you' : 'opponent';
       }
     }
@@ -1089,12 +1134,13 @@ const MP={
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     this.conn = null;
     this.active = false;
+    this.connected = false;
     this.lastOppPeerId = null;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
     $('#room-id-input').value = '';
-    $('#split-screen').classList.remove('active');
+    $('#split-overlay').classList.remove('active');
     $('#hud').style.display = '';
   },
 
@@ -1134,6 +1180,7 @@ const MP={
 };
 
 function startMultiplayerGame(seed){
+  console.log('[MP] Starting game with seed:', seed);
   G.rng = mulberry32(seed);
   G.hueStart = seed % 360;
   resetWorld('endless', 0);
@@ -1333,7 +1380,6 @@ function passBarrier(b,si){
 }
 
 function die(type,info){
-  // No multiplayer, perde vida em vez de morrer direto
   if(MP.active){
     MP.loseLife();
     if(MP.myLives > 0){
