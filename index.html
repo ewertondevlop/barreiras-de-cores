@@ -133,31 +133,24 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .rank-item .name{flex:1;font-weight:600;font-size:13px}
 .rank-item .name .sub{font-size:10px;color:var(--dim);display:block;margin-top:2px}
 .rank-item .score{font-weight:700;color:var(--cyan);font-size:14px}
+.rank-item .result{font-size:16px}
 @keyframes blink{50%{opacity:.4}}
-
-/* TELA DIVIDIDA - Canvas único com divisão visual */
-#split-overlay{position:fixed;inset:0;z-index:7;display:none;pointer-events:none}
-#split-overlay.active{display:block}
-.split-line{position:absolute;top:50%;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--magenta));
-  box-shadow:0 0 20px rgba(139,92,255,.5)}
-.split-label{position:absolute;font-family:var(--disp);font-size:14px;letter-spacing:.1em;
-  padding:6px 12px;border-radius:8px;z-index:2;pointer-events:none}
-.split-label.p1{top:8px;left:12px;background:rgba(33,230,255,.2);color:var(--cyan);border:1px solid var(--cyan)}
-.split-label.p2{bottom:8px;left:12px;background:rgba(255,46,196,.2);color:var(--magenta);border:1px solid var(--magenta)}
-.split-score{position:absolute;font-family:var(--disp);font-size:20px;color:#fff;
-  text-shadow:0 0 10px currentColor;z-index:2;pointer-events:none}
-.split-score.p1{top:8px;right:12px;color:var(--cyan)}
-.split-score.p2{bottom:8px;right:12px;color:var(--magenta)}
-.split-lives{position:absolute;display:flex;gap:4px;z-index:2;pointer-events:none}
-.split-lives.p1{top:36px;right:12px}
-.split-lives.p2{bottom:36px;right:12px}
-.split-lives .heart{width:18px;height:18px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red))}
-.split-lives .heart.lost{fill:#3a3163;filter:none;opacity:.4}
-.vs-badge{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);
-  font-family:var(--disp);font-size:32px;color:var(--amber);text-shadow:0 0 20px var(--amber);
-  z-index:3;pointer-events:none;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.1)}}
-
+.lives-hud{position:absolute;top:calc(58px + var(--sat));left:12px;display:flex;gap:5px;z-index:8;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.life-heart{width:20px;height:20px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red));transition:.3s}
+.life-heart.lost{fill:#3a3163;filter:none;opacity:.4}
+.opponent-hud{position:absolute;top:calc(58px + var(--sat));right:12px;text-align:right;z-index:8;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.opponent-name{font-size:10px;font-weight:700;color:var(--magenta);letter-spacing:.1em}
+.opponent-lives{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
+.opponent-lives .life-heart{width:16px;height:16px}
+.vs-badge{position:absolute;top:calc(100px + var(--sat));left:50%;transform:translateX(-50%);
+  font-family:var(--disp);font-size:24px;color:var(--magenta);text-shadow:0 0 16px var(--magenta);
+  z-index:8;animation:pulse 1.2s ease-in-out infinite;letter-spacing:.1em}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.15);text-shadow:0 0 24px var(--magenta)}}
+#multiplayer-hud{display:none}
+#multiplayer-hud.show{display:block}
+#screen-game.active #multiplayer-hud.show{pointer-events:none}
 .endless-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:20px;
   background:linear-gradient(120deg,rgba(255,46,196,.16),rgba(139,92,255,.14),rgba(33,230,255,.14));
   border:1px solid rgba(255,46,196,.4);box-shadow:0 8px 24px rgba(139,92,255,.16)}
@@ -397,7 +390,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="9" cy="7" r="4" fill="none" stroke="currentColor" stroke-width="2"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
   <symbol id="i-drone" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5.5"/><path d="M12 2v3.5M12 18.5V22M2 12h3.5M18.5 12H22M5 5l2.4 2.4M16.6 16.6 19 19M19 5l-2.4 2.4M7.4 16.6 5 19" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="12" cy="12" r="2" fill="#05030f"/></symbol>
-  <symbol id="i-trophy" viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4zM7 4H3v3a4 4 0 0 0 4 4M17 4h4v3a4 4 0 0 1-4 4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
 </svg>
 
 <canvas id="bg"></canvas>
@@ -430,7 +422,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.4<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -471,6 +463,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- NOVO: TELA MULTIPLAYER -->
 <section id="screen-multi" class="screen">
   <header class="head">
     <button id="multi-back" class="iconbtn" aria-label="Voltar"><svg class="ic"><use href="#i-back"/></svg></button>
@@ -494,18 +487,12 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="multi-box rise" style="--i:2">
       <h3><span class="emoji">🔗</span> ENTRAR NA SALA</h3>
       <p class="note" style="text-align:left;margin-bottom:12px">Digite o ID da sala do seu amigo</p>
-      <input type="text" class="multi-input" id="room-id-input" placeholder="Ex: bc-abc123" maxlength="20">
+      <input type="text" class="multi-input" id="room-id-input" placeholder="Ex: abc123xyz" maxlength="20">
       <button id="btn-join-room" class="btn magenta" style="width:100%"><svg class="ic"><use href="#i-play"/></svg>CONECTAR</button>
       <div class="multi-status" id="join-status" style="margin-top:10px;display:none"></div>
     </div>
 
     <div class="multi-box rise" style="--i:3">
-      <h3><span class="emoji">📖</span> COMO JOGAR</h3>
-      <p class="note" style="text-align:left;margin-bottom:12px">Entenda como funciona o multiplayer</p>
-      <button id="btn-mp-tutorial" class="btn ghost" style="width:100%"><svg class="ic"><use href="#i-help"/></svg>VER TUTORIAL</button>
-    </div>
-
-    <div class="multi-box rise" style="--i:4">
       <h3><span class="emoji">🏆</span> RANKING LOCAL</h3>
       <div class="rank-list" id="rank-list">
         <p class="note">Nenhuma partida registrada</p>
@@ -553,22 +540,20 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div id="hud-hint">⟵ INCLINE O CELULAR ⟶</div>
   </div>
 
-  <!-- Overlay de tela dividida (apenas visual, canvas único embaixo) -->
-  <div id="split-overlay">
-    <div class="split-line"></div>
-    <div class="split-label p1">VOCÊ</div>
-    <div class="split-label p2" id="p2-label">OPONENTE</div>
-    <div class="split-score p1" id="p1-score">0</div>
-    <div class="split-score p2" id="p2-score">0</div>
-    <div class="split-lives p1" id="p1-lives">
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+  <!-- HUD MULTIPLAYER -->
+  <div id="multiplayer-hud">
+    <div class="lives-hud" id="my-lives">
+      <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
     </div>
-    <div class="split-lives p2" id="p2-lives">
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
-      <svg class="heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+    <div class="opponent-hud" id="opponent-hud">
+      <div class="opponent-name" id="opponent-name">OPONENTE</div>
+      <div class="opponent-lives" id="opponent-lives">
+        <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
     </div>
     <div class="vs-badge">VS</div>
   </div>
@@ -629,22 +614,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
-<div id="modal-mp-tutorial" class="modal" role="dialog" aria-modal="true">
-  <div class="panel">
-    <div class="modal-head"><h3 style="color:var(--cyan)">MULTIPLAYER - COMO FUNCIONA</h3><button id="mp-tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
-    <div id="mp-tut-body" style="min-height:200px;display:flex;flex-direction:column;gap:14px;text-align:center;padding:6px 2px">
-      <div class="tut-art"><svg width="120" height="120" viewBox="0 0 120 120"><rect x="10" y="10" width="100" height="45" rx="8" fill="rgba(33,230,255,.15)" stroke="var(--cyan)" stroke-width="2"/><rect x="10" y="65" width="100" height="45" rx="8" fill="rgba(255,46,196,.15)" stroke="var(--magenta)" stroke-width="2"/><text x="60" y="38" font-family="Bungee" font-size="14" fill="var(--cyan)" text-anchor="middle">PLAYER 1</text><text x="60" y="93" font-family="Bungee" font-size="14" fill="var(--magenta)" text-anchor="middle">PLAYER 2</text><text x="60" y="62" font-family="Bungee" font-size="18" fill="var(--amber)" text-anchor="middle">VS</text></svg></div>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📱 Tela Dividida em Tempo Real</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7;max-width:320px">Cada jogador controla sua bola com o <b style="color:var(--ink)">sensor do próprio celular</b>. Ambos veem o <b style="color:var(--ink)">mesmo mapa</b> simultaneamente.</p>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">❤️ 3 Vidas Cada</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7;max-width:320px">Quem perder as 3 vidas primeiro <b style="color:var(--red)">perde a partida</b>. Se ambos perderem ao mesmo tempo, ganha quem tiver <b style="color:var(--amber)">mais pontos</b>.</p>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🔄 Revanche Rápida</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7;max-width:320px">Após a partida, use o botão <b style="color:var(--green)">JOGAR NOVAMENTE</b> para enfrentar o mesmo oponente sem criar nova sala.</p>
-    </div>
-    <button id="mp-tut-ok" class="btn primary" style="margin-top:10px"><svg class="ic"><use href="#i-check"/></svg>ENTENDI!</button>
-  </div>
-</div>
-
 <div id="modal-settings" class="modal" role="dialog" aria-modal="true">
   <div class="panel scroll">
     <div class="modal-head"><h3>CONFIGURAÇÕES</h3><button id="set-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
@@ -654,7 +623,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.4 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -798,28 +767,22 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER PEERJS - CANVAS ÚNICO + TELA DIVIDIDA VISUAL
+   MULTIPLAYER — PeerJS (WebRTC P2P)
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, syncTimer:null,
-  seed:0, lastOppPeerId:null, connected:false,
-
   init(){ this.loadRanking(); },
 
   createRoom(){
     this.roomId = 'bc-'+Math.random().toString(36).substring(2,8)+Math.random().toString(36).substring(2,5);
     this.isHost = true;
-    this.seed = Math.floor(Math.random()*1000000);
-    this.connected = false;
-    
     try{
       this.peer = new Peer(this.roomId);
     }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',(id)=>{
-      console.log('[MP] Sala criada:', id);
       $('#room-id-display').textContent = id;
       $('#room-created').style.display = 'block';
       $('#btn-create-room').disabled = true;
@@ -829,22 +792,15 @@ const MP={
     });
 
     this.peer.on('connection',(conn)=>{
-      console.log('[MP] Jogador conectou!');
       this.conn = conn;
       this.setupConn();
-      this.connected = true;
-      $('#room-status').textContent = 'Jogador conectado! Enviando mapa...';
+      $('#room-status').textContent = 'Jogador conectado! Iniciando...';
       $('#room-status').className = 'multi-status connected';
-      
-      // Envia seed após conexão estar pronta
-      setTimeout(()=>{
-        console.log('[MP] Enviando seed:', this.seed);
-        this.send({ type:'seed', seed: this.seed });
-      }, 1000);
+      setTimeout(()=>this.startGame(), 1500);
     });
 
     this.peer.on('error',(err)=>{
-      console.error('[MP] Erro:', err);
+      console.error(err);
       toast('error','Erro ao criar sala');
       $('#btn-create-room').disabled = false;
     });
@@ -853,39 +809,34 @@ const MP={
   joinRoom(roomId){
     this.roomId = roomId;
     this.isHost = false;
-    this.connected = false;
     const myId = 'p-'+Math.random().toString(36).substring(2,8);
-    
     try{
       this.peer = new Peer(myId);
     }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',()=>{
-      console.log('[MP] Conectando à sala:', roomId);
       $('#join-status').style.display = 'block';
       $('#join-status').textContent = 'Conectando...';
       $('#join-status').className = 'multi-status waiting';
-      
       this.conn = this.peer.connect(roomId, { reliable: true });
 
       this.conn.on('open',()=>{
-        console.log('[MP] Conectado ao host!');
         this.setupConn();
-        this.connected = true;
-        $('#join-status').textContent = 'Conectado! Aguardando mapa...';
+        $('#join-status').textContent = 'Conectado! Aguardando início...';
         $('#join-status').className = 'multi-status connected';
-        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+        // Envia nome
+        this.send({ type:'hello', name: this.getMyName() });
       });
 
       this.conn.on('error',(err)=>{
-        console.error('[MP] Erro de conexão:', err);
+        console.error(err);
         $('#join-status').textContent = 'Erro ao conectar';
         $('#join-status').className = 'multi-status error';
       });
     });
 
     this.peer.on('error',(err)=>{
-      console.error('[MP] Erro:', err);
+      console.error(err);
       $('#join-status').style.display = 'block';
       $('#join-status').textContent = 'Sala não encontrada';
       $('#join-status').className = 'multi-status error';
@@ -893,94 +844,42 @@ const MP={
   },
 
   setupConn(){
-    this.conn.on('data',(data)=>{
-      console.log('[MP] Recebido:', data);
-      this.handleData(data);
-    });
+    this.conn.on('data',(data)=>this.handleData(data));
     this.conn.on('close',()=>{
-      console.log('[MP] Conexão fechada');
       if(this.active){
         toast('warn','Oponente desconectou');
         this.endGame(true);
       }
     });
-    this.conn.on('error',(err)=>{
-      console.error('[MP] Erro na conexão:', err);
-    });
   },
 
   handleData(data){
     if(!data || !data.type) return;
-    console.log('[MP] Processando:', data.type);
-    
     switch(data.type){
       case 'hello':
         this.oppName = data.name || 'Jogador 2';
-        this.lastOppPeerId = data.peerId || null;
-        $('#p2-label').textContent = this.oppName.toUpperCase();
+        $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
-        
-      case 'seed':
-        this.seed = data.seed;
-        console.log('[MP] Seed recebida:', this.seed);
-        $('#join-status').textContent = 'Mapa recebido! Iniciando em 3...';
-        setTimeout(()=>{
-          console.log('[MP] Iniciando countdown...');
-          this.startCountdown();
-        }, 1500);
-        break;
-        
       case 'sync':
         this.oppScore = data.score || 0;
         this.oppLives = data.lives ?? 3;
         this.updateOppHUD();
         break;
-        
       case 'death':
         toast('info', this.oppName + ' perdeu 1 vida!');
         break;
-        
       case 'start':
-        console.log('[MP] Recebido start do host');
         this.startCountdown();
         break;
-        
       case 'end':
-        console.log('[MP] Fim de jogo, vencedor:', data.winner);
         this.endGame(false, data.winner);
-        break;
-        
-      case 'rematch-request':
-        toast('info', this.oppName + ' quer jogar de novo!');
-        if(confirm(this.oppName + ' quer uma revanche! Aceitar?')){
-          this.send({ type:'rematch-accept' });
-          this.startCountdown();
-        } else {
-          this.send({ type:'rematch-decline' });
-        }
-        break;
-        
-      case 'rematch-accept':
-        toast('success','Revanche aceita! Iniciando...');
-        this.startCountdown();
-        break;
-        
-      case 'rematch-decline':
-        toast('warn','Oponente recusou a revanche');
         break;
     }
   },
 
   send(data){
     if(this.conn && this.conn.open){
-      try{ 
-        this.conn.send(data); 
-        console.log('[MP] Enviado:', data.type);
-      }catch(e){
-        console.error('[MP] Erro ao enviar:', e);
-      }
-    } else {
-      console.warn('[MP] Conexão não está aberta');
+      try{ this.conn.send(data); }catch(e){}
     }
   },
 
@@ -996,32 +895,24 @@ const MP={
     return Save.data.playerName || ('Jogador-'+Math.floor(Math.random()*999));
   },
 
-  requestRematch(){
-    if(this.lastOppPeerId){
-      this.send({ type:'rematch-request' });
-      toast('info','Pedido de revanche enviado!');
-    } else {
-      toast('warn','ID do oponente não disponível');
-    }
+  startGame(){
+    this.send({ type:'start' });
+    this.startCountdown();
   },
 
   startCountdown(){
-    console.log('[MP] Starting countdown...');
     this.active = true;
     this.myLives = 3;
     this.oppLives = 3;
     this.myScore = 0;
     this.oppScore = 0;
 
-    // Mostra overlay de tela dividida
-    $('#split-overlay').classList.add('active');
-    $('#hud').style.display = 'none';
-    
+    $('#multiplayer-hud').classList.add('show');
     this.updateMyHUD();
     this.updateOppHUD();
 
-    // Inicia jogo com a seed compartilhada
-    startMultiplayerGame(this.seed);
+    // Inicia modo infinito multiplayer
+    startRun('endless', 0);
 
     // Sincroniza a cada 500ms
     if(this.syncTimer) clearInterval(this.syncTimer);
@@ -1033,15 +924,13 @@ const MP={
   },
 
   updateMyHUD(){
-    const hearts = $('#p1-lives').querySelectorAll('.heart');
+    const hearts = $('#my-lives').querySelectorAll('.life-heart');
     hearts.forEach((h,i)=> h.classList.toggle('lost', i >= this.myLives));
-    $('#p1-score').textContent = G.score;
   },
 
   updateOppHUD(){
-    const hearts = $('#p2-lives').querySelectorAll('.heart');
+    const hearts = $('#opponent-lives').querySelectorAll('.life-heart');
     hearts.forEach((h,i)=> h.classList.toggle('lost', i >= this.oppLives));
-    $('#p2-score').textContent = this.oppScore;
   },
 
   loseLife(){
@@ -1057,12 +946,9 @@ const MP={
 
   endGame(disconnected=false, winner=null){
     if(!this.active) return;
-    console.log('[MP] End game, winner:', winner);
-    
     this.active = false;
     if(this.syncTimer){ clearInterval(this.syncTimer); this.syncTimer=null; }
-    $('#split-overlay').classList.remove('active');
-    $('#hud').style.display = '';
+    $('#multiplayer-hud').classList.remove('show');
 
     if(disconnected){
       toast('warn','Partida encerrada');
@@ -1070,15 +956,10 @@ const MP={
       return;
     }
 
-    // Lógica de vitória correta
     if(!winner){
-      if(this.myLives <= 0 && this.oppLives > 0) winner = 'opponent';
-      else if(this.oppLives <= 0 && this.myLives > 0) winner = 'you';
-      else if(this.myLives <= 0 && this.oppLives <= 0){
-        winner = G.score >= this.oppScore ? 'you' : 'opponent';
-      } else {
-        winner = G.score >= this.oppScore ? 'you' : 'opponent';
-      }
+      if(this.myLives > this.oppLives) winner = 'you';
+      else if(this.oppLives > this.myLives) winner = 'opponent';
+      else winner = G.score >= this.oppScore ? 'you' : 'opponent';
     }
 
     this.send({ type:'end', winner: winner });
@@ -1093,7 +974,6 @@ const MP={
 
     const modal = document.createElement('div');
     modal.className = 'modal open';
-    modal.id = 'modal-result';
     modal.innerHTML = `
       <div class="panel">
         <h3 style="color:${color};font-size:26px">${title}</h3>
@@ -1111,17 +991,11 @@ const MP={
             <div style="font-size:18px;margin-top:6px">${'❤️'.repeat(this.oppLives)}${'🖤'.repeat(3-this.oppLives)}</div>
           </div>
         </div>
-        <button class="btn magenta" id="btn-rematch" style="width:100%;margin-bottom:8px"><svg class="ic"><use href="#i-restart"/></svg>JOGAR NOVAMENTE (REVANCHE)</button>
-        <button class="btn primary" id="btn-result-menu" style="width:100%">VOLTAR AO MENU</button>
+        <button class="btn primary" style="width:100%">VOLTAR AO MENU</button>
       </div>
     `;
     document.body.appendChild(modal);
-    
-    modal.querySelector('#btn-rematch').addEventListener('click',()=>{
-      modal.remove();
-      this.requestRematch();
-    });
-    modal.querySelector('#btn-result-menu').addEventListener('click',()=>{
+    modal.querySelector('button').addEventListener('click',()=>{
       modal.remove();
       this.cleanup();
       exitTo('menu');
@@ -1134,14 +1008,10 @@ const MP={
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     this.conn = null;
     this.active = false;
-    this.connected = false;
-    this.lastOppPeerId = null;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
     $('#room-id-input').value = '';
-    $('#split-overlay').classList.remove('active');
-    $('#hud').style.display = '';
   },
 
   saveToRanking(won){
@@ -1178,17 +1048,6 @@ const MP={
     `).join('');
   }
 };
-
-function startMultiplayerGame(seed){
-  console.log('[MP] Starting game with seed:', seed);
-  G.rng = mulberry32(seed);
-  G.hueStart = seed % 360;
-  resetWorld('endless', 0);
-  G.state = 'count';
-  G.cd = 3.45;
-  G.cdPrev = 99;
-  showCount('PREPARAR...');
-}
 
 const Sensor={active:false,got:false,listening:false,lat:null,neutral:0,fbTimer:null,onOri:null,
   angle(){try{if(screen.orientation&&typeof screen.orientation.angle==='number')return screen.orientation.angle}catch(e){}
@@ -1379,13 +1238,13 @@ function passBarrier(b,si){
   syncHUD();
 }
 
+// CORREÇÃO: die() agora respeita o modo multiplayer
 function die(type,info){
+  // No multiplayer, perde vida em vez de morrer direto
   if(MP.active){
     MP.loseLife();
     if(MP.myLives > 0){
       G.immune = 2.6;
-      G.hueIdx++;
-      setPh(hueAt(G.hueIdx));
       G.state = 'play';
       return;
     }
@@ -1791,9 +1650,6 @@ function bindUI(){
     if(tutIdx<3){tutIdx++;tutRender();return;}
     closeModal('modal-tutorial');
     if(pendingStart!=null){Save.data.tutorialSeen=true;Save.save();const p=pendingStart;pendingStart=null;startRun('level',p);}});
-  $('#mp-tut-close').addEventListener('click',()=>{A.click();closeModal('modal-mp-tutorial');});
-  $('#mp-tut-ok').addEventListener('click',()=>{A.click();closeModal('modal-mp-tutorial');});
-  $('#btn-mp-tutorial').addEventListener('click',()=>{A.click();openModal('modal-mp-tutorial');});
   $('#set-close').addEventListener('click',()=>{A.click();closeModal('modal-settings');});
   $('#set-sound').addEventListener('change',e=>{Save.data.settings.sound=e.target.checked;Save.save();A.apply();soundIcon();});
   $('#set-music').addEventListener('change',e=>{Save.data.settings.music=e.target.checked;Save.save();A.apply();});
@@ -1817,6 +1673,7 @@ function bindUI(){
     catch(e){const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();
       try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente');}
       ta.remove();}});
+  // Multiplayer bindings
   $('#btn-create-room').addEventListener('click',()=>{A.click();MP.createRoom();});
   $('#btn-copy-id').addEventListener('click',()=>{
     A.click();
