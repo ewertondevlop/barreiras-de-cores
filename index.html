@@ -133,7 +133,6 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .rank-item .name{flex:1;font-weight:600;font-size:13px}
 .rank-item .name .sub{font-size:10px;color:var(--dim);display:block;margin-top:2px}
 .rank-item .score{font-weight:700;color:var(--cyan);font-size:14px}
-.rank-item .result{font-size:16px}
 @keyframes blink{50%{opacity:.4}}
 .lives-hud{position:absolute;top:calc(58px + var(--sat));left:12px;display:flex;gap:5px;z-index:8;
   background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
@@ -422,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.4<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.5<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -463,7 +462,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
-<!-- NOVO: TELA MULTIPLAYER -->
 <section id="screen-multi" class="screen">
   <header class="head">
     <button id="multi-back" class="iconbtn" aria-label="Voltar"><svg class="ic"><use href="#i-back"/></svg></button>
@@ -487,12 +485,18 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="multi-box rise" style="--i:2">
       <h3><span class="emoji">🔗</span> ENTRAR NA SALA</h3>
       <p class="note" style="text-align:left;margin-bottom:12px">Digite o ID da sala do seu amigo</p>
-      <input type="text" class="multi-input" id="room-id-input" placeholder="Ex: abc123xyz" maxlength="20">
+      <input type="text" class="multi-input" id="room-id-input" placeholder="Ex: bc-abc123" maxlength="20">
       <button id="btn-join-room" class="btn magenta" style="width:100%"><svg class="ic"><use href="#i-play"/></svg>CONECTAR</button>
       <div class="multi-status" id="join-status" style="margin-top:10px;display:none"></div>
     </div>
 
     <div class="multi-box rise" style="--i:3">
+      <h3><span class="emoji">📖</span> COMO JOGAR</h3>
+      <p class="note" style="text-align:left;margin-bottom:12px">Entenda como funciona o multiplayer</p>
+      <button id="btn-mp-tutorial" class="btn ghost" style="width:100%"><svg class="ic"><use href="#i-help"/></svg>VER TUTORIAL</button>
+    </div>
+
+    <div class="multi-box rise" style="--i:4">
       <h3><span class="emoji">🏆</span> RANKING LOCAL</h3>
       <div class="rank-list" id="rank-list">
         <p class="note">Nenhuma partida registrada</p>
@@ -540,7 +544,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div id="hud-hint">⟵ INCLINE O CELULAR ⟶</div>
   </div>
 
-  <!-- HUD MULTIPLAYER -->
   <div id="multiplayer-hud">
     <div class="lives-hud" id="my-lives">
       <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -614,6 +617,30 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
+<div id="modal-mp-tutorial" class="modal" role="dialog" aria-modal="true">
+  <div class="panel">
+    <div class="modal-head"><h3 style="color:var(--cyan)">MULTIPLAYER - COMO FUNCIONA</h3><button id="mp-tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
+    <div style="display:flex;flex-direction:column;gap:14px;text-align:center;padding:6px 2px">
+      <div style="height:110px;display:flex;align-items:center;justify-content:center">
+        <svg width="120" height="120" viewBox="0 0 120 120">
+          <rect x="10" y="10" width="100" height="45" rx="8" fill="rgba(33,230,255,.15)" stroke="#21e6ff" stroke-width="2"/>
+          <rect x="10" y="65" width="100" height="45" rx="8" fill="rgba(255,46,196,.15)" stroke="#ff2ec4" stroke-width="2"/>
+          <text x="60" y="38" font-family="Bungee" font-size="14" fill="#21e6ff" text-anchor="middle">PLAYER 1</text>
+          <text x="60" y="93" font-family="Bungee" font-size="14" fill="#ff2ec4" text-anchor="middle">PLAYER 2</text>
+          <text x="60" y="62" font-family="Bungee" font-size="18" fill="#ffb020" text-anchor="middle">VS</text>
+        </svg>
+      </div>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📱 Tela Dividida em Tempo Real</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Cada jogador controla sua bola com o <b style="color:var(--ink)">sensor do próprio celular</b>. Ambos veem o <b style="color:var(--ink)">mesmo mapa</b> simultaneamente.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">❤️ 3 Vidas Cada</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Quem perder as 3 vidas primeiro <b style="color:var(--red)">perde a partida</b>. Empate = ganha quem tiver <b style="color:var(--amber)">mais pontos</b>.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🔄 Revanche Rápida</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Após a partida, use <b style="color:var(--green)">JOGAR NOVAMENTE</b> para enfrentar o mesmo oponente sem criar nova sala.</p>
+    </div>
+    <button id="mp-tut-ok" class="btn primary" style="margin-top:10px"><svg class="ic"><use href="#i-check"/></svg>ENTENDI!</button>
+  </div>
+</div>
+
 <div id="modal-settings" class="modal" role="dialog" aria-modal="true">
   <div class="panel scroll">
     <div class="modal-head"><h3>CONFIGURAÇÕES</h3><button id="set-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
@@ -623,7 +650,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.4 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.5 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -766,13 +793,12 @@ const Ads={
   }
 };
 
-/* ================================================================
-   MULTIPLAYER — PeerJS (WebRTC P2P)
-   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, syncTimer:null,
+  lastOppPeerId:null,
+
   init(){ this.loadRanking(); },
 
   createRoom(){
@@ -824,8 +850,7 @@ const MP={
         this.setupConn();
         $('#join-status').textContent = 'Conectado! Aguardando início...';
         $('#join-status').className = 'multi-status connected';
-        // Envia nome
-        this.send({ type:'hello', name: this.getMyName() });
+        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
       });
 
       this.conn.on('error',(err)=>{
@@ -858,6 +883,7 @@ const MP={
     switch(data.type){
       case 'hello':
         this.oppName = data.name || 'Jogador 2';
+        this.lastOppPeerId = data.peerId || null;
         $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
       case 'sync':
@@ -872,7 +898,30 @@ const MP={
         this.startCountdown();
         break;
       case 'end':
-        this.endGame(false, data.winner);
+        if(this.active){
+          const oppWon = data.winner === 'opponent';
+          if(oppWon && this.myLives > this.oppLives){
+            // Ignora decisão incorreta do oponente
+          } else {
+            this.endGame(false, data.winner);
+          }
+        }
+        break;
+      case 'rematch-request':
+        toast('info', this.oppName + ' quer jogar de novo!');
+        if(confirm(this.oppName + ' quer uma revanche! Aceitar?')){
+          this.send({ type:'rematch-accept' });
+          this.startCountdown();
+        } else {
+          this.send({ type:'rematch-decline' });
+        }
+        break;
+      case 'rematch-accept':
+        toast('success','Revanche aceita! Iniciando...');
+        this.startCountdown();
+        break;
+      case 'rematch-decline':
+        toast('warn','Oponente recusou a revanche');
         break;
     }
   },
@@ -895,6 +944,15 @@ const MP={
     return Save.data.playerName || ('Jogador-'+Math.floor(Math.random()*999));
   },
 
+  requestRematch(){
+    if(this.lastOppPeerId){
+      this.send({ type:'rematch-request' });
+      toast('info','Pedido de revanche enviado!');
+    } else {
+      toast('warn','ID do oponente não disponível');
+    }
+  },
+
   startGame(){
     this.send({ type:'start' });
     this.startCountdown();
@@ -911,10 +969,8 @@ const MP={
     this.updateMyHUD();
     this.updateOppHUD();
 
-    // Inicia modo infinito multiplayer
     startRun('endless', 0);
 
-    // Sincroniza a cada 500ms
     if(this.syncTimer) clearInterval(this.syncTimer);
     this.syncTimer = setInterval(()=>{
       if(this.active) this.syncState();
@@ -960,6 +1016,12 @@ const MP={
       if(this.myLives > this.oppLives) winner = 'you';
       else if(this.oppLives > this.myLives) winner = 'opponent';
       else winner = G.score >= this.oppScore ? 'you' : 'opponent';
+    } else {
+      if(winner === 'opponent' && this.myLives > this.oppLives){
+        winner = 'you';
+      } else if(winner === 'you' && this.oppLives > this.myLives){
+        winner = 'opponent';
+      }
     }
 
     this.send({ type:'end', winner: winner });
@@ -974,6 +1036,7 @@ const MP={
 
     const modal = document.createElement('div');
     modal.className = 'modal open';
+    modal.id = 'modal-result';
     modal.innerHTML = `
       <div class="panel">
         <h3 style="color:${color};font-size:26px">${title}</h3>
@@ -991,11 +1054,17 @@ const MP={
             <div style="font-size:18px;margin-top:6px">${'❤️'.repeat(this.oppLives)}${'🖤'.repeat(3-this.oppLives)}</div>
           </div>
         </div>
-        <button class="btn primary" style="width:100%">VOLTAR AO MENU</button>
+        <button class="btn magenta" id="btn-rematch" style="width:100%;margin-bottom:8px"><svg class="ic"><use href="#i-restart"/></svg>JOGAR NOVAMENTE (REVANCHE)</button>
+        <button class="btn primary" id="btn-result-menu" style="width:100%">VOLTAR AO MENU</button>
       </div>
     `;
     document.body.appendChild(modal);
-    modal.querySelector('button').addEventListener('click',()=>{
+    
+    modal.querySelector('#btn-rematch').addEventListener('click',()=>{
+      modal.remove();
+      this.requestRematch();
+    });
+    modal.querySelector('#btn-result-menu').addEventListener('click',()=>{
       modal.remove();
       this.cleanup();
       exitTo('menu');
@@ -1008,6 +1077,7 @@ const MP={
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     this.conn = null;
     this.active = false;
+    this.lastOppPeerId = null;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -1238,13 +1308,13 @@ function passBarrier(b,si){
   syncHUD();
 }
 
-// CORREÇÃO: die() agora respeita o modo multiplayer
 function die(type,info){
-  // No multiplayer, perde vida em vez de morrer direto
   if(MP.active){
     MP.loseLife();
     if(MP.myLives > 0){
       G.immune = 2.6;
+      G.hueIdx++;
+      setPh(hueAt(G.hueIdx));
       G.state = 'play';
       return;
     }
@@ -1650,6 +1720,9 @@ function bindUI(){
     if(tutIdx<3){tutIdx++;tutRender();return;}
     closeModal('modal-tutorial');
     if(pendingStart!=null){Save.data.tutorialSeen=true;Save.save();const p=pendingStart;pendingStart=null;startRun('level',p);}});
+  $('#mp-tut-close').addEventListener('click',()=>{A.click();closeModal('modal-mp-tutorial');});
+  $('#mp-tut-ok').addEventListener('click',()=>{A.click();closeModal('modal-mp-tutorial');});
+  $('#btn-mp-tutorial').addEventListener('click',()=>{A.click();openModal('modal-mp-tutorial');});
   $('#set-close').addEventListener('click',()=>{A.click();closeModal('modal-settings');});
   $('#set-sound').addEventListener('change',e=>{Save.data.settings.sound=e.target.checked;Save.save();A.apply();soundIcon();});
   $('#set-music').addEventListener('change',e=>{Save.data.settings.music=e.target.checked;Save.save();A.apply();});
@@ -1673,7 +1746,6 @@ function bindUI(){
     catch(e){const ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();
       try{document.execCommand('copy');toast('success','Código PIX copiado!');}catch(e2){toast('warn','Copie manualmente');}
       ta.remove();}});
-  // Multiplayer bindings
   $('#btn-create-room').addEventListener('click',()=>{A.click();MP.createRoom();});
   $('#btn-copy-id').addEventListener('click',()=>{
     A.click();
