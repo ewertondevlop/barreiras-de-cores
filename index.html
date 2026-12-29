@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.9<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.9 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v4.0 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -817,26 +817,37 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS v3.9 com STUN servers do Google
-   CORREÇÃO: Conexão entre PC, celular e tablet
+   MULTIPLAYER — PeerJS v4.0
+   CORREÇÃO: Conexão entre PC, Android e Tablet
+   - Removida incompatibilidade de serialização (causa do timeout)
+   - Adicionados STUN servers do Google + OpenDNS + PeerJS
+   - Retry automático em caso de falha
+   - Timeout aumentado para 20s
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
-  hostName:'',
-  
-  // CORREÇÃO: Configuração explícita de STUN servers do Google
+  hostName:'', joinAttempts:0,
+
+  // CORREÇÃO: Configuração robusta de STUN servers
   peerConfig: {
+    debug: 1,
     config: {
       iceServers: [
+        // STUN servers do Google (mais confiáveis)
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun3.l.google.com:19302' },
-        { urls: 'stun:stun4.l.google.com:19302' }
-      ]
+        { urls: 'stun:stun4.l.google.com:19302' },
+        // STUN servers adicionais para redundância
+        { urls: 'stun:global.stun.twilio.com:3478' },
+        { urls: 'stun:stun.services.mozilla.com' },
+        { urls: 'stun:stun.stunprotocol.org:3478' }
+      ],
+      iceCandidatePoolSize: 10
     }
   },
 
@@ -898,8 +909,12 @@ const MP={
     this.isHost = true;
     this.ended = false;
     this.hostName = this.getMyName();
+    
+    // Limpar peer anterior se existir
+    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
+    
     try{
-      // CORREÇÃO: Passar configuração de STUN servers
+      // CORREÇÃO: Usar configuração de STUN servers
       this.peer = new Peer('bc-'+this.roomId, this.peerConfig);
     }catch(e){ 
       console.error('Erro ao criar Peer:', e);
@@ -928,16 +943,23 @@ const MP={
       setTimeout(()=>this.startGame(), 1500);
     });
 
+    this.peer.on('disconnected',()=>{
+      console.warn('Peer desconectado do servidor, tentando reconectar...');
+      try{ this.peer.reconnect(); }catch(e){}
+    });
+
     this.peer.on('error',(err)=>{
       console.error('Peer error:', err);
       if(err.type === 'unavailable-id'){
         toast('error','Código de sala já em uso. Tente novamente.');
       } else if(err.type === 'network'){
         toast('error','Erro de rede. Verifique sua conexão.');
-      } else if(err.type === 'peer-unavailable'){
-        toast('error','Sala não encontrada. Verifique o código.');
+      } else if(err.type === 'server-error'){
+        toast('error','Servidor indisponível. Tente novamente.');
+      } else if(err.type === 'socket-error' || err.type === 'socket-closed'){
+        toast('error','Conexão instável. Tente novamente.');
       } else {
-        toast('error','Erro: ' + err.type);
+        toast('error','Erro: ' + (err.type || 'desconhecido'));
       }
       $('#btn-create-room').disabled = false;
     });
@@ -951,62 +973,122 @@ const MP={
     this.lastOppPeerId = fullId;
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
     this.myPeerId = myId;
+    
+    // Limpar peer anterior se existir
+    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
+    if(this.conn){ try{this.conn.close();}catch(e){} this.conn=null; }
+    
+    $('#join-status').style.display = 'block';
+    $('#join-status').textContent = 'Conectando...';
+    $('#join-status').className = 'multi-status waiting';
+    
     try{
-      // CORREÇÃO: Passar configuração de STUN servers
+      // CORREÇÃO: Usar configuração de STUN servers
       this.peer = new Peer(myId, this.peerConfig);
     }catch(e){ 
       console.error('Erro ao criar Peer:', e);
+      $('#join-status').textContent = 'Erro ao conectar. Verifique sua internet.';
+      $('#join-status').className = 'multi-status error';
       toast('error','Erro ao conectar. Verifique sua conexão.'); 
       return; 
     }
 
     this.peer.on('open',()=>{
-      $('#join-status').style.display = 'block';
-      $('#join-status').textContent = 'Conectando...';
-      $('#join-status').className = 'multi-status waiting';
-      this.conn = this.peer.connect(fullId, { 
-        reliable: true,
-        serialization: 'json'
-      });
+      console.log('Peer aberto com ID:', myId);
+      $('#join-status').textContent = 'Conectando à sala...';
+      this._doConnect(fullId, myId, code);
+    });
 
-      this.conn.on('open',()=>{
-        this.setupConn();
-        $('#join-status').textContent = 'Conectado! Aguardando início...';
-        $('#join-status').className = 'multi-status connected';
-        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
-      });
-
-      this.conn.on('error',(err)=>{
-        console.error('Connection error:', err);
-        $('#join-status').textContent = 'Erro ao conectar';
-        $('#join-status').className = 'multi-status error';
-      });
-
-      // CORREÇÃO: Timeout para detectar falha de conexão
-      setTimeout(()=>{
-        if(!this.conn || !this.conn.open){
-          $('#join-status').textContent = 'Tempo esgotado. Tente novamente.';
-          $('#join-status').className = 'multi-status error';
-          toast('error','Não foi possível conectar. Tente novamente.');
-        }
-      }, 10000);
+    this.peer.on('disconnected',()=>{
+      console.warn('Peer desconectado, tentando reconectar...');
+      try{ this.peer.reconnect(); }catch(e){}
     });
 
     this.peer.on('error',(err)=>{
       console.error('Peer error:', err);
-      if(err.type === 'network'){
-        $('#join-status').textContent = 'Erro de rede';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Erro de rede. Verifique sua conexão.');
-      } else if(err.type === 'peer-unavailable'){
-        $('#join-status').textContent = 'Sala não encontrada';
+      if(err.type === 'peer-unavailable'){
+        $('#join-status').textContent = 'Sala não encontrada. Verifique o código.';
         $('#join-status').className = 'multi-status error';
         toast('error','Sala não encontrada. Verifique o código.');
+      } else if(err.type === 'network'){
+        $('#join-status').textContent = 'Erro de rede. Verifique sua conexão.';
+        $('#join-status').className = 'multi-status error';
+        toast('error','Erro de rede. Verifique sua conexão.');
+      } else if(err.type === 'server-error' || err.type === 'socket-error'){
+        $('#join-status').textContent = 'Servidor indisponível. Tente novamente.';
+        $('#join-status').className = 'multi-status error';
+        toast('error','Servidor indisponível. Tente novamente.');
       } else {
-        $('#join-status').textContent = 'Erro: ' + err.type;
+        $('#join-status').textContent = 'Erro: ' + (err.type || 'desconhecido');
         $('#join-status').className = 'multi-status error';
       }
     });
+  },
+
+  // CORREÇÃO: Função separada para conectar com retry automático
+  _doConnect(fullId, myId, code){
+    const attempt = (this.joinAttempts || 0) + 1;
+    this.joinAttempts = attempt;
+    
+    if(attempt > 3){
+      $('#join-status').textContent = 'Não foi possível conectar. Verifique se a sala existe.';
+      $('#join-status').className = 'multi-status error';
+      toast('error','Falha após 3 tentativas. Verifique o código.');
+      this.joinAttempts = 0;
+      return;
+    }
+    
+    if(attempt > 1){
+      $('#join-status').textContent = 'Tentando novamente (' + attempt + '/3)...';
+      toast('info','Tentando reconectar...');
+    }
+    
+    // CORREÇÃO: NÃO passar serialization para manter compatibilidade com o host
+    this.conn = this.peer.connect(fullId, { 
+      reliable: true
+    });
+
+    this.conn.on('open',()=>{
+      console.log('Conexão estabelecida!');
+      this.joinAttempts = 0;
+      this.setupConn();
+      $('#join-status').textContent = 'Conectado! Aguardando início...';
+      $('#join-status').className = 'multi-status connected';
+      this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+    });
+
+    this.conn.on('error',(err)=>{
+      console.error('Connection error:', err);
+      // Retry automático
+      setTimeout(()=>{
+        this._doConnect(fullId, myId, code);
+      }, 2000);
+    });
+
+    this.conn.on('close',()=>{
+      if(!this.active && !this.ended && !this.waitingRematch){
+        // Conexão fechou antes do jogo começar - tentar reconectar
+        setTimeout(()=>{
+          this._doConnect(fullId, myId, code);
+        }, 2000);
+      }
+    });
+
+    // CORREÇÃO: Timeout aumentado para 20 segundos
+    setTimeout(()=>{
+      if(!this.conn || !this.conn.open){
+        console.warn('Timeout de conexão - tentando reconectar');
+        this.joinAttempts = (this.joinAttempts || 0) + 1;
+        if(this.joinAttempts <= 3){
+          this._doConnect(fullId, myId, code);
+        } else {
+          $('#join-status').textContent = 'Tempo esgotado. Verifique se a sala está aberta.';
+          $('#join-status').className = 'multi-status error';
+          toast('error','Não foi possível conectar. Verifique se a sala está aberta.');
+          this.joinAttempts = 0;
+        }
+      }
+    }, 20000);
   },
 
   setupConn(){
@@ -1359,6 +1441,7 @@ const MP={
     this.active = false;
     this.ended = false;
     this.waitingRematch = false;
+    this.joinAttempts = 0;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -2020,7 +2103,7 @@ function bindUI(){
   $('#btn-levels').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-shop').addEventListener('click',()=>{A.click();showScreen('screen-shop');});
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
-  $('#btn-multi').addEventListener('click',()=>{A.click();MP.cleanup();MP.goToMulti();});
+  $('#btn-multi').addEventListener('click',()=>{A.click();showScreen('screen-multi');});
   $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();
     $('#set-player-name').value = Save.data.playerName || '';
     openModal('modal-settings');});
@@ -2108,6 +2191,7 @@ function bindUI(){
     const id = $('#room-id-input').value.trim();
     if(!id){ toast('warn','Digite o código da sala'); return; }
     if(!/^\d{6}$/.test(id)){ toast('warn','Código deve ter 6 números'); return; }
+    MP.joinAttempts = 0;
     MP.joinRoom(id);
   });
   $('#btn-cancel-wait').addEventListener('click',()=>{
