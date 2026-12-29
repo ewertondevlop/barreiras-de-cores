@@ -326,6 +326,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="i-play" viewBox="0 0 24 24"><path d="M7 4.5v15l13-7.5z"/></symbol>
   <symbol id="i-pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M12 3 2 12h3v9h6v-6h2v6h6v-9h3z"/></symbol>
   <symbol id="i-lock" viewBox="0 0 24 24"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 8V7a3 3 0 1 1 6 0v3z"/></symbol>
   <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2l2.9 6.2 6.6.8-4.9 4.6 1.3 6.6L12 17l-5.9 3.2 1.3-6.6L2.5 9l6.6-.8z"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M6 3h12l4 6-10 13L2 9z"/><path d="M2 9h20M12 22 8 9l4-6 4 6z" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="1.2"/></symbol>
@@ -376,7 +377,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-help" class="btn ghost"><svg class="ic"><use href="#i-help"/></svg>AJUDA</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v2.2<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO · CORES INFINITAS<br>MOVIMENTO PELO SENSOR DO CELULAR · SEM BOTÕES · v2.3<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -420,6 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 <section id="screen-game" class="screen">
   <div id="hud">
     <div class="hud-top">
+      <button id="hud-home" class="iconbtn clickable" aria-label="Menu" style="margin-right:4px"><svg class="ic"><use href="#i-home"/></svg></button>
       <button id="hud-pause" class="iconbtn clickable" aria-label="Pausar"><svg class="ic"><use href="#i-pause"/></svg></button>
       <div class="hud-mid">
         <div class="hud-level"><b id="hud-level-name">FASE 1</b><span id="hud-frac">0/8</span></div>
@@ -518,7 +520,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Se inclinar para a direita mover para a esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor de movimento<span class="desc" id="sensor-status">Aguardando ativação…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.2 · pt-BR<br>Anúncios AdMob · Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.3 · pt-BR<br>Anúncios AdMob · Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -637,9 +639,6 @@ const Music={timer:null,next:0,bar:0,
   }
 };
 
-/* ================================================================
-   ADMOB — Ponte nativa via window.Android (Sketchware Pro)
-   ================================================================ */
 const Ads={
   native:(typeof window.Android!=='undefined' && typeof window.Android.showRewarded==='function'),
   pending:null,
@@ -683,6 +682,18 @@ const Sensor={active:false,got:false,listening:false,lat:null,neutral:0,fbTimer:
     this.lat=this.lat==null?v:lerp(this.lat,v,.3);
     if(!this.got){this.got=true;this.neutral=this.lat;}
     if(!this.active){this.active=true;clearTimeout(this.fbTimer);toast('success','Sensor de movimento ativo ✓');this.status();}},
+  handleNative(x,y){
+    const a=this.angle();
+    let v;
+    if(a===90)v=x;
+    else if(a===270||a===-90)v=-x;
+    else if(a===180)v=-y;
+    else v=x;
+    if(v==null||isNaN(v))return;
+    this.lat=this.lat==null?v:lerp(this.lat,v,.3);
+    if(!this.got){this.got=true;this.neutral=this.lat;}
+    if(!this.active){this.active=true;clearTimeout(this.fbTimer);toast('success','Sensor de movimento ativo ✓');this.status();}
+  },
   tilt(){if(!this.active||this.lat==null)return 0;
     let t=(this.lat-this.neutral)/26;if(Save.data.settings.invert)t=-t;
     if(Math.abs(t)<.05)return 0;return clamp(t,-1,1);},
@@ -702,7 +713,7 @@ const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0
   cam:0,nextY:.55,barCount:0,lastPrevY:null,passed:0,score:0,combo:0,perfects:0,runGems:0,special:0,
   revives:0,usedAd:false,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
   deadT:0,completeT:0,panelShown:false,compData:null,deathInfo:null,hintT:0,sparkAcc:0,immuneAcc:0,
-  speed:.16,cd:0,cdPrev:0,lastTilt:0,
+  speed:.16,cd:0,cdPrev:0,lastTilt:0,_wasImmune:false,
   player:{x:.5,vx:0},trail:[],barriers:[],enemies:[],gems:[],parts:[],texts:[],confetti:[],
   stars:[],dust:[]};
 const keys={l:false,r:false},drag={on:false,x:.5};
@@ -735,7 +746,7 @@ function resetWorld(mode,level){
   G.cam=0;G.nextY=.55;G.barCount=0;G.lastPrevY=null;G.passed=0;G.score=0;G.combo=0;G.perfects=0;G.runGems=0;
   G.special=mode==='attract'?0:.25;G.revives=0;G.usedAd=false;G.usedGem=false;G.immune=0;G.pendingShield=false;
   G.shake=0;G.pop=0;G.deadT=0;G.completeT=0;G.panelShown=false;G.compData=null;G.deathInfo=null;
-  G.hintT=0;G.time=0;G.hueIdx=0;G.player.x=.5;G.player.vx=0;G.lastTilt=0;
+  G.hintT=0;G.time=0;G.hueIdx=0;G.player.x=.5;G.player.vx=0;G.lastTilt=0;G._wasImmune=false;
   G.trail=[];G.barriers=[];G.enemies=[];G.gems=[];G.parts=[];G.texts=[];G.confetti=[];
   gKey='';setPh(hueAt(0));genAhead();syncHUD(true);
 }
@@ -867,6 +878,9 @@ function doRevive(){
   const b=G.deathInfo&&G.deathInfo.b;
   if(b&&!b.resolved){b.resolved=true;shatter(b);}
   G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
+  // CORREÇÃO: avança a cor para a próxima barreira (alinhada com o que vem pela frente)
+  G.hueIdx++;
+  setPh(hueAt(G.hueIdx));
   G.immune=2.6;hideOv('ov-dead');
   G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
   toast('success','Revivido! Imune por 2,6s');
@@ -1178,7 +1192,14 @@ function frame(now){
       if(n!==G.cdPrev){G.cdPrev=n;if(n>0){$('#cd-num').textContent=n;$('#cd-num').style.animation='none';void $('#cd-num').offsetWidth;$('#cd-num').style.animation='';A.beep(false);}}
       if(G.cd<=.45&&G.cd>0)$('#cd-num').textContent='VAI!';
       if(G.cd<=0)beginPlay();updateParts(dt);break;}
-    case 'play':updateWorld(dt);updateParts(dt);if(G.state==='play')hudFrame();break;
+    case 'play':updateWorld(dt);updateParts(dt);
+      // CORREÇÃO: quando o especial acaba, sincroniza a cor com a próxima barreira
+      if(G.immune<=0 && G._wasImmune){
+        G._wasImmune=false;
+        setPh(hueAt(G.hueIdx));
+      }
+      if(G.immune>0) G._wasImmune=true;
+      if(G.state==='play')hudFrame();break;
     case 'pause':break;
     case 'dead':{G.deadT+=dt;updateParts(dt*(G.deadT<.35?.45:1));hudFrame();
       if(G.deadT>=0.9&&!$('#ov-dead').classList.contains('show')){showDeadPanel();}break;}
@@ -1209,6 +1230,7 @@ function bindUI(){
   $('#buy-trail').addEventListener('click',()=>{if(Save.data.diamonds<60){A.deny();toast('warn','Diamantes insuficientes (60 💎)');return;}
     Save.data.diamonds-=60;Save.data.inv.trail=true;Save.data.trailOn=true;Save.save();refreshWallet();refreshInv();A.fanfare();toast('success','Rastro Arco-Íris desbloqueado!');});
   $('#equip-trail').addEventListener('change',e=>{Save.data.trailOn=e.target.checked;Save.save();A.click();});
+  $('#hud-home').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#hud-pause').addEventListener('click',()=>{A.click();pauseGame();});
   $('#btn-resume').addEventListener('click',()=>{A.click();resumeGame();});
   $('#btn-restart-p').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
