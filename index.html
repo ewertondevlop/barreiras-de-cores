@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.6<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.6 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -816,6 +816,10 @@ const Ads={
   }
 };
 
+/* ================================================================
+   MULTIPLAYER — PeerJS v3.7
+   CORREÇÃO DEFINITIVA: cancelar revanche volta ambos ao multiplayer
+   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
@@ -964,7 +968,7 @@ const MP={
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        this.resetToMulti();
+        this.goToMulti();
       }
     });
   },
@@ -1010,8 +1014,14 @@ const MP={
           this.send({ type:'rematch-accept' });
           this.startCountdown();
         }, ()=>{
+          // CORREÇÃO: ao recusar, envia mensagem e volta ao multiplayer
           this.send({ type:'rematch-decline' });
           toast('info','Revanche recusada');
+          // Volta ao multiplayer após recusar
+          setTimeout(()=>{
+            this.cleanup();
+            this.goToMulti();
+          }, 300);
         });
         break;
       case 'rematch-accept':
@@ -1021,20 +1031,22 @@ const MP={
         this.startCountdown();
         break;
       case 'rematch-decline':
+        // CORREÇÃO: quem recebe o decline volta ao multiplayer
         toast('warn', this.oppName + ' não aceitou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         setTimeout(()=>{
           this.cleanup();
-          this.resetToMulti();
+          this.goToMulti();
         }, 1500);
         break;
       case 'rematch-cancel':
+        // CORREÇÃO: quem recebe o cancel volta ao multiplayer
         toast('warn', this.oppName + ' cancelou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        this.resetToMulti();
+        this.goToMulti();
         break;
     }
   },
@@ -1095,7 +1107,7 @@ const MP={
           this.waitingRematch = false;
           $('#waiting-rematch').classList.remove('show');
           this.cleanup();
-          this.resetToMulti();
+          this.goToMulti();
         });
       });
       this.peer.on('error',(err)=>{
@@ -1104,25 +1116,31 @@ const MP={
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        this.resetToMulti();
+        this.goToMulti();
       });
     }catch(e){
       toast('error','Não foi possível reconectar');
       this.waitingRematch = false;
       $('#waiting-rematch').classList.remove('show');
       this.cleanup();
-      this.resetToMulti();
+      this.goToMulti();
     }
   },
 
+  // CORREÇÃO DEFINITIVA: cancelRematch envia mensagem E volta ao multiplayer
   cancelRematch(){
-    if(this.waitingRematch){
-      this.send({ type:'rematch-cancel' });
+    // Primeiro envia a mensagem ao oponente (antes de limpar)
+    if(this.waitingRematch && this.conn && this.conn.open){
+      try{
+        this.conn.send({ type:'rematch-cancel' });
+      }catch(e){}
     }
+    // Depois limpa o estado local
     this.waitingRematch = false;
     $('#waiting-rematch').classList.remove('show');
     this.cleanup();
-    this.resetToMulti();
+    // Volta ao multiplayer
+    this.goToMulti();
   },
 
   startGame(){
@@ -1194,7 +1212,7 @@ const MP={
     if(disconnected){
       toast('warn','Jogador saiu da sala');
       this.cleanup();
-      this.resetToMulti();
+      this.goToMulti();
       return;
     }
 
@@ -1245,7 +1263,7 @@ const MP={
           </div>
         </div>
         <button class="btn magenta" id="btn-rematch" style="width:100%;margin-bottom:8px"><svg class="ic"><use href="#i-restart"/></svg>JOGAR NOVAMENTE (REVANCHE)</button>
-        <button class="btn primary" id="btn-result-menu" style="width:100%">VOLTAR AO MENU</button>
+        <button class="btn primary" id="btn-result-menu" style="width:100%">VOLTAR AO MULTIPLAYER</button>
       </div>
     `;
     document.body.appendChild(modal);
@@ -1257,23 +1275,24 @@ const MP={
     modal.querySelector('#btn-result-menu').addEventListener('click',()=>{
       modal.remove();
       this.cleanup();
-      this.resetToMulti();
+      this.goToMulti();
     });
 
     if(isWin) A.fanfare(); else A.death();
   },
 
-  resetToMulti(){
+  // CORREÇÃO DEFINITIVA: função que garante voltar ao multiplayer
+  goToMulti(){
+    // Para o jogo
     G.state = 'menu';
-    G.active = false;
-    G.ended = false;
-    G.waitingRematch = false;
     G.immune = 0;
     G.player.x = 0.5;
     G.player.vx = 0;
     
+    // Reseta o mundo (cria barreiras do menu)
     resetWorld('attract', 0);
     
+    // Esconde todos os overlays
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1281,17 +1300,9 @@ const MP={
     $('#waiting-rematch').classList.remove('show');
     $('#multiplayer-hud').classList.remove('show');
     
+    // Mostra tela multiplayer
     showScreen('screen-multi');
-  },
-
-  cancelRematch(){
-    if(this.waitingRematch){
-      this.send({ type:'rematch-cancel' });
-    }
-    this.waitingRematch = false;
-    $('#waiting-rematch').classList.remove('show');
-    this.cleanup();
-    this.resetToMulti();
+    MP.loadRanking();
   },
 
   cleanup(){
@@ -1944,7 +1955,7 @@ function bindUI(){
   $('#btn-levels').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-shop').addEventListener('click',()=>{A.click();showScreen('screen-shop');});
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
-  $('#btn-multi').addEventListener('click',()=>{A.click();MP.cleanup();MP.resetToMulti();});
+  $('#btn-multi').addEventListener('click',()=>{A.click();MP.cleanup();MP.goToMulti();});
   $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();
     $('#set-player-name').value = Save.data.playerName || '';
     openModal('modal-settings');});
