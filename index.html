@@ -421,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.8<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -503,7 +503,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
       </div>
     </div>
 
-    <p class="note" style="margin-top:8px">Peer-to-peer · Sem servidor · 100% grátis<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="note" style="margin-top:8px">Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -643,7 +643,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.8 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -786,9 +786,6 @@ const Ads={
   }
 };
 
-/* ================================================================
-   MULTIPLAYER — PeerJS com revanche e resultado limpo
-   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
@@ -941,19 +938,16 @@ const MP={
   },
 
   requestRematch(){
-    // CORREÇÃO: tenta reconectar com o peerId salvo do oponente
     const oppId = this.lastOppPeerId || this.roomId;
     if(!oppId){
       toast('warn','ID do oponente não disponível');
       return;
     }
-    // Se a conexão ainda está viva, só manda o pedido
     if(this.conn && this.conn.open){
       this.send({ type:'rematch-request' });
       toast('info','Pedido de revanche enviado!');
       return;
     }
-    // Senão, cria nova conexão com o mesmo peerId do oponente
     toast('info','Reconectando com o oponente...');
     const myId = this.myPeerId || ('p-'+Math.random().toString(36).substring(2,8));
     this.myPeerId = myId;
@@ -996,7 +990,6 @@ const MP={
     this.myScore = 0;
     this.oppScore = 0;
 
-    // Esconde qualquer painel de morte/resultado anterior
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1043,7 +1036,6 @@ const MP={
     this.active = false;
     if(this.syncTimer){ clearInterval(this.syncTimer); this.syncTimer=null; }
     $('#multiplayer-hud').classList.remove('show');
-    // CORREÇÃO: esconde o painel "VOCÊ BATEU!" e afins
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1072,7 +1064,6 @@ const MP={
   },
 
   showResult(winner){
-    // CORREÇÃO: garante que nenhum painel antigo fique atrás
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1126,7 +1117,6 @@ const MP={
     this.conn = null;
     this.active = false;
     this.ended = false;
-    // CORREÇÃO: NÃO limpa lastOppPeerId — mantém para revanche
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -1367,8 +1357,6 @@ function die(type,info){
       G.state = 'play';
       return;
     }
-    // CORREÇÃO: quando morreu no MP, NÃO mostra o painel "VOCÊ BATEU!"
-    // O resultado multiplayer já aparece via endGame()
     G.state = 'play';
     return;
   }
@@ -1717,8 +1705,14 @@ function frame(now){
       if(G.immune>0) G._wasImmune=true;
       if(G.state==='play')hudFrame();break;
     case 'pause':break;
-    case 'dead':{G.deadT+=dt;updateParts(dt*(G.deadT<.35?.45:1));hudFrame();
-      if(G.deadT>=0.9&&!$('#ov-dead').classList.contains('show')){showDeadPanel();}break;}
+    case 'dead':{
+      if(MP.active){
+        G.state = 'play';
+        break;
+      }
+      G.deadT+=dt;updateParts(dt*(G.deadT<.35?.45:1));hudFrame();
+      if(G.deadT>=0.9&&!$('#ov-dead').classList.contains('show')){showDeadPanel();}break;
+    }
     case 'complete':G.completeT+=dt;updateParts(dt);
       if(G.completeT>.55&&!G.panelShown)showCompletePanel();break;
   }
