@@ -421,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.5<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.6<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -617,25 +617,19 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
+<!-- TUTORIAL MULTIPLAYER ATUALIZADO -->
 <div id="modal-mp-tutorial" class="modal" role="dialog" aria-modal="true">
   <div class="panel">
     <div class="modal-head"><h3 style="color:var(--cyan)">MULTIPLAYER - COMO FUNCIONA</h3><button id="mp-tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
     <div style="display:flex;flex-direction:column;gap:14px;text-align:center;padding:6px 2px">
-      <div style="height:110px;display:flex;align-items:center;justify-content:center">
-        <svg width="120" height="120" viewBox="0 0 120 120">
-          <rect x="10" y="10" width="100" height="45" rx="8" fill="rgba(33,230,255,.15)" stroke="#21e6ff" stroke-width="2"/>
-          <rect x="10" y="65" width="100" height="45" rx="8" fill="rgba(255,46,196,.15)" stroke="#ff2ec4" stroke-width="2"/>
-          <text x="60" y="38" font-family="Bungee" font-size="14" fill="#21e6ff" text-anchor="middle">PLAYER 1</text>
-          <text x="60" y="93" font-family="Bungee" font-size="14" fill="#ff2ec4" text-anchor="middle">PLAYER 2</text>
-          <text x="60" y="62" font-family="Bungee" font-size="18" fill="#ffb020" text-anchor="middle">VS</text>
-        </svg>
-      </div>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📱 Tela Dividida em Tempo Real</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7">Cada jogador controla sua bola com o <b style="color:var(--ink)">sensor do próprio celular</b>. Ambos veem o <b style="color:var(--ink)">mesmo mapa</b> simultaneamente.</p>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">❤️ 3 Vidas Cada</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7">Quem perder as 3 vidas primeiro <b style="color:var(--red)">perde a partida</b>. Empate = ganha quem tiver <b style="color:var(--amber)">mais pontos</b>.</p>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🔄 Revanche Rápida</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7">Após a partida, use <b style="color:var(--green)">JOGAR NOVAMENTE</b> para enfrentar o mesmo oponente sem criar nova sala.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🎮 JOGO EM TEMPO REAL</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Cada jogador usa o <b style="color:var(--ink)">sensor do próprio celular</b> para mover a bola. Ambos jogam o <b style="color:var(--ink)">mesmo mapa</b> ao mesmo tempo.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📊 PLACAR NO TOPO DIREITO</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">No <b style="color:var(--cyan)">canto superior direito</b> da tela de cada jogador aparece o placar com <b style="color:var(--ink)">vidas ❤️ e pontos</b> dos dois. Assim cada um acompanha como está a partida em tempo real.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">❤️ 3 VIDAS CADA</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">Quem perder as 3 vidas primeiro <b style="color:var(--red)">perde a partida</b>. Se empatarem, ganha quem tiver <b style="color:var(--amber)">mais pontos</b>.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🔄 REVANCHE RÁPIDA</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">No fim da partida, use <b style="color:var(--green)">JOGAR NOVAMENTE</b> para enfrentar o mesmo oponente sem criar nova sala.</p>
     </div>
     <button id="mp-tut-ok" class="btn primary" style="margin-top:10px"><svg class="ic"><use href="#i-check"/></svg>ENTENDI!</button>
   </div>
@@ -650,7 +644,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.5 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.6 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -793,10 +787,13 @@ const Ads={
   }
 };
 
+/* ================================================================
+   MULTIPLAYER — PeerJS com lógica de vitória/derrota corrigida
+   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
-  oppName:'Jogador 2', active:false, syncTimer:null,
+  oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null,
 
   init(){ this.loadRanking(); },
@@ -871,7 +868,7 @@ const MP={
   setupConn(){
     this.conn.on('data',(data)=>this.handleData(data));
     this.conn.on('close',()=>{
-      if(this.active){
+      if(this.active && !this.ended){
         toast('warn','Oponente desconectou');
         this.endGame(true);
       }
@@ -897,24 +894,25 @@ const MP={
       case 'start':
         this.startCountdown();
         break;
+      // CORREÇÃO: quem perdeu se declara com loser:'me'.
+      // Para quem recebe, isso significa que ELE venceu.
       case 'end':
-        if(this.active){
-          const oppWon = data.winner === 'opponent';
-          if(oppWon && this.myLives > this.oppLives){
-            // Ignora decisão incorreta do oponente
+        if(this.active && !this.ended){
+          if(data.loser === 'me'){
+            // O oponente perdeu as vidas -> EU venci
+            this.endGame(false, 'you');
           } else {
-            this.endGame(false, data.winner);
+            // O oponente perdeu por outro motivo -> ele venceu
+            this.endGame(false, 'opponent');
           }
         }
         break;
       case 'rematch-request':
         toast('info', this.oppName + ' quer jogar de novo!');
-        if(confirm(this.oppName + ' quer uma revanche! Aceitar?')){
+        askConfirm('REVANCHE?', this.oppName + ' quer enfrentar você novamente. Aceitar?', 'ACEITAR', ()=>{
           this.send({ type:'rematch-accept' });
           this.startCountdown();
-        } else {
-          this.send({ type:'rematch-decline' });
-        }
+        });
         break;
       case 'rematch-accept':
         toast('success','Revanche aceita! Iniciando...');
@@ -960,6 +958,7 @@ const MP={
 
   startCountdown(){
     this.active = true;
+    this.ended = false;
     this.myLives = 3;
     this.oppLives = 3;
     this.myScore = 0;
@@ -996,12 +995,15 @@ const MP={
     this.syncState();
 
     if(this.myLives <= 0){
+      // Eu perdi -> me declaro perdedor e encerro
+      this.send({ type:'end', loser: 'me' });
       this.endGame(false, 'opponent');
     }
   },
 
   endGame(disconnected=false, winner=null){
-    if(!this.active) return;
+    if(!this.active || this.ended) return;
+    this.ended = true;
     this.active = false;
     if(this.syncTimer){ clearInterval(this.syncTimer); this.syncTimer=null; }
     $('#multiplayer-hud').classList.remove('show');
@@ -1012,11 +1014,13 @@ const MP={
       return;
     }
 
+    // Validação final de quem venceu (segurança extra)
     if(!winner){
       if(this.myLives > this.oppLives) winner = 'you';
       else if(this.oppLives > this.myLives) winner = 'opponent';
       else winner = G.score >= this.oppScore ? 'you' : 'opponent';
     } else {
+      // Se o oponente declarou que EU perdi, mas tenho mais vidas, corrijo
       if(winner === 'opponent' && this.myLives > this.oppLives){
         winner = 'you';
       } else if(winner === 'you' && this.oppLives > this.myLives){
@@ -1024,14 +1028,13 @@ const MP={
       }
     }
 
-    this.send({ type:'end', winner: winner });
     this.saveToRanking(winner === 'you');
     this.showResult(winner);
   },
 
   showResult(winner){
     const isWin = winner === 'you';
-    const title = isWin ? '🏆 VITÓRIA!' : '💀 DERROTA';
+    const title = isWin ? '🏆 VOCÊ VENCEU!' : '💀 VOCÊ PERDEU';
     const color = isWin ? 'var(--green)' : 'var(--red)';
 
     const modal = document.createElement('div');
@@ -1039,19 +1042,19 @@ const MP={
     modal.id = 'modal-result';
     modal.innerHTML = `
       <div class="panel">
-        <h3 style="color:${color};font-size:26px">${title}</h3>
-        <div style="display:flex;gap:16px;margin:16px 0">
+        <h3 style="color:${color};font-size:24px">${title}</h3>
+        <div style="display:flex;gap:14px;margin:14px 0">
           <div style="flex:1;text-align:center;background:rgba(33,230,255,.08);border:1px solid rgba(33,230,255,.3);border-radius:12px;padding:12px">
             <div style="font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.1em">VOCÊ</div>
-            <div style="font-family:var(--disp);font-size:28px;color:var(--cyan)">${G.score}</div>
-            <div style="font-size:10px;color:var(--muted);margin-top:4px">pontos</div>
-            <div style="font-size:18px;margin-top:6px">${'❤️'.repeat(this.myLives)}${'🖤'.repeat(3-this.myLives)}</div>
+            <div style="font-family:var(--disp);font-size:26px;color:var(--cyan)">${G.score}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px">pontos</div>
+            <div style="font-size:16px;margin-top:6px">${'❤️'.repeat(this.myLives)}${'🖤'.repeat(3-this.myLives)}</div>
           </div>
           <div style="flex:1;text-align:center;background:rgba(255,46,196,.08);border:1px solid rgba(255,46,196,.3);border-radius:12px;padding:12px">
             <div style="font-size:11px;color:var(--muted);margin-bottom:6px;letter-spacing:.1em">${this.oppName.toUpperCase()}</div>
-            <div style="font-family:var(--disp);font-size:28px;color:var(--magenta)">${this.oppScore}</div>
-            <div style="font-size:10px;color:var(--muted);margin-top:4px">pontos</div>
-            <div style="font-size:18px;margin-top:6px">${'❤️'.repeat(this.oppLives)}${'🖤'.repeat(3-this.oppLives)}</div>
+            <div style="font-family:var(--disp);font-size:26px;color:var(--magenta)">${this.oppScore}</div>
+            <div style="font-size:10px;color:var(--muted);margin-top:2px">pontos</div>
+            <div style="font-size:16px;margin-top:6px">${'❤️'.repeat(this.oppLives)}${'🖤'.repeat(3-this.oppLives)}</div>
           </div>
         </div>
         <button class="btn magenta" id="btn-rematch" style="width:100%;margin-bottom:8px"><svg class="ic"><use href="#i-restart"/></svg>JOGAR NOVAMENTE (REVANCHE)</button>
@@ -1077,6 +1080,7 @@ const MP={
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     this.conn = null;
     this.active = false;
+    this.ended = false;
     this.lastOppPeerId = null;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
