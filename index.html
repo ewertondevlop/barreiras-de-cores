@@ -421,7 +421,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.6<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v2.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -617,15 +617,14 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </div>
 
-<!-- TUTORIAL MULTIPLAYER ATUALIZADO -->
 <div id="modal-mp-tutorial" class="modal" role="dialog" aria-modal="true">
   <div class="panel">
     <div class="modal-head"><h3 style="color:var(--cyan)">MULTIPLAYER - COMO FUNCIONA</h3><button id="mp-tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
     <div style="display:flex;flex-direction:column;gap:14px;text-align:center;padding:6px 2px">
       <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🎮 JOGO EM TEMPO REAL</h4>
       <p style="font-size:13px;color:var(--muted);line-height:1.7">Cada jogador usa o <b style="color:var(--ink)">sensor do próprio celular</b> para mover a bola. Ambos jogam o <b style="color:var(--ink)">mesmo mapa</b> ao mesmo tempo.</p>
-      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📊 PLACAR NO TOPO DIREITO</h4>
-      <p style="font-size:13px;color:var(--muted);line-height:1.7">No <b style="color:var(--cyan)">canto superior direito</b> da tela de cada jogador aparece o placar com <b style="color:var(--ink)">vidas ❤️ e pontos</b> dos dois. Assim cada um acompanha como está a partida em tempo real.</p>
+      <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">📊 PLACAR NO TOPO</h4>
+      <p style="font-size:13px;color:var(--muted);line-height:1.7">No <b style="color:var(--cyan)">canto superior esquerdo</b> aparecem suas vidas ❤️. No <b style="color:var(--magenta)">canto superior direito</b> aparecem o nome do oponente e as vidas dele. Os pontos ficam no centro da tela.</p>
       <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">❤️ 3 VIDAS CADA</h4>
       <p style="font-size:13px;color:var(--muted);line-height:1.7">Quem perder as 3 vidas primeiro <b style="color:var(--red)">perde a partida</b>. Se empatarem, ganha quem tiver <b style="color:var(--amber)">mais pontos</b>.</p>
       <h4 style="font-family:var(--disp);font-size:16px;letter-spacing:.04em">🔄 REVANCHE RÁPIDA</h4>
@@ -644,7 +643,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v2.6 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v2.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -788,13 +787,13 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS com lógica de vitória/derrota corrigida
+   MULTIPLAYER — PeerJS com revanche e resultado limpo
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
-  lastOppPeerId:null,
+  lastOppPeerId:null, myPeerId:null,
 
   init(){ this.loadRanking(); },
 
@@ -806,6 +805,7 @@ const MP={
     }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',(id)=>{
+      this.myPeerId = id;
       $('#room-id-display').textContent = id;
       $('#room-created').style.display = 'block';
       $('#btn-create-room').disabled = true;
@@ -832,7 +832,9 @@ const MP={
   joinRoom(roomId){
     this.roomId = roomId;
     this.isHost = false;
+    this.lastOppPeerId = roomId;
     const myId = 'p-'+Math.random().toString(36).substring(2,8);
+    this.myPeerId = myId;
     try{
       this.peer = new Peer(myId);
     }catch(e){ toast('error','PeerJS não carregou'); return; }
@@ -880,7 +882,7 @@ const MP={
     switch(data.type){
       case 'hello':
         this.oppName = data.name || 'Jogador 2';
-        this.lastOppPeerId = data.peerId || null;
+        this.lastOppPeerId = data.peerId || this.roomId;
         $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
       case 'sync':
@@ -894,15 +896,11 @@ const MP={
       case 'start':
         this.startCountdown();
         break;
-      // CORREÇÃO: quem perdeu se declara com loser:'me'.
-      // Para quem recebe, isso significa que ELE venceu.
       case 'end':
         if(this.active && !this.ended){
           if(data.loser === 'me'){
-            // O oponente perdeu as vidas -> EU venci
             this.endGame(false, 'you');
           } else {
-            // O oponente perdeu por outro motivo -> ele venceu
             this.endGame(false, 'opponent');
           }
         }
@@ -943,11 +941,45 @@ const MP={
   },
 
   requestRematch(){
-    if(this.lastOppPeerId){
+    // CORREÇÃO: tenta reconectar com o peerId salvo do oponente
+    const oppId = this.lastOppPeerId || this.roomId;
+    if(!oppId){
+      toast('warn','ID do oponente não disponível');
+      return;
+    }
+    // Se a conexão ainda está viva, só manda o pedido
+    if(this.conn && this.conn.open){
       this.send({ type:'rematch-request' });
       toast('info','Pedido de revanche enviado!');
-    } else {
-      toast('warn','ID do oponente não disponível');
+      return;
+    }
+    // Senão, cria nova conexão com o mesmo peerId do oponente
+    toast('info','Reconectando com o oponente...');
+    const myId = this.myPeerId || ('p-'+Math.random().toString(36).substring(2,8));
+    this.myPeerId = myId;
+    try{
+      this.peer = new Peer(myId);
+      this.peer.on('open',()=>{
+        this.conn = this.peer.connect(oppId, { reliable: true });
+        this.conn.on('open',()=>{
+          this.setupConn();
+          this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+          setTimeout(()=>{
+            this.send({ type:'rematch-request' });
+            toast('info','Pedido de revanche enviado!');
+          }, 800);
+        });
+        this.conn.on('error',(err)=>{
+          console.error(err);
+          toast('error','Falha ao reconectar');
+        });
+      });
+      this.peer.on('error',(err)=>{
+        console.error(err);
+        toast('error','Erro ao reconectar com oponente');
+      });
+    }catch(e){
+      toast('error','Não foi possível reconectar');
     }
   },
 
@@ -963,6 +995,11 @@ const MP={
     this.oppLives = 3;
     this.myScore = 0;
     this.oppScore = 0;
+
+    // Esconde qualquer painel de morte/resultado anterior
+    hideOv('ov-dead');
+    hideOv('ov-complete');
+    hideOv('ov-pause');
 
     $('#multiplayer-hud').classList.add('show');
     this.updateMyHUD();
@@ -995,7 +1032,6 @@ const MP={
     this.syncState();
 
     if(this.myLives <= 0){
-      // Eu perdi -> me declaro perdedor e encerro
       this.send({ type:'end', loser: 'me' });
       this.endGame(false, 'opponent');
     }
@@ -1007,6 +1043,11 @@ const MP={
     this.active = false;
     if(this.syncTimer){ clearInterval(this.syncTimer); this.syncTimer=null; }
     $('#multiplayer-hud').classList.remove('show');
+    // CORREÇÃO: esconde o painel "VOCÊ BATEU!" e afins
+    hideOv('ov-dead');
+    hideOv('ov-complete');
+    hideOv('ov-pause');
+    hideOv('ov-count');
 
     if(disconnected){
       toast('warn','Partida encerrada');
@@ -1014,13 +1055,11 @@ const MP={
       return;
     }
 
-    // Validação final de quem venceu (segurança extra)
     if(!winner){
       if(this.myLives > this.oppLives) winner = 'you';
       else if(this.oppLives > this.myLives) winner = 'opponent';
       else winner = G.score >= this.oppScore ? 'you' : 'opponent';
     } else {
-      // Se o oponente declarou que EU perdi, mas tenho mais vidas, corrijo
       if(winner === 'opponent' && this.myLives > this.oppLives){
         winner = 'you';
       } else if(winner === 'you' && this.oppLives > this.myLives){
@@ -1033,6 +1072,12 @@ const MP={
   },
 
   showResult(winner){
+    // CORREÇÃO: garante que nenhum painel antigo fique atrás
+    hideOv('ov-dead');
+    hideOv('ov-complete');
+    hideOv('ov-pause');
+    hideOv('ov-count');
+
     const isWin = winner === 'you';
     const title = isWin ? '🏆 VOCÊ VENCEU!' : '💀 VOCÊ PERDEU';
     const color = isWin ? 'var(--green)' : 'var(--red)';
@@ -1081,7 +1126,7 @@ const MP={
     this.conn = null;
     this.active = false;
     this.ended = false;
-    this.lastOppPeerId = null;
+    // CORREÇÃO: NÃO limpa lastOppPeerId — mantém para revanche
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -1322,6 +1367,10 @@ function die(type,info){
       G.state = 'play';
       return;
     }
+    // CORREÇÃO: quando morreu no MP, NÃO mostra o painel "VOCÊ BATEU!"
+    // O resultado multiplayer já aparece via endGame()
+    G.state = 'play';
+    return;
   }
   G.state='dead';G.deadT=0;G.deathInfo=Object.assign({type},info);
   burst(G.player.x,G.cam,hueAt(G.hueIdx),42);burst(G.player.x,G.cam,'#ffffff',14);ring(G.player.x,G.cam,hueAt(G.hueIdx));
