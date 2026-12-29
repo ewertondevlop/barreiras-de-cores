@@ -823,6 +823,19 @@ const MP={
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
   hostName:'',
 
+  // CORREÇÃO: Configuração de STUN servers mais confiáveis
+  peerConfig: {
+    config: {
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' },
+        { urls: 'stun:stun2.l.google.com:19302' },
+        { urls: 'stun:stun3.l.google.com:19302' },
+        { urls: 'stun:stun4.l.google.com:19302' }
+      ]
+    }
+  },
+
   init(){ 
     this.loadRanking();
     this.checkGameTutorial();
@@ -882,8 +895,13 @@ const MP={
     this.ended = false;
     this.hostName = this.getMyName();
     try{
-      this.peer = new Peer('bc-'+this.roomId);
-    }catch(e){ toast('error','PeerJS não carregou'); return; }
+      // CORREÇÃO: Passar configuração de STUN servers
+      this.peer = new Peer('bc-'+this.roomId, this.peerConfig);
+    }catch(e){ 
+      console.error('Erro ao criar Peer:', e);
+      toast('error','Erro ao criar sala. Verifique sua conexão.'); 
+      return; 
+    }
 
     this.peer.on('open',(id)=>{
       this.myPeerId = id;
@@ -907,8 +925,16 @@ const MP={
     });
 
     this.peer.on('error',(err)=>{
-      console.error(err);
-      toast('error','Erro ao criar sala');
+      console.error('Peer error:', err);
+      if(err.type === 'unavailable-id'){
+        toast('error','Código de sala já em uso. Tente novamente.');
+      } else if(err.type === 'network'){
+        toast('error','Erro de rede. Verifique sua conexão.');
+      } else if(err.type === 'peer-unavailable'){
+        toast('error','Sala não encontrada. Verifique o código.');
+      } else {
+        toast('error','Erro: ' + err.type);
+      }
       $('#btn-create-room').disabled = false;
     });
   },
@@ -922,14 +948,22 @@ const MP={
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
     this.myPeerId = myId;
     try{
-      this.peer = new Peer(myId);
-    }catch(e){ toast('error','PeerJS não carregou'); return; }
+      // CORREÇÃO: Passar configuração de STUN servers
+      this.peer = new Peer(myId, this.peerConfig);
+    }catch(e){ 
+      console.error('Erro ao criar Peer:', e);
+      toast('error','Erro ao conectar. Verifique sua conexão.'); 
+      return; 
+    }
 
     this.peer.on('open',()=>{
       $('#join-status').style.display = 'block';
       $('#join-status').textContent = 'Conectando...';
       $('#join-status').className = 'multi-status waiting';
-      this.conn = this.peer.connect(fullId, { reliable: true });
+      this.conn = this.peer.connect(fullId, { 
+        reliable: true,
+        serialization: 'json'
+      });
 
       this.conn.on('open',()=>{
         this.setupConn();
@@ -939,17 +973,35 @@ const MP={
       });
 
       this.conn.on('error',(err)=>{
-        console.error(err);
+        console.error('Connection error:', err);
         $('#join-status').textContent = 'Erro ao conectar';
         $('#join-status').className = 'multi-status error';
       });
+
+      // CORREÇÃO: Timeout para conexão
+      setTimeout(()=>{
+        if(!this.conn.open){
+          $('#join-status').textContent = 'Tempo esgotado. Tente novamente.';
+          $('#join-status').className = 'multi-status error';
+          toast('error','Não foi possível conectar. Tente novamente.');
+        }
+      }, 10000);
     });
 
     this.peer.on('error',(err)=>{
-      console.error(err);
-      $('#join-status').style.display = 'block';
-      $('#join-status').textContent = 'Sala não encontrada';
-      $('#join-status').className = 'multi-status error';
+      console.error('Peer error:', err);
+      if(err.type === 'network'){
+        $('#join-status').textContent = 'Erro de rede';
+        $('#join-status').className = 'multi-status error';
+        toast('error','Erro de rede. Verifique sua conexão.');
+      } else if(err.type === 'peer-unavailable'){
+        $('#join-status').textContent = 'Sala não encontrada';
+        $('#join-status').className = 'multi-status error';
+        toast('error','Sala não encontrada. Verifique o código.');
+      } else {
+        $('#join-status').textContent = 'Erro: ' + err.type;
+        $('#join-status').className = 'multi-status error';
+      }
     });
   },
 
@@ -966,6 +1018,9 @@ const MP={
         this.cleanup();
         this.goToMulti();
       }
+    });
+    this.conn.on('error',(err)=>{
+      console.error('Conn error:', err);
     });
   },
 
@@ -1045,7 +1100,11 @@ const MP={
 
   send(data){
     if(this.conn && this.conn.open){
-      try{ this.conn.send(data); }catch(e){}
+      try{ 
+        this.conn.send(data); 
+      }catch(e){
+        console.error('Erro ao enviar:', e);
+      }
     }
   },
 
@@ -1082,7 +1141,7 @@ const MP={
     const myId = this.myPeerId || ('p-'+Math.floor(100000 + Math.random()*900000));
     this.myPeerId = myId;
     try{
-      this.peer = new Peer(myId);
+      this.peer = new Peer(myId, this.peerConfig);
       this.peer.on('open',()=>{
         this.conn = this.peer.connect(oppId, { reliable: true });
         this.conn.on('open',()=>{
@@ -1288,7 +1347,10 @@ const MP={
   },
 
   cleanup(){
-    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
+    if(this.peer){ 
+      try{this.peer.destroy();}catch(e){} 
+      this.peer=null; 
+    }
     this.conn = null;
     this.active = false;
     this.ended = false;
