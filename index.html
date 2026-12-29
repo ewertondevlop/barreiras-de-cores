@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.7<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.8<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.7 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.8 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -816,10 +816,6 @@ const Ads={
   }
 };
 
-/* ================================================================
-   MULTIPLAYER — PeerJS v3.7
-   CORREÇÃO DEFINITIVA: cancelar revanche volta ambos ao multiplayer
-   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
@@ -1014,10 +1010,8 @@ const MP={
           this.send({ type:'rematch-accept' });
           this.startCountdown();
         }, ()=>{
-          // CORREÇÃO: ao recusar, envia mensagem e volta ao multiplayer
           this.send({ type:'rematch-decline' });
           toast('info','Revanche recusada');
-          // Volta ao multiplayer após recusar
           setTimeout(()=>{
             this.cleanup();
             this.goToMulti();
@@ -1031,7 +1025,6 @@ const MP={
         this.startCountdown();
         break;
       case 'rematch-decline':
-        // CORREÇÃO: quem recebe o decline volta ao multiplayer
         toast('warn', this.oppName + ' não aceitou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
@@ -1041,7 +1034,6 @@ const MP={
         }, 1500);
         break;
       case 'rematch-cancel':
-        // CORREÇÃO: quem recebe o cancel volta ao multiplayer
         toast('warn', this.oppName + ' cancelou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
@@ -1127,19 +1119,15 @@ const MP={
     }
   },
 
-  // CORREÇÃO DEFINITIVA: cancelRematch envia mensagem E volta ao multiplayer
   cancelRematch(){
-    // Primeiro envia a mensagem ao oponente (antes de limpar)
     if(this.waitingRematch && this.conn && this.conn.open){
       try{
         this.conn.send({ type:'rematch-cancel' });
       }catch(e){}
     }
-    // Depois limpa o estado local
     this.waitingRematch = false;
     $('#waiting-rematch').classList.remove('show');
     this.cleanup();
-    // Volta ao multiplayer
     this.goToMulti();
   },
 
@@ -1281,18 +1269,14 @@ const MP={
     if(isWin) A.fanfare(); else A.death();
   },
 
-  // CORREÇÃO DEFINITIVA: função que garante voltar ao multiplayer
   goToMulti(){
-    // Para o jogo
     G.state = 'menu';
     G.immune = 0;
     G.player.x = 0.5;
     G.player.vx = 0;
     
-    // Reseta o mundo (cria barreiras do menu)
     resetWorld('attract', 0);
     
-    // Esconde todos os overlays
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1300,9 +1284,7 @@ const MP={
     $('#waiting-rematch').classList.remove('show');
     $('#multiplayer-hud').classList.remove('show');
     
-    // Mostra tela multiplayer
     showScreen('screen-multi');
-    MP.loadRanking();
   },
 
   cleanup(){
@@ -1523,7 +1505,10 @@ function updateWorld(dt){
   G.gems=G.gems.filter(g=>!g.got&&g.y>G.cam-.5);
   G.barriers=G.barriers.filter(b=>b.y>G.cam-.5);
   genAhead();
-  if(G.mode==='level'&&G.passed>=G.cfg.barriers)finish();
+  // CORREÇÃO: verificar fim de fase no modo offline também
+  if(G.mode==='level' && G.passed >= G.cfg.barriers){
+    finish();
+  }
 }
 function passBarrier(b,si){
   b.resolved=true;G.passed++;const wrong=si!==b.match;shatter(b);
@@ -1544,7 +1529,9 @@ function passBarrier(b,si){
   syncHUD();
 }
 
+// CORREÇÃO: função die() agora sincroniza cor corretamente no modo offline
 function die(type,info){
+  // Modo multiplayer
   if(MP.active || MP.ended || MP.waitingRematch){
     if(MP.active){
       MP.loseLife();
@@ -1566,6 +1553,20 @@ function die(type,info){
     G.state = 'play';
     return;
   }
+  
+  // Modo offline - CORREÇÃO: sincronizar cor com próxima barreira
+  const b = info && info.b;
+  if(b && !b.resolved){ b.resolved = true; shatter(b); }
+  
+  // Encontrar próxima barreira não resolvida
+  const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
+  if(nextBarrier){
+    G.hueIdx = nextBarrier.idx;
+  } else {
+    G.hueIdx++;
+  }
+  setPh(hueAt(G.hueIdx));
+  
   G.state='dead';G.deadT=0;G.deathInfo=Object.assign({type},info);
   burst(G.player.x,G.cam,hueAt(G.hueIdx),42);burst(G.player.x,G.cam,'#ffffff',14);ring(G.player.x,G.cam,hueAt(G.hueIdx));
   G.shake=16;flash('rgba(255,51,85,.35)',420);A.death();hideHint();
@@ -1576,7 +1577,30 @@ function die(type,info){
   G.deathInfo.rec=rec;Save.save();
 }
 
+// CORREÇÃO: função doRevive() agora sincroniza cor corretamente
+function doRevive(){
+  G.revives++;
+  const b=G.deathInfo&&G.deathInfo.b;
+  if(b&&!b.resolved){b.resolved=true;shatter(b);}
+  G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
+  
+  // Encontrar próxima barreira não resolvida
+  const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
+  if(nextBarrier){
+    G.hueIdx = nextBarrier.idx;
+  } else {
+    G.hueIdx++;
+  }
+  setPh(hueAt(G.hueIdx));
+  
+  G.immune=2.6;hideOv('ov-dead');
+  G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
+  toast('success','Revivido! Imune por 2,6s');
+}
+
 function finish(){
+  // CORREÇÃO: garantir que o jogo termine corretamente
+  if(G.state === 'complete') return; // já finalizou
   G.state='complete';G.completeT=0;G.panelShown=false;hideHint();
   const need=Math.ceil(G.cfg.barriers*.35);
   const stars=1+(G.revives===0?1:0)+(G.perfects>=need?1:0);
@@ -1587,17 +1611,7 @@ function finish(){
   G.compData={stars,reward,first,need,newBest};
   confettiBurst();A.fanfare();
 }
-function doRevive(){
-  G.revives++;
-  const b=G.deathInfo&&G.deathInfo.b;
-  if(b&&!b.resolved){b.resolved=true;shatter(b);}
-  G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
-  G.hueIdx++;
-  setPh(hueAt(G.hueIdx));
-  G.immune=2.6;hideOv('ov-dead');
-  G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
-  toast('success','Revivido! Imune por 2,6s');
-}
+
 function trySpecial(){
   if(G.state!=='play')return;
   if(G.immune>0)return;
