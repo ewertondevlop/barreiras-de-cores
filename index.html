@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.3<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.4<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.3 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.4 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -731,7 +731,7 @@ function genRoomCode(){
 
 const KEY='barreiras-de-cores-v1';
 function defaultSave(){return{v:1,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
-  settings:{sound:true,music:true,sens:1,invert:false},tutorialSeen:false,playerName:''}}
+  settings:{sound:true,music:true,sens:1,invert:false},tutorialSeen:false,playerName:'',mpNameSet:false}}
 const Save={data:null,
   load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
     const def=defaultSave();
@@ -819,7 +819,7 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS
+   MULTIPLAYER — PeerJS v3.4
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
@@ -828,7 +828,62 @@ const MP={
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
   hostName:'',
 
-  init(){ this.loadRanking(); },
+  init(){ 
+    this.loadRanking();
+    this.checkGameTutorial();
+    this.checkPlayerName();
+  },
+
+  checkGameTutorial(){
+    if(!Save.data.tutorialSeen){
+      setTimeout(()=>{
+        openTutorial(1);
+      }, 500);
+    }
+  },
+
+  checkPlayerName(){
+    if(!Save.data.mpNameSet && (!Save.data.playerName || Save.data.playerName.trim() === '')){
+      setTimeout(()=>{
+        this.askPlayerName();
+      }, 1200);
+    }
+  },
+
+  askPlayerName(){
+    const modal = document.createElement('div');
+    modal.className = 'modal open';
+    modal.id = 'modal-ask-name';
+    modal.innerHTML = `
+      <div class="panel">
+        <h3 style="color:var(--cyan);font-size:20px">👤 Escolha seu nome</h3>
+        <p class="psub">Esse nome será visto pelos outros jogadores no multiplayer</p>
+        <input type="text" id="mp-name-input" class="multi-input" placeholder="Ex: ewdeveloper" maxlength="15" style="margin:12px 0">
+        <button class="btn primary" id="btn-save-name" style="width:100%"><svg class="ic"><use href="#i-check"/></svg>SALVAR NOME</button>
+        <button class="btn ghost" id="btn-skip-name" style="width:100%;margin-top:8px">PULAR (usar nome aleatório)</button>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    
+    modal.querySelector('#btn-save-name').addEventListener('click',()=>{
+      const name = modal.querySelector('#mp-name-input').value.trim();
+      if(name){
+        Save.data.playerName = name;
+        Save.data.mpNameSet = true;
+        Save.save();
+        modal.remove();
+        toast('success','Nome salvo: ' + name);
+      } else {
+        toast('warn','Digite um nome válido');
+      }
+    });
+    
+    modal.querySelector('#btn-skip-name').addEventListener('click',()=>{
+      Save.data.mpNameSet = true;
+      Save.save();
+      modal.remove();
+    });
+  },
 
   createRoom(){
     this.roomId = genRoomCode();
@@ -1062,23 +1117,24 @@ const MP={
     }
   },
 
-  // CORREÇÃO: função que reseta o jogo e volta ao multiplayer
   resetToMulti(){
-    // Para o jogo
     G.state = 'menu';
     G.active = false;
     G.ended = false;
     G.waitingRematch = false;
-    // Reseta o mundo para attract (menu animado)
+    G.immune = 0;
+    G.player.x = 0.5;
+    G.player.vx = 0;
+    
     resetWorld('attract', 0);
-    // Esconde overlays
+    
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
     hideOv('ov-count');
     $('#waiting-rematch').classList.remove('show');
     $('#multiplayer-hud').classList.remove('show');
-    // Mostra tela multiplayer
+    
     showScreen('screen-multi');
   },
 
@@ -1892,7 +1948,8 @@ function bindUI(){
     if(G.level<60)startRun('level',G.level+1);else startRun('endless',0);});
   $('#btn-replay').addEventListener('click',()=>{A.click();startRun('level',G.level);});
   $('#btn-quit-c').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
-  $('#tut-close').addEventListener('click',()=>{A.click();closeModal('modal-tutorial');pendingStart=null;});
+  $('#tut-close').addEventListener('click',()=>{A.click();closeModal('modal-tutorial');pendingStart=null;
+    Save.data.tutorialSeen=true;Save.save();});
   $('#tut-prev').addEventListener('click',()=>{if(tutIdx>0){tutIdx--;tutRender();A.click();}});
   $('#tut-next').addEventListener('click',()=>{A.click();
     if(tutIdx<3){tutIdx++;tutRender();return;}
