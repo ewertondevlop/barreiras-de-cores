@@ -151,7 +151,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 #multiplayer-hud{display:none}
 #multiplayer-hud.show{display:block}
 #screen-game.active #multiplayer-hud.show{pointer-events:none}
-.waiting-overlay{position:fixed;inset:0;z-index:80;display:none;align-items:center;justify-content:center;
+.waiting-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
   background:rgba(3,1,10,.85);backdrop-filter:blur(6px)}
 .waiting-overlay.show{display:flex}
 .waiting-box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 24px;
@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.1<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.2<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -573,15 +573,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="vs-badge">VS</div>
   </div>
 
-  <div id="waiting-rematch" class="waiting-overlay">
-    <div class="waiting-box">
-      <div class="spinner"></div>
-      <h3>AGUARDANDO...</h3>
-      <p id="waiting-msg">Aguardando o oponente aceitar a revanche</p>
-      <button id="btn-cancel-wait" class="btn ghost small" style="margin-top:16px">CANCELAR</button>
-    </div>
-  </div>
-
   <div id="ov-count" class="ov clear"><div><div id="cd-num">3</div><div id="cd-hint"></div></div></div>
 
   <div id="ov-pause" class="ov">
@@ -629,6 +620,16 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
+<!-- CORREÇÃO: Overlay de espera movido para fora do screen-game -->
+<div id="waiting-rematch" class="waiting-overlay">
+  <div class="waiting-box">
+    <div class="spinner"></div>
+    <h3>AGUARDANDO...</h3>
+    <p id="waiting-msg">Aguardando o oponente aceitar a revanche</p>
+    <button id="btn-cancel-wait" class="btn ghost small" style="margin-top:16px">CANCELAR</button>
+  </div>
+</div>
+
 <div id="modal-tutorial" class="modal" role="dialog" aria-modal="true">
   <div class="panel">
     <div class="modal-head"><h3 style="color:var(--cyan)">COMO JOGAR</h3><button id="tut-close" class="iconbtn" style="width:38px;height:38px" aria-label="Fechar"><svg class="ic" style="width:17px;height:17px"><use href="#i-x"/></svg></button></div>
@@ -672,7 +673,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.1 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.2 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -819,7 +820,7 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS com sincronização de nomes
+   MULTIPLAYER — PeerJS com correções de revanche e cor
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
@@ -854,7 +855,6 @@ const MP={
       this.setupConn();
       $('#room-status').textContent = 'Jogador conectado! Iniciando...';
       $('#room-status').className = 'multi-status connected';
-      // CORREÇÃO: Host envia seu nome para o cliente
       setTimeout(()=>{
         this.send({ type:'hello-response', name: this.hostName });
       }, 500);
@@ -890,7 +890,6 @@ const MP={
         this.setupConn();
         $('#join-status').textContent = 'Conectado! Aguardando início...';
         $('#join-status').className = 'multi-status connected';
-        // CORREÇÃO: Cliente envia seu nome
         this.send({ type:'hello', name: this.getMyName(), peerId: myId });
       });
 
@@ -929,15 +928,12 @@ const MP={
     if(!data || !data.type) return;
     switch(data.type){
       case 'hello':
-        // Host recebe nome do cliente
         this.oppName = data.name || 'Jogador 2';
         this.lastOppPeerId = data.peerId || this.lastOppPeerId;
         $('#opponent-name').textContent = this.oppName.toUpperCase();
-        // Host responde com seu nome
         this.send({ type:'hello-response', name: this.hostName });
         break;
       case 'hello-response':
-        // Cliente recebe nome do host
         this.oppName = data.name || 'Jogador 2';
         $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
@@ -962,6 +958,10 @@ const MP={
         }
         break;
       case 'rematch-request':
+        // CORREÇÃO: Fechar modal de resultado se estiver aberto
+        const resultModal = document.getElementById('modal-result');
+        if(resultModal) resultModal.remove();
+        
         toast('info', this.oppName + ' quer jogar de novo!');
         askConfirm('REVANCHE?', this.oppName + ' quer enfrentar você novamente. Aceitar?', 'ACEITAR', ()=>{
           this.send({ type:'rematch-accept' });
@@ -978,7 +978,6 @@ const MP={
         this.startCountdown();
         break;
       case 'rematch-decline':
-        // CORREÇÃO: ambos veem a mensagem e voltam ao multiplayer
         toast('warn', this.oppName + ' não aceitou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
@@ -1016,7 +1015,6 @@ const MP={
       toast('warn','ID do oponente não disponível');
       return;
     }
-    // CORREÇÃO: mostra o nome real do oponente
     this.waitingRematch = true;
     $('#waiting-msg').textContent = 'Aguardando ' + this.oppName + ' aceitar a revanche...';
     $('#waiting-rematch').classList.add('show');
@@ -1450,6 +1448,7 @@ function passBarrier(b,si){
   syncHUD();
 }
 
+// CORREÇÃO: die() agora sincroniza cor com a próxima barreira
 function die(type,info){
   if(MP.active || MP.ended || MP.waitingRematch){
     if(MP.active){
@@ -1457,7 +1456,13 @@ function die(type,info){
       if(MP.myLives > 0){
         const b = info && info.b;
         if(b && !b.resolved){ b.resolved = true; shatter(b); }
-        G.hueIdx++;
+        // CORREÇÃO: encontrar a próxima barreira não resolvida
+        const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
+        if(nextBarrier){
+          G.hueIdx = nextBarrier.idx;
+        } else {
+          G.hueIdx++;
+        }
         setPh(hueAt(G.hueIdx));
         G.immune = 2.6;
         G.state = 'play';
