@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.1<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -573,7 +573,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="vs-badge">VS</div>
   </div>
 
-  <!-- Overlay de espera de revanche -->
   <div id="waiting-rematch" class="waiting-overlay">
     <div class="waiting-box">
       <div class="spinner"></div>
@@ -673,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.0 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.1 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -727,7 +726,6 @@ const hueCSS=(h,s,l,a)=>`hsla(${mod(h,360).toFixed(1)},${s===undefined?100:s}%,$
 const fmt=n=>n.toLocaleString('pt-BR');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function genRoomCode(){
-  // Gera código numérico de 6 dígitos
   return String(Math.floor(100000 + Math.random()*900000));
 }
 
@@ -821,13 +819,14 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS
+   MULTIPLAYER — PeerJS com sincronização de nomes
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
+  hostName:'',
 
   init(){ this.loadRanking(); },
 
@@ -835,6 +834,7 @@ const MP={
     this.roomId = genRoomCode();
     this.isHost = true;
     this.ended = false;
+    this.hostName = this.getMyName();
     try{
       this.peer = new Peer('bc-'+this.roomId);
     }catch(e){ toast('error','PeerJS não carregou'); return; }
@@ -854,6 +854,10 @@ const MP={
       this.setupConn();
       $('#room-status').textContent = 'Jogador conectado! Iniciando...';
       $('#room-status').className = 'multi-status connected';
+      // CORREÇÃO: Host envia seu nome para o cliente
+      setTimeout(()=>{
+        this.send({ type:'hello-response', name: this.hostName });
+      }, 500);
       setTimeout(()=>this.startGame(), 1500);
     });
 
@@ -886,6 +890,7 @@ const MP={
         this.setupConn();
         $('#join-status').textContent = 'Conectado! Aguardando início...';
         $('#join-status').className = 'multi-status connected';
+        // CORREÇÃO: Cliente envia seu nome
         this.send({ type:'hello', name: this.getMyName(), peerId: myId });
       });
 
@@ -911,12 +916,11 @@ const MP={
         toast('warn','Jogador saiu da sala');
         this.endGame(true);
       } else if(this.waitingRematch){
-        // CORREÇÃO: se estava esperando revanche, avisa e volta ao menu
         toast('warn','Jogador saiu da sala');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        exitTo('menu');
+        showScreen('screen-multi');
       }
     });
   },
@@ -925,8 +929,16 @@ const MP={
     if(!data || !data.type) return;
     switch(data.type){
       case 'hello':
+        // Host recebe nome do cliente
         this.oppName = data.name || 'Jogador 2';
-        this.lastOppPeerId = data.peerId || ('bc-'+this.roomId);
+        this.lastOppPeerId = data.peerId || this.lastOppPeerId;
+        $('#opponent-name').textContent = this.oppName.toUpperCase();
+        // Host responde com seu nome
+        this.send({ type:'hello-response', name: this.hostName });
+        break;
+      case 'hello-response':
+        // Cliente recebe nome do host
+        this.oppName = data.name || 'Jogador 2';
         $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
       case 'sync':
@@ -966,11 +978,14 @@ const MP={
         this.startCountdown();
         break;
       case 'rematch-decline':
-        toast('warn','Oponente recusou a revanche');
+        // CORREÇÃO: ambos veem a mensagem e voltam ao multiplayer
+        toast('warn', this.oppName + ' não aceitou a revanche');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
-        this.cleanup();
-        exitTo('menu');
+        setTimeout(()=>{
+          this.cleanup();
+          showScreen('screen-multi');
+        }, 1500);
         break;
     }
   },
@@ -990,7 +1005,6 @@ const MP={
   },
 
   getMyName(){
-    // CORREÇÃO: usa o nome personalizado se existir
     const custom = Save.data.playerName && Save.data.playerName.trim();
     if(custom) return custom;
     return ('Jogador-'+Math.floor(100+Math.random()*900));
@@ -1002,7 +1016,7 @@ const MP={
       toast('warn','ID do oponente não disponível');
       return;
     }
-    // CORREÇÃO: mostra overlay "Aguardando..."
+    // CORREÇÃO: mostra o nome real do oponente
     this.waitingRematch = true;
     $('#waiting-msg').textContent = 'Aguardando ' + this.oppName + ' aceitar a revanche...';
     $('#waiting-rematch').classList.add('show');
@@ -1012,7 +1026,6 @@ const MP={
       toast('info','Pedido de revanche enviado!');
       return;
     }
-    // Reconecta se necessário
     toast('info','Reconectando com o oponente...');
     const myId = this.myPeerId || ('p-'+Math.floor(100000 + Math.random()*900000));
     this.myPeerId = myId;
@@ -1034,7 +1047,7 @@ const MP={
           this.waitingRematch = false;
           $('#waiting-rematch').classList.remove('show');
           this.cleanup();
-          exitTo('menu');
+          showScreen('screen-multi');
         });
       });
       this.peer.on('error',(err)=>{
@@ -1043,14 +1056,14 @@ const MP={
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        exitTo('menu');
+        showScreen('screen-multi');
       });
     }catch(e){
       toast('error','Não foi possível reconectar');
       this.waitingRematch = false;
       $('#waiting-rematch').classList.remove('show');
       this.cleanup();
-      exitTo('menu');
+      showScreen('screen-multi');
     }
   },
 
@@ -1058,7 +1071,7 @@ const MP={
     this.waitingRematch = false;
     $('#waiting-rematch').classList.remove('show');
     this.cleanup();
-    exitTo('menu');
+    showScreen('screen-multi');
   },
 
   startGame(){
@@ -1129,7 +1142,7 @@ const MP={
 
     if(disconnected){
       toast('warn','Jogador saiu da sala');
-      exitTo('menu');
+      showScreen('screen-multi');
       return;
     }
 
@@ -1192,7 +1205,7 @@ const MP={
     modal.querySelector('#btn-result-menu').addEventListener('click',()=>{
       modal.remove();
       this.cleanup();
-      exitTo('menu');
+      showScreen('screen-multi');
     });
 
     if(isWin) A.fanfare(); else A.death();
@@ -1827,12 +1840,11 @@ function bindUI(){
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
   $('#btn-multi').addEventListener('click',()=>{A.click();showScreen('screen-multi');});
   $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();
-    // CORREÇÃO: carrega o nome atual no abrir das configurações
     $('#set-player-name').value = Save.data.playerName || '';
     openModal('modal-settings');});
   $('#lv-back').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#shop-back').addEventListener('click',()=>{A.click();exitTo('menu');});
-  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();exitTo('menu');});
+  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();showScreen('screen-menu');});
   $('#btn-endless').addEventListener('click',()=>{A.click();Sensor.enable();startRun('endless',0);});
   $$('.buy-pack').forEach(b=>b.addEventListener('click',()=>{A.click();Payments.open(b.dataset.pack);}));
   $('#buy-charge').addEventListener('click',()=>buyItem('charge',20,3,'+3 cargas especiais!'));
@@ -1844,7 +1856,7 @@ function bindUI(){
   $('#hud-pause').addEventListener('click',()=>{A.click();pauseGame();});
   $('#btn-resume').addEventListener('click',()=>{A.click();resumeGame();});
   $('#btn-restart-p').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
-  $('#btn-quit-p').addEventListener('click',()=>{A.click();exitTo('levels');});
+  $('#btn-quit-p').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#pause-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
   $('#btn-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
   $('#btn-special').addEventListener('click',trySpecial);
@@ -1854,11 +1866,11 @@ function bindUI(){
   $('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
     Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
   $('#btn-restart-d').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
-  $('#btn-quit-d').addEventListener('click',()=>{A.click();exitTo('levels');});
+  $('#btn-quit-d').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-next').addEventListener('click',()=>{A.click();
     if(G.level<60)startRun('level',G.level+1);else startRun('endless',0);});
   $('#btn-replay').addEventListener('click',()=>{A.click();startRun('level',G.level);});
-  $('#btn-quit-c').addEventListener('click',()=>{A.click();exitTo('levels');});
+  $('#btn-quit-c').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#tut-close').addEventListener('click',()=>{A.click();closeModal('modal-tutorial');pendingStart=null;});
   $('#tut-prev').addEventListener('click',()=>{if(tutIdx>0){tutIdx--;tutRender();A.click();}});
   $('#tut-next').addEventListener('click',()=>{A.click();
@@ -1869,7 +1881,6 @@ function bindUI(){
   $('#mp-tut-ok').addEventListener('click',()=>{A.click();closeModal('modal-mp-tutorial');});
   $('#btn-mp-tutorial').addEventListener('click',()=>{A.click();openModal('modal-mp-tutorial');});
   $('#set-close').addEventListener('click',()=>{A.click();
-    // CORREÇÃO: salva o nome ao fechar configurações
     const nameInput = $('#set-player-name');
     if(nameInput){
       Save.data.playerName = nameInput.value.trim();
@@ -1877,7 +1888,6 @@ function bindUI(){
     }
     closeModal('modal-settings');});
   $('#set-player-name').addEventListener('input',e=>{
-    // Salva automaticamente enquanto digita
     Save.data.playerName = e.target.value.trim();
     Save.save();
   });
@@ -1889,7 +1899,7 @@ function bindUI(){
   $('#btn-reset').addEventListener('click',()=>{A.click();
     askConfirm('Zerar progresso?','Fases, estrelas, diamantes e itens serão apagados.','ZERAR TUDO',()=>{
       Save.data=defaultSave();Save.save();applySettingsUI();refreshWallet();refreshInv();refreshStats();
-      closeModal('modal-settings');exitTo('menu');toast('warn','Progresso zerado');});});
+      closeModal('modal-settings');showScreen('screen-menu');toast('warn','Progresso zerado');});});
   $('#conf-ok').addEventListener('click',()=>{closeModal('modal-confirm');A.click();if(confCb){const c=confCb;confCb=null;confCancel=null;c();}});
   $('#conf-cancel').addEventListener('click',()=>{closeModal('modal-confirm');A.click();
     if(confCancel){const c=confCancel;confCb=null;confCancel=null;c();}else{confCb=null;confCancel=null;}});
@@ -1917,7 +1927,6 @@ function bindUI(){
     if(!/^\d{6}$/.test(id)){ toast('warn','Código deve ter 6 números'); return; }
     MP.joinRoom(id);
   });
-  // CORREÇÃO: botão cancelar da espera de revanche
   $('#btn-cancel-wait').addEventListener('click',()=>{
     A.click();
     MP.cancelRematch();
@@ -1929,7 +1938,7 @@ function bindUI(){
     if(e.key==='Escape'){
       const open=$$('.modal.open').pop();if(open){open.classList.remove('open');return;}
       if($('#waiting-rematch').classList.contains('show')){MP.cancelRematch();return;}
-      if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
+      if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){showScreen('screen-levels');return;}
       if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame();}});
   window.addEventListener('keyup',e=>{
     if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keys.l=false;
@@ -1994,7 +2003,7 @@ window.__bcAd=(t,e)=>Ads.event(String(t),String(e));
 window.__bcBack=function(){
   const open=$$('.modal.open').pop();if(open){open.classList.remove('open');return;}
   if($('#waiting-rematch').classList.contains('show')){MP.cancelRematch();return;}
-  if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){exitTo('levels');return;}
+  if($('#ov-dead').classList.contains('show')||$('#ov-complete').classList.contains('show')){showScreen('screen-levels');return;}
   if(G.state==='play')pauseGame();else if(G.state==='pause')resumeGame();
 };
 
