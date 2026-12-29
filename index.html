@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.2<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.3<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -620,7 +620,6 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
   </div>
 </section>
 
-<!-- CORREÇÃO: Overlay de espera movido para fora do screen-game -->
 <div id="waiting-rematch" class="waiting-overlay">
   <div class="waiting-box">
     <div class="spinner"></div>
@@ -673,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.2 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.3 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -820,7 +819,7 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS com correções de revanche e cor
+   MULTIPLAYER — PeerJS
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
@@ -919,7 +918,7 @@ const MP={
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        showScreen('screen-multi');
+        this.resetToMulti();
       }
     });
   },
@@ -958,10 +957,8 @@ const MP={
         }
         break;
       case 'rematch-request':
-        // CORREÇÃO: Fechar modal de resultado se estiver aberto
         const resultModal = document.getElementById('modal-result');
         if(resultModal) resultModal.remove();
-        
         toast('info', this.oppName + ' quer jogar de novo!');
         askConfirm('REVANCHE?', this.oppName + ' quer enfrentar você novamente. Aceitar?', 'ACEITAR', ()=>{
           this.send({ type:'rematch-accept' });
@@ -983,7 +980,7 @@ const MP={
         $('#waiting-rematch').classList.remove('show');
         setTimeout(()=>{
           this.cleanup();
-          showScreen('screen-multi');
+          this.resetToMulti();
         }, 1500);
         break;
     }
@@ -1045,7 +1042,7 @@ const MP={
           this.waitingRematch = false;
           $('#waiting-rematch').classList.remove('show');
           this.cleanup();
-          showScreen('screen-multi');
+          this.resetToMulti();
         });
       });
       this.peer.on('error',(err)=>{
@@ -1054,22 +1051,42 @@ const MP={
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
-        showScreen('screen-multi');
+        this.resetToMulti();
       });
     }catch(e){
       toast('error','Não foi possível reconectar');
       this.waitingRematch = false;
       $('#waiting-rematch').classList.remove('show');
       this.cleanup();
-      showScreen('screen-multi');
+      this.resetToMulti();
     }
+  },
+
+  // CORREÇÃO: função que reseta o jogo e volta ao multiplayer
+  resetToMulti(){
+    // Para o jogo
+    G.state = 'menu';
+    G.active = false;
+    G.ended = false;
+    G.waitingRematch = false;
+    // Reseta o mundo para attract (menu animado)
+    resetWorld('attract', 0);
+    // Esconde overlays
+    hideOv('ov-dead');
+    hideOv('ov-complete');
+    hideOv('ov-pause');
+    hideOv('ov-count');
+    $('#waiting-rematch').classList.remove('show');
+    $('#multiplayer-hud').classList.remove('show');
+    // Mostra tela multiplayer
+    showScreen('screen-multi');
   },
 
   cancelRematch(){
     this.waitingRematch = false;
     $('#waiting-rematch').classList.remove('show');
     this.cleanup();
-    showScreen('screen-multi');
+    this.resetToMulti();
   },
 
   startGame(){
@@ -1140,7 +1157,8 @@ const MP={
 
     if(disconnected){
       toast('warn','Jogador saiu da sala');
-      showScreen('screen-multi');
+      this.cleanup();
+      this.resetToMulti();
       return;
     }
 
@@ -1203,7 +1221,7 @@ const MP={
     modal.querySelector('#btn-result-menu').addEventListener('click',()=>{
       modal.remove();
       this.cleanup();
-      showScreen('screen-multi');
+      this.resetToMulti();
     });
 
     if(isWin) A.fanfare(); else A.death();
@@ -1448,7 +1466,6 @@ function passBarrier(b,si){
   syncHUD();
 }
 
-// CORREÇÃO: die() agora sincroniza cor com a próxima barreira
 function die(type,info){
   if(MP.active || MP.ended || MP.waitingRematch){
     if(MP.active){
@@ -1456,7 +1473,6 @@ function die(type,info){
       if(MP.myLives > 0){
         const b = info && info.b;
         if(b && !b.resolved){ b.resolved = true; shatter(b); }
-        // CORREÇÃO: encontrar a próxima barreira não resolvida
         const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
         if(nextBarrier){
           G.hueIdx = nextBarrier.idx;
@@ -1843,13 +1859,13 @@ function bindUI(){
   $('#btn-levels').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-shop').addEventListener('click',()=>{A.click();showScreen('screen-shop');});
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
-  $('#btn-multi').addEventListener('click',()=>{A.click();showScreen('screen-multi');});
+  $('#btn-multi').addEventListener('click',()=>{A.click();MP.cleanup();MP.resetToMulti();});
   $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();
     $('#set-player-name').value = Save.data.playerName || '';
     openModal('modal-settings');});
   $('#lv-back').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#shop-back').addEventListener('click',()=>{A.click();exitTo('menu');});
-  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();showScreen('screen-menu');});
+  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();MP.resetToMulti();});
   $('#btn-endless').addEventListener('click',()=>{A.click();Sensor.enable();startRun('endless',0);});
   $$('.buy-pack').forEach(b=>b.addEventListener('click',()=>{A.click();Payments.open(b.dataset.pack);}));
   $('#buy-charge').addEventListener('click',()=>buyItem('charge',20,3,'+3 cargas especiais!'));
