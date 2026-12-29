@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.1<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v4.0 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v4.1 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -817,35 +817,32 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS v4.0
-   CORREÇÃO: Conexão entre PC, Android e Tablet
-   - Removida incompatibilidade de serialização (causa do timeout)
-   - Adicionados STUN servers do Google + OpenDNS + PeerJS
-   - Retry automático em caso de falha
-   - Timeout aumentado para 20s
+   MULTIPLAYER — PeerJS v4.1
+   CORREÇÃO DEFINITIVA: Handshake sincronizado entre PC e Android
+   - Host NÃO inicia o jogo sozinho
+   - Host espera receber 'hello' do cliente
+   - Cliente tenta reconectar automaticamente até 5 vezes
+   - Ambos só iniciam quando trocarem nomes
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
-  hostName:'', joinAttempts:0,
+  hostName:'', joinAttempts:0, clientReady:false, hostReady:false,
 
   // CORREÇÃO: Configuração robusta de STUN servers
   peerConfig: {
     debug: 1,
     config: {
       iceServers: [
-        // STUN servers do Google (mais confiáveis)
         { urls: 'stun:stun.l.google.com:19302' },
         { urls: 'stun:stun1.l.google.com:19302' },
         { urls: 'stun:stun2.l.google.com:19302' },
         { urls: 'stun:stun3.l.google.com:19302' },
         { urls: 'stun:stun4.l.google.com:19302' },
-        // STUN servers adicionais para redundância
         { urls: 'stun:global.stun.twilio.com:3478' },
-        { urls: 'stun:stun.services.mozilla.com' },
-        { urls: 'stun:stun.stunprotocol.org:3478' }
+        { urls: 'stun:stun.services.mozilla.com' }
       ],
       iceCandidatePoolSize: 10
     }
@@ -904,17 +901,19 @@ const MP={
     });
   },
 
+  // CORREÇÃO: Host cria sala e ESPERA o cliente conectar
   createRoom(){
     this.roomId = genRoomCode();
     this.isHost = true;
     this.ended = false;
     this.hostName = this.getMyName();
+    this.clientReady = false;
+    this.hostReady = false;
+    this.joinAttempts = 0;
     
-    // Limpar peer anterior se existir
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     
     try{
-      // CORREÇÃO: Usar configuração de STUN servers
       this.peer = new Peer('bc-'+this.roomId, this.peerConfig);
     }catch(e){ 
       console.error('Erro ao criar Peer:', e);
@@ -923,67 +922,65 @@ const MP={
     }
 
     this.peer.on('open',(id)=>{
+      console.log('Host peer aberto:', id);
       this.myPeerId = id;
       $('#room-id-display').textContent = this.roomId;
       $('#room-created').style.display = 'block';
       $('#btn-create-room').disabled = true;
-      $('#room-status').textContent = 'Aguardando jogador...';
+      $('#room-status').textContent = 'Aguardando jogador entrar...';
       $('#room-status').className = 'multi-status waiting';
-      toast('info','Sala criada! Compartilhe o código');
+      toast('info','Sala criada! Código: ' + this.roomId);
     });
 
+    // CORREÇÃO: Host só inicia quando receber 'hello' do cliente
     this.peer.on('connection',(conn)=>{
+      console.log('Cliente conectou ao host!');
       this.conn = conn;
       this.setupConn();
-      $('#room-status').textContent = 'Jogador conectado! Iniciando...';
-      $('#room-status').className = 'multi-status connected';
-      setTimeout(()=>{
-        this.send({ type:'hello-response', name: this.hostName });
-      }, 500);
-      setTimeout(()=>this.startGame(), 1500);
+      $('#room-status').textContent = 'Jogador conectado! Aguardando handshake...';
+      $('#room-status').className = 'multi-status info';
+      // NÃO inicia o jogo aqui - espera o hello
     });
 
     this.peer.on('disconnected',()=>{
-      console.warn('Peer desconectado do servidor, tentando reconectar...');
+      console.warn('Host desconectado do servidor, reconectando...');
       try{ this.peer.reconnect(); }catch(e){}
     });
 
     this.peer.on('error',(err)=>{
-      console.error('Peer error:', err);
+      console.error('Host peer error:', err);
       if(err.type === 'unavailable-id'){
         toast('error','Código de sala já em uso. Tente novamente.');
       } else if(err.type === 'network'){
         toast('error','Erro de rede. Verifique sua conexão.');
-      } else if(err.type === 'server-error'){
-        toast('error','Servidor indisponível. Tente novamente.');
-      } else if(err.type === 'socket-error' || err.type === 'socket-closed'){
-        toast('error','Conexão instável. Tente novamente.');
       } else {
-        toast('error','Erro: ' + (err.type || 'desconhecido'));
+        toast('error','Erro no servidor: ' + (err.type || 'desconhecido'));
       }
       $('#btn-create-room').disabled = false;
     });
   },
 
+  // CORREÇÃO: Cliente tenta conectar com retry automático
   joinRoom(code){
     this.roomId = code;
     this.isHost = false;
     this.ended = false;
+    this.clientReady = false;
+    this.hostReady = false;
     const fullId = 'bc-'+code;
     this.lastOppPeerId = fullId;
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
     this.myPeerId = myId;
+    this.joinAttempts = 0;
     
-    // Limpar peer anterior se existir
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     if(this.conn){ try{this.conn.close();}catch(e){} this.conn=null; }
     
     $('#join-status').style.display = 'block';
-    $('#join-status').textContent = 'Conectando...';
+    $('#join-status').textContent = 'Conectando... (1/5)';
     $('#join-status').className = 'multi-status waiting';
     
     try{
-      // CORREÇÃO: Usar configuração de STUN servers
       this.peer = new Peer(myId, this.peerConfig);
     }catch(e){ 
       console.error('Erro ao criar Peer:', e);
@@ -994,30 +991,25 @@ const MP={
     }
 
     this.peer.on('open',()=>{
-      console.log('Peer aberto com ID:', myId);
-      $('#join-status').textContent = 'Conectando à sala...';
-      this._doConnect(fullId, myId, code);
+      console.log('Cliente peer aberto:', myId);
+      this._doConnect(fullId, myId);
     });
 
     this.peer.on('disconnected',()=>{
-      console.warn('Peer desconectado, tentando reconectar...');
+      console.warn('Cliente desconectado, reconectando...');
       try{ this.peer.reconnect(); }catch(e){}
     });
 
     this.peer.on('error',(err)=>{
-      console.error('Peer error:', err);
+      console.error('Cliente peer error:', err);
       if(err.type === 'peer-unavailable'){
         $('#join-status').textContent = 'Sala não encontrada. Verifique o código.';
         $('#join-status').className = 'multi-status error';
-        toast('error','Sala não encontrada. Verifique o código.');
+        toast('error','Sala não encontrada. O host pode ter saído.');
       } else if(err.type === 'network'){
         $('#join-status').textContent = 'Erro de rede. Verifique sua conexão.';
         $('#join-status').className = 'multi-status error';
-        toast('error','Erro de rede. Verifique sua conexão.');
-      } else if(err.type === 'server-error' || err.type === 'socket-error'){
-        $('#join-status').textContent = 'Servidor indisponível. Tente novamente.';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Servidor indisponível. Tente novamente.');
+        toast('error','Erro de rede.');
       } else {
         $('#join-status').textContent = 'Erro: ' + (err.type || 'desconhecido');
         $('#join-status').className = 'multi-status error';
@@ -1025,70 +1017,66 @@ const MP={
     });
   },
 
-  // CORREÇÃO: Função separada para conectar com retry automático
-  _doConnect(fullId, myId, code){
-    const attempt = (this.joinAttempts || 0) + 1;
-    this.joinAttempts = attempt;
+  // CORREÇÃO: Função de conexão com retry automático (até 5 tentativas)
+  _doConnect(fullId, myId){
+    this.joinAttempts++;
+    console.log('Tentativa de conexão:', this.joinAttempts);
+    $('#join-status').textContent = 'Conectando... (' + this.joinAttempts + '/5)';
     
-    if(attempt > 3){
-      $('#join-status').textContent = 'Não foi possível conectar. Verifique se a sala existe.';
-      $('#join-status').className = 'multi-status error';
-      toast('error','Falha após 3 tentativas. Verifique o código.');
-      this.joinAttempts = 0;
-      return;
-    }
-    
-    if(attempt > 1){
-      $('#join-status').textContent = 'Tentando novamente (' + attempt + '/3)...';
-      toast('info','Tentando reconectar...');
-    }
-    
-    // CORREÇÃO: NÃO passar serialization para manter compatibilidade com o host
     this.conn = this.peer.connect(fullId, { 
       reliable: true
     });
 
     this.conn.on('open',()=>{
-      console.log('Conexão estabelecida!');
+      console.log('Conexão estabelecida com sucesso!');
       this.joinAttempts = 0;
       this.setupConn();
-      $('#join-status').textContent = 'Conectado! Aguardando início...';
+      $('#join-status').textContent = 'Conectado! Aguardando host...';
       $('#join-status').className = 'multi-status connected';
+      // CORREÇÃO: Cliente envia hello e espera resposta
       this.send({ type:'hello', name: this.getMyName(), peerId: myId });
     });
 
     this.conn.on('error',(err)=>{
       console.error('Connection error:', err);
       // Retry automático
-      setTimeout(()=>{
-        this._doConnect(fullId, myId, code);
-      }, 2000);
+      if(this.joinAttempts < 5){
+        setTimeout(()=>{
+          this._doConnect(fullId, myId);
+        }, 2000);
+      } else {
+        $('#join-status').textContent = 'Não foi possível conectar após 5 tentativas.';
+        $('#join-status').className = 'multi-status error';
+        toast('error','Falha ao conectar. Verifique se a sala está aberta.');
+        this.joinAttempts = 0;
+      }
     });
 
     this.conn.on('close',()=>{
-      if(!this.active && !this.ended && !this.waitingRematch){
-        // Conexão fechou antes do jogo começar - tentar reconectar
-        setTimeout(()=>{
-          this._doConnect(fullId, myId, code);
-        }, 2000);
+      console.warn('Conexão fechada');
+      if(!this.active && !this.ended){
+        if(this.joinAttempts < 5){
+          setTimeout(()=>{
+            this._doConnect(fullId, myId);
+          }, 2000);
+        }
       }
     });
 
-    // CORREÇÃO: Timeout aumentado para 20 segundos
+    // CORREÇÃO: Timeout de 25 segundos
     setTimeout(()=>{
       if(!this.conn || !this.conn.open){
-        console.warn('Timeout de conexão - tentando reconectar');
-        this.joinAttempts = (this.joinAttempts || 0) + 1;
-        if(this.joinAttempts <= 3){
-          this._doConnect(fullId, myId, code);
+        console.warn('Timeout de conexão - tentando novamente');
+        if(this.joinAttempts < 5){
+          this._doConnect(fullId, myId);
         } else {
-          $('#join-status').textContent = 'Tempo esgotado. Verifique se a sala está aberta.';
+          $('#join-status').textContent = 'Tempo esgotado. Verifique se o host está online.';
           $('#join-status').className = 'multi-status error';
-          toast('error','Não foi possível conectar. Verifique se a sala está aberta.');
+          toast('error','Tempo esgotado. Tente novamente.');
           this.joinAttempts = 0;
         }
       }
-    }, 20000);
+    }, 25000);
   },
 
   setupConn(){
@@ -1112,16 +1100,30 @@ const MP={
 
   handleData(data){
     if(!data || !data.type) return;
+    console.log('Recebido:', data.type, data);
     switch(data.type){
       case 'hello':
+        // CORREÇÃO: Host recebe hello do cliente
         this.oppName = data.name || 'Jogador 2';
         this.lastOppPeerId = data.peerId || this.lastOppPeerId;
         $('#opponent-name').textContent = this.oppName.toUpperCase();
+        this.clientReady = true;
+        // Host responde com seu nome
         this.send({ type:'hello-response', name: this.hostName });
+        // CORREÇÃO: Host só inicia quando ambos estiverem prontos
+        this._checkBothReady();
         break;
       case 'hello-response':
+        // CORREÇÃO: Cliente recebe resposta do host
         this.oppName = data.name || 'Jogador 2';
         $('#opponent-name').textContent = this.oppName.toUpperCase();
+        this.hostReady = true;
+        // CORREÇÃO: Cliente só inicia quando ambos estiverem prontos
+        this._checkBothReady();
+        break;
+      case 'start':
+        // Ambos recebem start e iniciam o jogo
+        this.startCountdown();
         break;
       case 'sync':
         this.oppScore = data.score || 0;
@@ -1130,9 +1132,6 @@ const MP={
         break;
       case 'death':
         toast('info', this.oppName + ' perdeu 1 vida!');
-        break;
-      case 'start':
-        this.startCountdown();
         break;
       case 'end':
         if(this.active && !this.ended){
@@ -1181,6 +1180,28 @@ const MP={
         this.cleanup();
         this.goToMulti();
         break;
+    }
+  },
+
+  // CORREÇÃO: Verifica se ambos trocaram nomes antes de iniciar
+  _checkBothReady(){
+    if(this.isHost){
+      // Host: precisa ter recebido hello do cliente
+      if(this.clientReady && this.conn && this.conn.open){
+        console.log('Host: ambos prontos, iniciando em 1s...');
+        $('#room-status').textContent = 'Iniciando partida...';
+        setTimeout(()=>{
+          this.send({ type:'start' });
+          this.startCountdown();
+        }, 1000);
+      }
+    } else {
+      // Cliente: precisa ter recebido hello-response do host
+      if(this.hostReady){
+        console.log('Cliente: host respondeu, aguardando start...');
+        $('#join-status').textContent = 'Host confirmou! Aguardando início...';
+        // Cliente espera o 'start' do host
+      }
     }
   },
 
@@ -1274,11 +1295,6 @@ const MP={
     $('#waiting-rematch').classList.remove('show');
     this.cleanup();
     this.goToMulti();
-  },
-
-  startGame(){
-    this.send({ type:'start' });
-    this.startCountdown();
   },
 
   startCountdown(){
@@ -1441,6 +1457,8 @@ const MP={
     this.active = false;
     this.ended = false;
     this.waitingRematch = false;
+    this.clientReady = false;
+    this.hostReady = false;
     this.joinAttempts = 0;
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
@@ -2103,7 +2121,7 @@ function bindUI(){
   $('#btn-levels').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
   $('#btn-shop').addEventListener('click',()=>{A.click();showScreen('screen-shop');});
   $('#btn-help').addEventListener('click',()=>{A.click();openTutorial(null);});
-  $('#btn-multi').addEventListener('click',()=>{A.click();showScreen('screen-multi');});
+  $('#btn-multi').addEventListener('click',()=>{A.click();MP.cleanup();MP.goToMulti();});
   $('#btn-settings').addEventListener('click',()=>{A.click();Sensor.status();
     $('#set-player-name').value = Save.data.playerName || '';
     openModal('modal-settings');});
