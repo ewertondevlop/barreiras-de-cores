@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.5<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.6<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v3.5 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.6 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -816,10 +816,6 @@ const Ads={
   }
 };
 
-/* ================================================================
-   MULTIPLAYER — PeerJS v3.5
-   CORREÇÃO: cancelar revanche volta ambos ao multiplayer
-   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
@@ -1033,7 +1029,6 @@ const MP={
           this.resetToMulti();
         }, 1500);
         break;
-      // CORREÇÃO: novo tipo de mensagem para quando alguém cancela a revanche
       case 'rematch-cancel':
         toast('warn', this.oppName + ' cancelou a revanche');
         this.waitingRematch = false;
@@ -1120,10 +1115,8 @@ const MP={
     }
   },
 
-  // CORREÇÃO: cancelRematch agora envia mensagem ao oponente
   cancelRematch(){
     if(this.waitingRematch){
-      // Avisa o oponente que cancelou
       this.send({ type:'rematch-cancel' });
     }
     this.waitingRematch = false;
@@ -1270,9 +1263,7 @@ const MP={
     if(isWin) A.fanfare(); else A.death();
   },
 
-  // CORREÇÃO: resetToMulti agora garante que o jogo volte ao estado correto
   resetToMulti(){
-    // Para completamente o jogo
     G.state = 'menu';
     G.active = false;
     G.ended = false;
@@ -1281,10 +1272,8 @@ const MP={
     G.player.x = 0.5;
     G.player.vx = 0;
     
-    // Reseta o mundo para attract (menu animado com barreiras)
     resetWorld('attract', 0);
     
-    // Esconde todos os overlays
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
@@ -1292,8 +1281,17 @@ const MP={
     $('#waiting-rematch').classList.remove('show');
     $('#multiplayer-hud').classList.remove('show');
     
-    // Mostra tela multiplayer
     showScreen('screen-multi');
+  },
+
+  cancelRematch(){
+    if(this.waitingRematch){
+      this.send({ type:'rematch-cancel' });
+    }
+    this.waitingRematch = false;
+    $('#waiting-rematch').classList.remove('show');
+    this.cleanup();
+    this.resetToMulti();
   },
 
   cleanup(){
@@ -1859,24 +1857,42 @@ function refreshGrid(){
     $('#wst'+w).textContent=s+'/30 ★';}
 }
 
-const TUT=[
- {h:'INCLINE PARA MOVER',p:'O personagem <b>sobe sozinho</b>. Use o <b>sensor do celular</b>: incline para a esquerda e para a direita.',
+const TUT_SENSOR=[
+ {h:'📱 SENSOR ATIVO',p:'O personagem <b>sobe sozinho</b>. Use o <b>sensor do celular</b>: incline para a esquerda e para a direita para mover.',
   art:'<svg width="90" height="110" viewBox="0 0 90 110" class="tilt-phone"><rect x="27" y="14" width="36" height="66" rx="7" fill="#1c1244" stroke="#21e6ff" stroke-width="2.5"/><circle cx="45" cy="72" r="3" fill="#21e6ff"/><rect x="36" y="20" width="18" height="3" rx="1.5" fill="#8b5cff"/><path d="M8 45 L20 40 M8 45 L20 50 M82 45 L70 40 M82 45 L70 50" stroke="#ff2ec4" stroke-width="3" stroke-linecap="round" fill="none"/></svg>'},
- {h:'ACERTE A SUA COR',p:'Cada barreira tem trechos coloridos. Atravesse <b>exatamente no trecho da SUA cor</b>. Cor errada = fim de jogo!',
+ {h:'🎯 ACERTE A SUA COR',p:'Cada barreira tem trechos coloridos. Atravesse <b>exatamente no trecho da SUA cor</b>. Cor errada = perde 1 vida!',
   art:'<svg width="200" height="100" viewBox="0 0 200 100"><rect x="10" y="30" width="45" height="16" fill="#ff3355"/><rect x="55" y="30" width="45" height="16" fill="#3dff88"/><rect x="100" y="30" width="45" height="16" fill="#2e6bff"/><rect x="145" y="30" width="45" height="16" fill="#ffb020"/><circle cx="77" cy="72" r="12" fill="#3dff88" stroke="#fff" stroke-width="2"/><path d="M77 60 L77 48 M73 52 L77 46 L81 52" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'},
- {h:'CORES INFINITAS',p:'A cada barreira vencida, sua cor <b>muda para uma nova</b>. Nas fases altas, os tons ficam parecidos: atenção!',
+ {h:'🌈 CORES INFINITAS',p:'A cada barreira vencida, sua cor <b>muda para uma nova</b>. Nas fases altas, os tons ficam parecidos: atenção!',
   art:'<svg width="110" height="100" viewBox="0 0 110 100" class="hue-orb"><circle cx="55" cy="50" r="24" fill="#ff2ec4"/><circle cx="55" cy="50" r="24" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="47" cy="42" r="7" fill="rgba(255,255,255,.7)"/><circle cx="55" cy="50" r="36" fill="none" stroke="#21e6ff" stroke-width="2" stroke-dasharray="8 10"/></svg>'},
- {h:'ESPECIAL & INIMIGOS',p:'Desvie dos <b>inimigos vermelhos</b>. Toque no ESPECIAL para ficar <b>IMUNE por 5s</b>.',
+ {h:'⚡ ESPECIAL & INIMIGOS',p:'Desvie dos <b>inimigos vermelhos</b>. Toque no ESPECIAL para ficar <b>IMUNE por 5s</b>.',
   art:'<svg width="180" height="100" viewBox="0 0 180 100"><path d="M52 18 30 52h18l-4 30 26-38H52z" fill="#ffb020"/><circle cx="130" cy="50" r="16" fill="#150b2c" stroke="#ff3355" stroke-width="2.5"/><circle cx="130" cy="50" r="6" fill="#ff3355"/><path d="M130 26v8M130 66v8M106 50h8M146 50h8M113 33l6 6M141 61l6 6M147 33l-6 6M119 61l-6 6" stroke="#ff3355" stroke-width="2.5" stroke-linecap="round"/></svg>'}];
+
+const TUT_TOUCH=[
+ {h:'👆 ARRASTE PARA MOVER',p:'O personagem <b>sobe sozinho</b>. <b>Arraste o dedo</b> na tela da esquerda para a direita para mover a bola.',
+  art:'<svg width="120" height="110" viewBox="0 0 120 110"><rect x="30" y="20" width="60" height="70" rx="8" fill="#1c1244" stroke="#21e6ff" stroke-width="2"/><path d="M50 50 Q60 40 70 50 Q60 60 50 50" fill="#21e6ff" opacity="0.6"/><path d="M45 45 L75 45 M60 30 L60 60" stroke="#ff2ec4" stroke-width="2" stroke-linecap="round"/><text x="60" y="100" font-size="10" fill="#a79dd6" text-anchor="middle">← ARRASTE →</text></svg>'},
+ {h:'🎯 ACERTE A SUA COR',p:'Cada barreira tem trechos coloridos. Atravesse <b>exatamente no trecho da SUA cor</b>. Cor errada = perde 1 vida!',
+  art:'<svg width="200" height="100" viewBox="0 0 200 100"><rect x="10" y="30" width="45" height="16" fill="#ff3355"/><rect x="55" y="30" width="45" height="16" fill="#3dff88"/><rect x="100" y="30" width="45" height="16" fill="#2e6bff"/><rect x="145" y="30" width="45" height="16" fill="#ffb020"/><circle cx="77" cy="72" r="12" fill="#3dff88" stroke="#fff" stroke-width="2"/><path d="M77 60 L77 48 M73 52 L77 46 L81 52" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>'},
+ {h:'🌈 CORES INFINITAS',p:'A cada barreira vencida, sua cor <b>muda para uma nova</b>. Nas fases altas, os tons ficam parecidos: atenção!',
+  art:'<svg width="110" height="100" viewBox="0 0 110 100" class="hue-orb"><circle cx="55" cy="50" r="24" fill="#ff2ec4"/><circle cx="55" cy="50" r="24" fill="none" stroke="#fff" stroke-width="2.5"/><circle cx="47" cy="42" r="7" fill="rgba(255,255,255,.7)"/><circle cx="55" cy="50" r="36" fill="none" stroke="#21e6ff" stroke-width="2" stroke-dasharray="8 10"/></svg>'},
+ {h:'⚡ ESPECIAL & INIMIGOS',p:'Desvie dos <b>inimigos vermelhos</b>. Toque no ESPECIAL para ficar <b>IMUNE por 5s</b>.',
+  art:'<svg width="180" height="100" viewBox="0 0 180 100"><path d="M52 18 30 52h18l-4 30 26-38H52z" fill="#ffb020"/><circle cx="130" cy="50" r="16" fill="#150b2c" stroke="#ff3355" stroke-width="2.5"/><circle cx="130" cy="50" r="6" fill="#ff3355"/><path d="M130 26v8M130 66v8M106 50h8M146 50h8M113 33l6 6M141 61l6 6M147 33l-6 6M119 61l-6 6" stroke="#ff3355" stroke-width="2.5" stroke-linecap="round"/></svg>'}];
+
 let tutIdx=0,pendingStart=null;
-function tutRender(){const s=TUT[tutIdx];
+function tutRender(){
+  const TUTORIALS = Sensor.active ? TUT_SENSOR : TUT_TOUCH;
+  const s = TUTORIALS[tutIdx];
   $('#tut-body').innerHTML='<div class="tut-art">'+s.art+'</div><h4>'+s.h+'</h4><p>'+s.p+'</p>';
   $$('#tut-dots span').forEach((d,i)=>d.classList.toggle('on',i===tutIdx));
   $('#tut-prev').disabled=tutIdx===0;
-  $('#tut-next').textContent=tutIdx<3?'PRÓXIMO':(pendingStart!=null?'JOGAR ▶':'FECHAR');}
-function openTutorial(start){pendingStart=start;
+  $('#tut-next').textContent=tutIdx<3?'PRÓXIMO':(pendingStart!=null?'JOGAR ▶':'FECHAR');
+}
+function openTutorial(start){
+  pendingStart=start;
   if(start!=null&&!Sensor.active)Sensor.enable();
-  tutIdx=0;tutRender();openModal('modal-tutorial');}
+  tutIdx=0;
+  tutRender();
+  openModal('modal-tutorial');
+}
 
 function toast(type,msg){const box=$('#toasts');
   const icons={success:'i-check',warn:'i-help',error:'i-x',info:'i-bolt'};
@@ -1934,7 +1950,7 @@ function bindUI(){
     openModal('modal-settings');});
   $('#lv-back').addEventListener('click',()=>{A.click();exitTo('menu');});
   $('#shop-back').addEventListener('click',()=>{A.click();exitTo('menu');});
-  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();MP.resetToMulti();});
+  $('#multi-back').addEventListener('click',()=>{A.click();MP.cleanup();exitTo('menu');});
   $('#btn-endless').addEventListener('click',()=>{A.click();Sensor.enable();startRun('endless',0);});
   $$('.buy-pack').forEach(b=>b.addEventListener('click',()=>{A.click();Payments.open(b.dataset.pack);}));
   $('#buy-charge').addEventListener('click',()=>buyItem('charge',20,3,'+3 cargas especiais!'));
