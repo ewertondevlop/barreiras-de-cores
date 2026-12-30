@@ -429,7 +429,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
 <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
 </div>
 </div>
-<p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.8<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+<p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
 </div>
 </section>
 <section id="screen-levels" class="screen">
@@ -651,7 +651,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
 <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
 <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
 <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-<p class="note">Barreiras de Cores v3.8 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+<p class="note">Barreiras de Cores v4.0 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
 </div>
 </div>
 <div id="modal-pay" class="modal" role="dialog" aria-modal="true">
@@ -1415,12 +1415,12 @@ else{die('enemy',{e});return;}}}
 G.enemies=G.enemies.filter(e=>!e.dead&&e.y>G.cam-.5);
 for(const g of G.gems){const dx=(P.x-g.x)*W,dy=(G.cam-g.y)*H,rr=PR+13;
 if(!g.got&&dx*dx+dy*dy<rr*rr){g.got=true;G.runGems++;Save.data.diamonds++;Save.save();
-G.score+=1;addText(g.x,g.y,'+1 💎','#8ef4ff',false);burst(g.x,g.y,'#21e6ff',12);A.diamond();refreshWallet();syncHUD();}}
+G.score+=25;addText(g.x,g.y,'+25 💎','#8ef4ff',false);burst(g.x,g.y,'#21e6ff',12);A.diamond();refreshWallet();syncHUD();}}
 G.gems=G.gems.filter(g=>!g.got&&g.y>G.cam-.5);
 G.barriers=G.barriers.filter(b=>b.y>G.cam-.5);
 genAhead();
-// CORREÇÃO: verificar fim de fase no modo offline também
-if(G.mode==='level' && G.passed >= G.cfg.barriers){
+// CORREÇÃO FINAL: verificar fim de fase de forma robusta
+if(G.mode==='level' && G.passed >= G.cfg.barriers && G.state==='play'){
 finish();
 }
 }
@@ -1442,7 +1442,6 @@ if(perfect)flash('rgba(255,255,255,.10)',180);
 if(G.mode==='endless'&&G.passed%25===0){Save.data.diamonds+=5;Save.save();refreshWallet();toast('success','MARCO '+G.passed+'! +5 💎');}
 syncHUD();
 }
-// CORREÇÃO: função die() agora sincroniza cor corretamente no modo offline
 function die(type,info){
 // Modo multiplayer
 if(MP.active || MP.ended || MP.waitingRematch){
@@ -1466,10 +1465,9 @@ return;
 G.state = 'play';
 return;
 }
-// Modo offline - CORREÇÃO: sincronizar cor com próxima barreira
+// Modo offline
 const b = info && info.b;
 if(b && !b.resolved){ b.resolved = true; shatter(b); }
-// Encontrar próxima barreira não resolvida
 const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
 if(nextBarrier){
 G.hueIdx = nextBarrier.idx;
@@ -1486,25 +1484,23 @@ rec=G.score>L.best&&G.score>0;if(rec)L.best=G.score;}
 else if(G.mode==='endless'){rec=G.score>Save.data.endlessBest;if(rec)Save.data.endlessBest=G.score;}
 G.deathInfo.rec=rec;Save.save();
 }
-// CORREÇÃO: função doRevive() agora sincroniza cor corretamente e evita loop no final
+// CORREÇÃO DO BUG DO LOOP: função doRevive() limpa obstáculos próximos
 function doRevive(){
 G.revives++;
 const b=G.deathInfo&&G.deathInfo.b;
 if(b&&!b.resolved){b.resolved=true;shatter(b);}
 // Limpeza agressiva para evitar loop no final da fase
-G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>1.0); // Remove inimigos muito próximos
-G.barriers=G.barriers.filter(bar=>!bar.resolved && bar.y > G.cam + 0.5); // Remove barreiras já passadas ou muito próximas
-
+G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>1.2);
+G.barriers=G.barriers.filter(bar=>!bar.resolved && bar.y > G.cam + 0.8);
 // Encontrar próxima barreira não resolvida
 const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
 if(nextBarrier){
 G.hueIdx = nextBarrier.idx;
 } else {
-// Se não há próxima barreira, significa que estamos no final ou quase lá
-// Forçamos a conclusão se estivermos perto do limite
-if(G.mode==='level' && G.passed >= G.cfg.barriers * 0.9){
-    finish();
-    return;
+// Se não há próxima barreira, verificar se a fase deve terminar
+if(G.mode==='level' && G.passed >= G.cfg.barriers){
+finish();
+return;
 }
 G.hueIdx++;
 }
@@ -1513,12 +1509,14 @@ G.immune=2.6;hideOv('ov-dead');
 G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
 toast('success','Revivido! Imune por 2,6s');
 }
+// CORREÇÃO: finish() com proteção contra loop
 function finish(){
-// CORREÇÃO: garantir que o jogo termine corretamente e saia do loop
-if(G.state === 'complete') return; // já finalizou
+if(G.state === 'complete' || G.state === 'dead') return;
+// Força estado complete imediatamente
 G.state='complete';G.completeT=0;G.panelShown=false;hideHint();
-// Limpa tudo para evitar processamento adicional
+// Limpa todos os obstáculos para evitar processamento adicional
 G.enemies=[];
+G.barriers=G.barriers.filter(b=>b.resolved);
 const need=Math.ceil(G.cfg.barriers*.35);
 const stars=1+(G.revives===0?1:0)+(G.perfects>=need?1:0);
 const L=Save.data.levels[G.level]||(Save.data.levels[G.level]={stars:0,best:0});
