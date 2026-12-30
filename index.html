@@ -24,8 +24,8 @@
   --sat:env(safe-area-inset-top,0px); --sab:env(safe-area-inset-bottom,0px);
 }
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{height:100%;overflow:block;overflow-x:hidden}
-body{background:var(--bg0);color:var(--ink);font-family:var(--body);min-height:100vh;
+html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+body{background:var(--bg0);color:var(--ink);font-family:var(--body);position:fixed;inset:0;
   user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:manipulation}
 button{font-family:var(--body);color:inherit;background:none;border:0;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:2px solid var(--cyan);outline-offset:2px}
@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.4<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.5<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v4.4 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v4.5 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -817,21 +817,21 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS v4.4
-   CORREÇÃO DEFINITIVA: Handler de dados único + handshake via dados
-   - setupConn() NÃO sobrescreve conn.on('data')
-   - Handshake: Host envia 'ping' → Cliente responde 'hello' → Host envia 'start'
-   - Todos os botões funcionam independentemente do estado da conexão
+   MULTIPLAYER — PeerJS v4.5
+   CORREÇÃO DEFINITIVA: Handshake 100% via dados (sem conn.on('open'))
+   - Host: peer.on('connection') → setupConn() → send PING após 1s
+   - Cliente: _doConnect() → setupConn() IMEDIATAMENTE → envia HELLO após 1s
+   - Handler de dados configurado UMA VEZ via setupConn()
+   - Todos os botões funcionam independentemente do estado MP
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
-  hostName:'', joinAttempts:0, clientReady:false, hostReady:false,
-  handshakeDone:false, pingTimer:null, dataHandlerSet:false,
+  hostName:'', joinAttempts:0, handshakeDone:false,
+  helloSent:false, pingSent:false,
 
-  // CORREÇÃO: Configuração unificada
   peerConfig: {
     debug: 0,
     config: {
@@ -904,11 +904,10 @@ const MP={
     this.isHost = true;
     this.ended = false;
     this.hostName = this.getMyName();
-    this.clientReady = false;
-    this.hostReady = false;
     this.handshakeDone = false;
+    this.helloSent = false;
+    this.pingSent = false;
     this.joinAttempts = 0;
-    this.dataHandlerSet = false;
     
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     
@@ -931,17 +930,13 @@ const MP={
       toast('info','Sala criada! Código: ' + this.roomId);
     });
 
-    // CORREÇÃO: Quando cliente conecta, host configura handler UMA VEZ e envia PING
+    // CORREÇÃO: Quando cliente conecta, configura handler e agenda PING
     this.peer.on('connection',(conn)=>{
       console.log('[HOST] Cliente conectou!', conn.peer);
       this.conn = conn;
       
-      // CORREÇÃO: Configurar handler APENAS uma vez
-      if(!this.dataHandlerSet){
-        this.conn.on('data',(data)=>this.handleData(data));
-        this.dataHandlerSet = true;
-      }
-      
+      // Configurar handler de dados UMA VEZ
+      this.conn.on('data',(data)=>this.handleData(data));
       this.conn.on('close',()=>{
         if(this.active && !this.ended){
           toast('warn','Jogador saiu da sala');
@@ -958,13 +953,14 @@ const MP={
       $('#room-status').textContent = 'Jogador conectado! Iniciando handshake...';
       $('#room-status').className = 'multi-status info';
       
-      // CORREÇÃO: Host envia PING após conexão estar pronta
+      // CORREÇÃO: Host envia PING após 1 segundo (não depende de conn.on('open'))
       setTimeout(()=>{
-        if(this.conn){
+        if(this.conn && !this.pingSent){
           console.log('[HOST] Enviando ping...');
+          this.pingSent = true;
           this.send({ type:'ping', name: this.hostName });
         }
-      }, 800);
+      }, 1000);
     });
 
     this.peer.on('disconnected',()=>{
@@ -989,10 +985,8 @@ const MP={
     this.roomId = code;
     this.isHost = false;
     this.ended = false;
-    this.clientReady = false;
-    this.hostReady = false;
     this.handshakeDone = false;
-    this.dataHandlerSet = false;
+    this.helloSent = false;
     const fullId = 'bc-'+code;
     this.lastOppPeerId = fullId;
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
@@ -1043,6 +1037,7 @@ const MP={
     });
   },
 
+  // CORREÇÃO: Cliente configura handler IMEDIATAMENTE e envia HELLO após 1s
   _doConnect(fullId, myId){
     this.joinAttempts++;
     console.log('[CLIENTE] Tentativa:', this.joinAttempts);
@@ -1053,21 +1048,9 @@ const MP={
       serialization: 'json'
     });
 
-    // CORREÇÃO: Configurar handler de dados ANTES de esperar open
-    if(!this.dataHandlerSet){
-      this.conn.on('data',(data)=>this.handleData(data));
-      this.dataHandlerSet = true;
-    }
-
-    this.conn.on('open',()=>{
-      console.log('[CLIENTE] Conexão aberta!');
-      this.joinAttempts = 0;
-      $('#join-status').textContent = 'Conectado! Aguardando host...';
-      $('#join-status').className = 'multi-status connected';
-      // CORREÇÃO: Cliente envia hello imediatamente ao abrir
-      this.send({ type:'hello', name: this.getMyName(), peerId: myId });
-    });
-
+    // CORREÇÃO: Configurar handler de dados IMEDIATAMENTE (não espera conn.on('open'))
+    this.conn.on('data',(data)=>this.handleData(data));
+    
     this.conn.on('error',(err)=>{
       console.error('[CLIENTE] Connection error:', err);
       if(this.joinAttempts < 5){
@@ -1093,7 +1076,16 @@ const MP={
       }
     });
 
-    // CORREÇÃO: Timeout de 45 segundos
+    // CORREÇÃO: Cliente envia HELLO após 1 segundo (não espera conn.on('open'))
+    setTimeout(()=>{
+      if(this.conn && !this.helloSent){
+        console.log('[CLIENTE] Enviando hello...');
+        this.helloSent = true;
+        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+      }
+    }, 1000);
+
+    // Timeout de 45 segundos
     clearTimeout(this.pingTimer);
     this.pingTimer = setTimeout(()=>{
       if(!this.handshakeDone){
@@ -1110,26 +1102,6 @@ const MP={
     }, 45000);
   },
 
-  // CORREÇÃO: setupConn() agora só configura close/error, NÃO sobrescreve data
-  setupConn(){
-    // NÃO configurar conn.on('data') aqui - já foi configurado no createRoom/_doConnect
-    this.conn.on('close',()=>{
-      if(this.active && !this.ended){
-        toast('warn','Jogador saiu da sala');
-        this.endGame(true);
-      } else if(this.waitingRematch){
-        toast('warn','Jogador saiu da sala');
-        this.waitingRematch = false;
-        $('#waiting-rematch').classList.remove('show');
-        this.cleanup();
-        this.goToMulti();
-      }
-    });
-    this.conn.on('error',(err)=>{
-      console.error('Conn error:', err);
-    });
-  },
-
   handleData(data){
     if(!data || !data.type) return;
     console.log('Recebido:', data.type, data);
@@ -1141,12 +1113,12 @@ const MP={
           console.log('[CLIENTE] Recebeu ping do host!');
           this.oppName = data.name || 'Jogador 2';
           $('#opponent-name').textContent = this.oppName.toUpperCase();
-          this.hostReady = true;
           this.handshakeDone = true;
           clearTimeout(this.pingTimer);
+          $('#join-status').textContent = 'Handshake completo! Iniciando...';
+          $('#join-status').className = 'multi-status connected';
           // Cliente responde com hello
           this.send({ type:'hello', name: this.getMyName(), peerId: this.myPeerId });
-          $('#join-status').textContent = 'Handshake completo! Iniciando...';
         }
         break;
         
@@ -1157,9 +1129,8 @@ const MP={
           this.oppName = data.name || 'Jogador 2';
           this.lastOppPeerId = data.peerId || this.lastOppPeerId;
           $('#opponent-name').textContent = this.oppName.toUpperCase();
-          this.clientReady = true;
           this.handshakeDone = true;
-          // Host responde com hello-response e inicia
+          // Host responde e inicia
           this.send({ type:'hello-response', name: this.hostName });
           $('#room-status').textContent = 'Handshake completo! Iniciando partida...';
           setTimeout(()=>{
@@ -1170,18 +1141,16 @@ const MP={
         break;
         
       case 'hello-response':
-        // CORREÇÃO: Cliente recebe resposta do host
+        // Cliente recebe confirmação do host
         if(!this.isHost){
           console.log('[CLIENTE] Recebeu hello-response!');
           this.oppName = data.name || 'Jogador 2';
           $('#opponent-name').textContent = this.oppName.toUpperCase();
-          this.hostReady = true;
           $('#join-status').textContent = 'Host confirmou! Aguardando início...';
         }
         break;
         
       case 'start':
-        // Ambos recebem start e iniciam
         this.startCountdown();
         break;
         
@@ -1296,7 +1265,7 @@ const MP={
       this.peer.on('open',()=>{
         this.conn = this.peer.connect(oppId, { reliable: true, serialization: 'json' });
         this.conn.on('open',()=>{
-          this.setupConn();
+          this.conn.on('data',(data)=>this.handleData(data));
           this.send({ type:'hello', name: this.getMyName(), peerId: myId });
           setTimeout(()=>{
             this.send({ type:'rematch-request' });
@@ -1501,10 +1470,9 @@ const MP={
     this.active = false;
     this.ended = false;
     this.waitingRematch = false;
-    this.clientReady = false;
-    this.hostReady = false;
     this.handshakeDone = false;
-    this.dataHandlerSet = false;
+    this.helloSent = false;
+    this.pingSent = false;
     this.joinAttempts = 0;
     clearTimeout(this.pingTimer);
     $('#room-created').style.display = 'none';
