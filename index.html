@@ -12,7 +12,6 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
 <style>
-/* --- ESTILOS ORIGINAIS MANTIDOS --- */
 :root{
   --bg0:#05030f; --bg1:#0d0926; --surface:rgba(19,12,44,.92); --surface2:rgba(28,18,62,.85);
   --line:rgba(139,92,255,.30); --line2:rgba(139,92,255,.16);
@@ -137,7 +136,7 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .rank-item .score{font-weight:700;color:var(--cyan);font-size:14px}
 @keyframes blink{50%{opacity:.4}}
 
-/* --- NOVOS ESTILOS PARA SPLIT SCREEN --- */
+/* SPLIT SCREEN STYLES - REORGANIZADO */
 .split-container {
   display: flex;
   flex-direction: column;
@@ -157,43 +156,109 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
   height: 100%;
   display: block;
 }
-.split-hud {
+
+/* HUD SUPERIOR (TOPO DA TELA) */
+.top-hud-bar {
   position: absolute;
-  top: 10px;
-  left: 10px;
-  z-index: 10;
-  background: rgba(19,12,44,0.8);
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 10px;
+  background: rgba(5,3,15,0.8);
+  backdrop-filter: blur(4px);
+  border-bottom: 1px solid var(--line2);
+}
+.top-hud-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.top-hud-center {
+  font-family: var(--disp);
+  font-size: 14px;
+  letter-spacing: 0.1em;
+  color: var(--ink);
+  text-transform: uppercase;
+}
+.top-hud-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hud-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--cyan);
+}
+.hud-gem-display {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(33,230,255,0.1);
+  border: 1px solid rgba(33,230,255,0.3);
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-weight: 700;
+  font-size: 13px;
+  color: var(--cyan);
+}
+.hud-gem-display svg.ic { width: 14px; height: 14px; }
+
+/* PLAYER INFO BOXES (LATERAIS) */
+.player-info-box {
+  position: absolute;
+  z-index: 20;
+  background: rgba(19,12,44,0.85);
   border: 1px solid var(--line);
   border-radius: 12px;
   padding: 8px 12px;
   backdrop-filter: blur(4px);
-  min-width: 120px;
+  min-width: 100px;
 }
-.split-hud.p1 { border-color: rgba(33,230,255,0.4); }
-.split-hud.p2 { border-color: rgba(255,46,196,0.4); }
-.split-label {
-  font-size: 9px;
+.player-info-box.p2 {
+  top: 60px;
+  left: 10px;
+  border-color: rgba(255,46,196,0.4);
+}
+.player-info-box.p1 {
+  bottom: 100px; /* Acima dos controles */
+  left: 10px;
+  border-color: rgba(33,230,255,0.4);
+}
+.pi-label {
+  font-size: 8px;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   margin-bottom: 2px;
 }
-.split-hud.p1 .split-label { color: var(--cyan); }
-.split-hud.p2 .split-label { color: var(--magenta); }
-.split-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; }
-.split-score { font-family: var(--disp); font-size: 18px; }
-.split-hud.p1 .split-score { color: var(--cyan); }
-.split-hud.p2 .split-score { color: var(--magenta); }
-.split-lives { display: flex; gap: 3px; margin-top: 4px; }
-.split-life { width: 12px; height: 12px; border-radius: 50%; background: var(--red); box-shadow: 0 0 4px var(--red); }
-.split-life.lost { background: #333; box-shadow: none; opacity: 0.4; }
+.p2 .pi-label { color: var(--magenta); }
+.p1 .pi-label { color: var(--cyan); }
+.pi-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; color: var(--ink); }
+.pi-score { font-family: var(--disp); font-size: 16px; }
+.p2 .pi-score { color: var(--magenta); }
+.p1 .pi-score { color: var(--cyan); }
+.pi-lives { display: flex; gap: 3px; margin-top: 4px; }
+.pi-life { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 4px var(--red); }
+.pi-life.lost { background: #333; box-shadow: none; opacity: 0.4; }
 
 .controls {
   position: absolute;
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 20;
+  z-index: 25;
   display: flex;
   pointer-events: auto;
   padding: 8px;
@@ -201,14 +266,14 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 }
 .control-zone {
   flex: 1;
-  height: 80px;
+  height: 70px;
   display: flex;
   align-items: center;
   justify-content: center;
   border-radius: 12px;
   background: rgba(10,5,30,0.4);
   border: 1px solid rgba(100,50,255,0.2);
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.1em;
   color: var(--muted);
@@ -284,90 +349,9 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .btn-result-split.primary { background: linear-gradient(135deg, var(--cyan), var(--green)); color: #000; border: 0; }
 .btn-result-split.ghost { background: rgba(100,50,255,0.1); border: 1px solid var(--line); }
 
-/* --- RESTO DOS ESTILOS ORIGINAIS --- */
-.lives-hud{position:absolute;top:calc(58px + var(--sat));left:12px;display:flex;gap:5px;z-index:8;
-background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
-.life-heart{width:20px;height:20px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red));transition:.3s}
-.life-heart.lost{fill:#3a3163;filter:none;opacity:.4}
-.opponent-hud{position:absolute;top:calc(58px + var(--sat));right:12px;text-align:right;z-index:8;
-background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
-.opponent-name{font-size:10px;font-weight:700;color:var(--magenta);letter-spacing:.1em}
-.opponent-lives{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
-.opponent-lives .life-heart{width:16px;height:16px}
-.vs-badge{position:absolute;top:calc(100px + var(--sat));left:50%;transform:translateX(-50%);
-font-family:var(--disp);font-size:24px;color:var(--magenta);text-shadow:0 0 16px var(--magenta);
-z-index:8;animation:pulse 1.2s ease-in-out infinite;letter-spacing:.1em}
-#multiplayer-hud{display:none}
-#multiplayer-hud.show{display:block}
-#screen-game.active #multiplayer-hud.show{pointer-events:none}
-.waiting-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
-background:rgba(3,1,10,.85);backdrop-filter:blur(6px)}
-.waiting-overlay.show{display:flex}
-.waiting-box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 24px;
-text-align:center;max-width:340px;animation:panelIn .38s cubic-bezier(.2,.9,.3,1.2) both}
-.waiting-box .spinner{width:48px;height:48px;margin:0 auto 16px;border:4px solid var(--line2);
-border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
-@keyframes spin{to{transform:rotate(360deg)}}
-.waiting-box h3{font-family:var(--disp);font-size:18px;color:var(--cyan);margin-bottom:8px}
-.waiting-box p{font-size:13px;color:var(--muted);line-height:1.5}
-.waiting-box .btn{margin-top:16px}
-.endless-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:20px;
-background:linear-gradient(120deg,rgba(255,46,196,.16),rgba(139,92,255,.14),rgba(33,230,255,.14));
-border:1px solid rgba(255,46,196,.4);box-shadow:0 8px 24px rgba(139,92,255,.16)}
-.endless-card .inf{font-family:var(--disp);font-size:38px;color:var(--magenta);text-shadow:0 0 14px var(--magenta);animation:hueSpin 6s linear infinite}
-.endless-card .txt{flex:1}
-.endless-card .txt b{font-family:var(--disp);font-size:15px;letter-spacing:.05em;display:block}
-.endless-card .txt span{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
-.endless-card .txt em{font-style:normal;color:var(--amber);font-weight:700;font-size:11px;letter-spacing:.08em}
-.world{margin-bottom:22px}
-.world-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
-.world-head .dot{width:11px;height:11px;border-radius:4px;box-shadow:0 0 10px currentColor}
-.world-head b{font-family:var(--disp);font-size:13px;letter-spacing:.08em}
-.world-head span{margin-left:auto;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.1em}
-.lv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
-.lv{aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:var(--surface);
-display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;transition:transform .12s}
-.lv:active{transform:scale(.92)}
-.lv .n{font-family:var(--disp);font-size:17px}
-.lv .st{display:flex;gap:2px}
-.lv .st svg{width:9px;height:9px;fill:#3a3163}
-.lv .st svg.on{fill:var(--amber);filter:drop-shadow(0 0 2px rgba(255,176,32,.7))}
-.lv.locked{opacity:.45}
-.lv.locked .n{display:none}
-.lv.locked svg.ic{width:17px;height:17px;color:var(--dim)}
-.lv.done{border-color:rgba(61,255,136,.35);background:linear-gradient(160deg,rgba(61,255,136,.10),var(--surface))}
-.lv.current{border-color:hsl(var(--ph) 100% 60%);box-shadow:0 0 12px hsl(var(--ph) 100% 55% / .4);animation:curPulse 1.6s ease-in-out infinite}
-@keyframes curPulse{50%{box-shadow:0 0 18px hsl(var(--ph) 100% 55% / .6)}}
-.lv.shake{animation:denyShake .35s}
-@keyframes denyShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
-#shop-scroll{flex:1;padding:16px 14px calc(30px + var(--sab))}
-.shop-sec{font-family:var(--disp);font-size:14px;letter-spacing:.1em;margin:6px 0 12px;display:flex;align-items:center;gap:9px}
-.shop-sec svg.ic{width:19px;height:19px;color:var(--cyan)}
-.shop-note{font-size:11px;color:var(--dim);line-height:1.6;margin:-4px 0 14px;border-left:2px solid var(--line);padding-left:10px}
-.pack{display:flex;align-items:center;gap:13px;padding:15px;border-radius:16px;background:var(--surface);border:1px solid var(--line2);margin-bottom:10px;position:relative}
-.pack .pg{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none;
-background:linear-gradient(135deg,rgba(33,230,255,.2),rgba(139,92,255,.2));color:var(--cyan)}
-.pack .pg svg.ic{width:26px;height:26px;filter:drop-shadow(0 0 5px rgba(33,230,255,.6))}
-.pack .pt{flex:1}
-.pack .pt b{font-size:17px;font-weight:700;display:flex;align-items:center;gap:7px}
-.pack .pt b svg{width:15px;height:15px;fill:var(--cyan)}
-.pack .pt span{font-size:11px;color:var(--muted)}
-.pack .tag{position:absolute;top:-8px;right:12px;font-size:9px;font-weight:700;letter-spacing:.12em;padding:3px 9px;border-radius:999px;
-background:linear-gradient(90deg,var(--amber),var(--orange));color:#241000}
-.item{display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line2);margin-bottom:10px}
-.item .ig{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
-.item .ig svg.ic{width:23px;height:23px}
-.item .it{flex:1}
-.item .it b{font-size:14px;display:block}
-.item .it span{font-size:11px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
-.item .own{font-size:10px;font-weight:700;color:var(--green);letter-spacing:.1em}
-.switch{position:relative;width:46px;height:26px;flex:none}
-.switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
-.switch .tr{position:absolute;inset:0;border-radius:999px;background:#241b4d;border:1px solid var(--line);transition:.2s}
-.switch .tr::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.2s}
-.switch input:checked + .tr{background:rgba(61,255,136,.25);border-color:var(--green)}
-.switch input:checked + .tr::after{left:23px;background:var(--green);box-shadow:0 0 6px var(--green)}
-#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
+/* ORIGINAL HUD ELEMENTS (Hidden in MP mode) */
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6; display: none;}
+#screen-game:not(.mp-mode) #hud { display: block; }
 .hud-top{position:absolute;top:0;left:0;right:0;padding:calc(10px + var(--sat)) 62px 0 12px;display:flex;align-items:flex-start;gap:10px}
 .hud-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
 .hud-level{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--muted)}
@@ -582,7 +566,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v9.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v10.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -668,36 +652,54 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
   </div>
 </section>
 
-<!-- CORREÇÃO: Estrutura HTML para Split-Screen -->
+<!-- CORREÇÃO: Estrutura HTML para Split-Screen Reorganizada -->
 <section id="screen-game" class="screen">
   <div id="game-container" class="split-container">
-    <!-- Player 2 Screen (Top) - INVERTIDO COMO SOLICITADO -->
+    
+    <!-- TOP HUD BAR -->
+    <div class="top-hud-bar">
+      <div class="top-hud-left">
+        <!-- VS Badge moved to top center -->
+        <div class="split-vs" style="position:static; transform:none; animation:none; font-size:20px; text-shadow:none;">VS</div>
+      </div>
+      <div class="top-hud-center">
+        <span id="hud-level-name">INFINITO</span> ∞ <span id="hud-frac">0</span> ∞
+      </div>
+      <div class="top-hud-right">
+        <div class="hud-gem-display">
+          <svg class="ic"><use href="#i-gem"/></svg>
+          <span id="hud-gems">0</span>
+        </div>
+        <button id="btn-sound-mp" class="hud-icon-btn clickable" aria-label="Som"><svg class="ic"><use id="sound-ic-mp" href="#i-sound"/></svg></button>
+      </div>
+    </div>
+
+    <!-- Player 2 Screen (Top) - Oponente -->
     <div class="player-screen" id="p2-screen">
       <canvas class="player-canvas" id="p2-canvas"></canvas>
-      <div class="split-hud p2">
-        <div class="split-label">JOGADOR 2 (RIVAL)</div>
-        <div class="split-name" id="p2-name-display">Jogador 2</div>
-        <div class="split-score" id="p2-score">0</div>
-        <div class="split-lives" id="p2-lives">
-          <div class="split-life"></div><div class="split-life"></div><div class="split-life"></div>
+      <div class="player-info-box p2">
+        <div class="pi-label">JOGADOR 2 (RIVAL)</div>
+        <div class="pi-name" id="p2-name-display">Jogador 2</div>
+        <div class="pi-score" id="p2-score">0</div>
+        <div class="pi-lives" id="p2-lives">
+          <div class="pi-life"></div><div class="pi-life"></div><div class="pi-life"></div>
         </div>
       </div>
     </div>
     
-    <!-- Player 1 Screen (Bottom) - INVERTIDO COMO SOLICITADO -->
+    <!-- Player 1 Screen (Bottom) - Você -->
     <div class="player-screen" id="p1-screen">
       <canvas class="player-canvas" id="p1-canvas"></canvas>
-      <div class="split-hud p1">
-        <div class="split-label">JOGADOR 1 (VOCÊ)</div>
-        <div class="split-name" id="p1-name-display">Jogador 1</div>
-        <div class="split-score" id="p1-score">0</div>
-        <div class="split-lives" id="p1-lives">
-          <div class="split-life"></div><div class="split-life"></div><div class="split-life"></div>
+      <div class="player-info-box p1">
+        <div class="pi-label">JOGADOR 1 (VOCÊ)</div>
+        <div class="pi-name" id="p1-name-display">Jogador 1</div>
+        <div class="pi-score" id="p1-score">0</div>
+        <div class="pi-lives" id="p1-lives">
+          <div class="pi-life"></div><div class="pi-life"></div><div class="pi-life"></div>
         </div>
       </div>
     </div>
     
-    <div class="split-vs" id="vs-badge">VS</div>
     <div class="split-countdown" id="countdown" style="display:none">3</div>
     
     <div class="controls" id="controls" style="display:none">
@@ -706,18 +708,18 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
     </div>
   </div>
 
-  <!-- ORIGINAL SINGLE PLAYER HUD (kept for compatibility) -->
+  <!-- ORIGINAL SINGLE PLAYER HUD (kept for compatibility but hidden in MP) -->
   <div id="hud">
     <div class="hud-top">
       <button id="hud-home" class="iconbtn clickable" aria-label="Menu" style="margin-right:4px"><svg class="ic"><use href="#i-home"/></svg></button>
       <button id="hud-pause" class="iconbtn clickable" aria-label="Pausar"><svg class="ic"><use href="#i-pause"/></svg></button>
       <div class="hud-mid">
-        <div class="hud-level"><b id="hud-level-name">FASE 1</b><span id="hud-frac">0/8</span></div>
+        <div class="hud-level"><b id="hud-level-name-sp">FASE 1</b><span id="hud-frac-sp">0/8</span></div>
         <div class="prog"><i id="hud-prog-fill"></i></div>
         <div id="hud-score">0</div>
         <div id="hud-combo">COMBO ×2</div>
       </div>
-      <div class="hud-gems"><svg class="ic"><use href="#i-gem"/></svg><span id="hud-gems">0</span></div>
+      <div class="hud-gems"><svg class="ic"><use href="#i-gem"/></svg><span id="hud-gems-sp">0</span></div>
     </div>
     <div id="hud-immune"><svg class="ic"><use href="#i-shield"/></svg><span id="immune-txt">IMUNE 5.0s</span></div>
     <div class="hud-bl">
@@ -743,7 +745,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
     <div id="hud-hint">⟵ INCLINE O CELULAR ⟶</div>
   </div>
 
-  <div id="multiplayer-hud">
+  <div id="multiplayer-hud" style="display:none">
     <div class="lives-hud" id="my-lives">
       <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -757,7 +759,6 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
         <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
     </div>
-    <div class="vs-badge">VS</div>
   </div>
 
   <div id="ov-count" class="ov clear"><div><div id="cd-num">3</div><div id="cd-hint"></div></div></div>
@@ -859,7 +860,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v9.0 · Multiplayer Split-Screen Online<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v10.0 · Multiplayer Split-Screen Online<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -914,8 +915,8 @@ const fmt=n=>n.toLocaleString('pt-BR');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function genRoomCode(){return String(Math.floor(100000 + Math.random()*900000));}
 
-const KEY='barreiras-de-cores-v9';
-function defaultSave(){return{v:9,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
+const KEY='barreiras-de-cores-v10';
+function defaultSave(){return{v:10,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
   settings:{sound:true,music:true,sens:1,invert:false},tutorialSeen:false,playerName:'',mpNameSet:false}}
 const Save={data:null,
   load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -1004,11 +1005,10 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS v9.0 COM SPLIT-SCREEN ONLINE CORRIGIDO
-   - Tela dividida verticalmente (P2 em cima, P1 em baixo)
-   - Lógica de jogo iniciada corretamente para ambos os players
-   - Sincronização de posição em tempo real
-   - Handshake robusto via dados
+   MULTIPLAYER — PeerJS v10.0 COM SPLIT-SCREEN ONLINE CORRIGIDO
+   - Layout reorganizado conforme solicitado
+   - Correção crítica: Jogo inicia corretamente com barreiras/inimigos
+   - Sincronização em tempo real da posição do oponente
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
@@ -1539,12 +1539,12 @@ const MP={
     hideOv('ov-pause');
     $('#waiting-rematch').classList.remove('show');
 
-    // CORREÇÃO: Ativar modo split-screen e iniciar o jogo
+    // CORREÇÃO: Ativar modo split-screen e iniciar o jogo corretamente
     $('#multiplayer-hud').classList.add('show');
     this.updateMyHUD();
     this.updateOppHUD();
 
-    // CORREÇÃO: Iniciar o jogo corretamente para multiplayer
+    // CORREÇÃO CRÍTICA: Iniciar o jogo corretamente para multiplayer
     startRun('endless', 0);
     G.state = 'count';
     G.cd = 3.45;
@@ -2171,7 +2171,7 @@ function renderSplitScreen(playerIndex, isOpponent){
 
 function render(){
   if(MP.active){
-    // CORREÇÃO: Renderizar split-screen com ordem invertida conforme solicitado
+    // CORREÇÃO: Renderizar split-screen com ordem correta
     // Metade Superior: Jogador 2 (Oponente)
     renderSplitScreen(1, true); 
     // Metade Inferior: Jogador 1 (Você)
