@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05030f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Barreiras de Cores — Multiplayer Split-Screen Online</title>
+<title>Barreiras de Cores — Multiplayer Split-Screen</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -1400,7 +1400,7 @@ const MP={
     hideOv('ov-pause');
     $('#waiting-rematch').classList.remove('show');
 
-    // CORREÇÃO: Ativar modo split-screen online
+    // CORREÇÃO: Ativar modo split-screen
     $('#multiplayer-hud').classList.add('show');
     this.updateMyHUD();
     this.updateOppHUD();
@@ -2027,9 +2027,11 @@ function renderSplitScreen(playerIndex, isOpponent){
 
 function render(){
   if(MP.active){
-    // Render split-screen
-    renderSplitScreen(0, false); // Player 1 (You)
-    renderSplitScreen(1, true);  // Player 2 (Opponent)
+    // CORREÇÃO: Renderizar split-screen com ordem invertida
+    // Metade Superior: Jogador 2 (Oponente)
+    renderSplitScreen(1, true); 
+    // Metade Inferior: Jogador 1 (Você)
+    renderSplitScreen(0, false);
   } else {
     // Render normal single player
     const ph=hueAt(G.hueIdx);
