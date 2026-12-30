@@ -433,7 +433,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.2<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.3<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -672,7 +672,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v4.2 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v4.3 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -817,12 +817,12 @@ const Ads={
 };
 
 /* ================================================================
-   MULTIPLAYER — PeerJS v4.2
-   CORREÇÃO DEFINITIVA: Handshake PC ↔ Android
-   - Host envia 'ping' imediato ao cliente conectar
-   - Cliente reconhece 'ping' e envia 'hello'
-   - Ambos só iniciam após troca completa de nomes
-   - Serialização JSON forçada em ambos os lados
+   MULTIPLAYER — PeerJS v4.3
+   CORREÇÃO DEFINITIVA: Handshake via dados (não via conn.on('open'))
+   - Host envia 'ping' via send() assim que peer.on('connection') dispara
+   - Cliente detecta conexão via receive de 'ping' do host
+   - Ambos trocam nomes via dados antes de iniciar
+   - Timeout de 45 segundos com retry automático
    ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
@@ -830,9 +830,9 @@ const MP={
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
   hostName:'', joinAttempts:0, clientReady:false, hostReady:false,
-  pingReceived:false,
+  handshakeDone:false, pingTimer:null,
 
-  // CORREÇÃO: Configuração unificada com JSON serialization
+  // CORREÇÃO: Configuração robusta de STUN servers
   peerConfig: {
     debug: 0,
     config: {
@@ -900,7 +900,7 @@ const MP={
     });
   },
 
-  // CORREÇÃO: Host cria sala e aguarda conexão
+  // CORREÇÃO: Host cria sala e aguarda conexão via peer.on('connection')
   createRoom(){
     this.roomId = genRoomCode();
     this.isHost = true;
@@ -908,7 +908,7 @@ const MP={
     this.hostName = this.getMyName();
     this.clientReady = false;
     this.hostReady = false;
-    this.pingReceived = false;
+    this.handshakeDone = false;
     this.joinAttempts = 0;
     
     if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
@@ -932,17 +932,17 @@ const MP={
       toast('info','Sala criada! Código: ' + this.roomId);
     });
 
-    // CORREÇÃO: Quando cliente conecta, host envia PING imediatamente
+    // CORREÇÃO: Quando cliente conecta, host inicia handshake via dados
     this.peer.on('connection',(conn)=>{
       console.log('[HOST] Cliente conectou!', conn.peer);
       this.conn = conn;
       this.setupConn();
-      $('#room-status').textContent = 'Jogador conectado! Estabelecendo comunicação...';
+      $('#room-status').textContent = 'Jogador conectado! Iniciando handshake...';
       $('#room-status').className = 'multi-status info';
       
-      // CORREÇÃO: Host envia PING para confirmar que está vivo
+      // CORREÇÃO: Host envia PING imediatamente via send() (não espera conn.on('open'))
       setTimeout(()=>{
-        if(this.conn && this.conn.open){
+        if(this.conn){
           console.log('[HOST] Enviando ping...');
           this.send({ type:'ping', name: this.hostName });
         }
@@ -957,7 +957,7 @@ const MP={
     this.peer.on('error',(err)=>{
       console.error('[HOST] Peer error:', err);
       if(err.type === 'unavailable-id'){
-        toast('error','Código já em uso. Tente novamente.');
+        toast('error','Código já em uso.');
       } else if(err.type === 'network'){
         toast('error','Erro de rede.');
       } else {
@@ -967,14 +967,14 @@ const MP={
     });
   },
 
-  // CORREÇÃO: Cliente tenta conectar com retry
+  // CORREÇÃO: Cliente conecta e aguarda PING do host
   joinRoom(code){
     this.roomId = code;
     this.isHost = false;
     this.ended = false;
     this.clientReady = false;
     this.hostReady = false;
-    this.pingReceived = false;
+    this.handshakeDone = false;
     const fullId = 'bc-'+code;
     this.lastOppPeerId = fullId;
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
@@ -1013,7 +1013,7 @@ const MP={
       if(err.type === 'peer-unavailable'){
         $('#join-status').textContent = 'Sala não encontrada.';
         $('#join-status').className = 'multi-status error';
-        toast('error','Sala não encontrada. O host pode ter saído.');
+        toast('error','Sala não encontrada.');
       } else if(err.type === 'network'){
         $('#join-status').textContent = 'Erro de rede.';
         $('#join-status').className = 'multi-status error';
@@ -1025,7 +1025,7 @@ const MP={
     });
   },
 
-  // CORREÇÃO: Conexão com retry e detecção de PING
+  // CORREÇÃO: Conexão com retry e detecção via PING
   _doConnect(fullId, myId){
     this.joinAttempts++;
     console.log('[CLIENTE] Tentativa:', this.joinAttempts);
@@ -1033,38 +1033,17 @@ const MP={
     
     this.conn = this.peer.connect(fullId, { 
       reliable: true,
-      serialization: 'json',
-      metadata: { name: this.getMyName() }
+      serialization: 'json'
     });
 
-    // CORREÇÃO: Cliente detecta quando conexão abre
-    this.conn.on('open',()=>{
-      console.log('[CLIENTE] Conexão aberta!');
-      this.joinAttempts = 0;
-      this.setupConn();
-      $('#join-status').textContent = 'Conectado! Aguardando host...';
-      $('#join-status').className = 'multi-status connected';
-      // CORREÇÃO: Cliente envia hello imediatamente
-      this.send({ type:'hello', name: this.getMyName(), peerId: myId });
-    });
-
+    // CORREÇÃO: Setup do handler de dados ANTES de esperar open
+    this.conn.on('data',(data)=>this.handleData(data));
     this.conn.on('error',(err)=>{
       console.error('[CLIENTE] Connection error:', err);
-      if(this.joinAttempts < 5){
-        setTimeout(()=>{
-          this._doConnect(fullId, myId);
-        }, 2000);
-      } else {
-        $('#join-status').textContent = 'Falha após 5 tentativas.';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Não foi possível conectar.');
-        this.joinAttempts = 0;
-      }
     });
-
     this.conn.on('close',()=>{
       console.warn('[CLIENTE] Conexão fechada');
-      if(!this.active && !this.ended && !this.pingReceived){
+      if(!this.active && !this.ended && !this.handshakeDone){
         if(this.joinAttempts < 5){
           setTimeout(()=>{
             this._doConnect(fullId, myId);
@@ -1073,9 +1052,20 @@ const MP={
       }
     });
 
-    // CORREÇÃO: Timeout de 30 segundos
-    setTimeout(()=>{
-      if(!this.pingReceived && !this.conn.open){
+    // CORREÇÃO: Quando conexão abre, cliente envia hello
+    this.conn.on('open',()=>{
+      console.log('[CLIENTE] Conexão aberta!');
+      this.joinAttempts = 0;
+      $('#join-status').textContent = 'Conectado! Aguardando host...';
+      $('#join-status').className = 'multi-status connected';
+      // Cliente envia hello imediatamente
+      this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+    });
+
+    // CORREÇÃO: Timeout de 45 segundos
+    clearTimeout(this.pingTimer);
+    this.pingTimer = setTimeout(()=>{
+      if(!this.handshakeDone){
         console.warn('[CLIENTE] Timeout - tentando novamente');
         if(this.joinAttempts < 5){
           this._doConnect(fullId, myId);
@@ -1086,10 +1076,11 @@ const MP={
           this.joinAttempts = 0;
         }
       }
-    }, 30000);
+    }, 45000);
   },
 
   setupConn(){
+    // CORREÇÃO: Handler de dados configurado aqui também
     this.conn.on('data',(data)=>this.handleData(data));
     this.conn.on('close',()=>{
       if(this.active && !this.ended){
@@ -1113,29 +1104,52 @@ const MP={
     console.log('Recebido:', data.type, data);
     
     switch(data.type){
-      // CORREÇÃO: Host recebe PING de confirmação (não usado, mas mantém compatibilidade)
       case 'ping':
-        // Ignora - apenas para debug
+        // CORREÇÃO: Cliente recebe PING do host
+        if(!this.isHost){
+          console.log('[CLIENTE] Recebeu ping do host!');
+          this.oppName = data.name || 'Jogador 2';
+          $('#opponent-name').textContent = this.oppName.toUpperCase();
+          this.hostReady = true;
+          this.handshakeDone = true;
+          clearTimeout(this.pingTimer);
+          // Cliente responde com hello
+          this.send({ type:'hello', name: this.getMyName(), peerId: this.myPeerId });
+          $('#join-status').textContent = 'Handshake completo! Iniciando...';
+          $('#join-status').className = 'multi-status connected';
+        }
         break;
         
       case 'hello':
         // CORREÇÃO: Host recebe hello do cliente
-        this.oppName = data.name || 'Jogador 2';
-        this.lastOppPeerId = data.peerId || this.lastOppPeerId;
-        $('#opponent-name').textContent = this.oppName.toUpperCase();
-        this.clientReady = true;
-        // Host responde com seu nome
-        this.send({ type:'hello-response', name: this.hostName });
-        this._checkBothReady();
+        if(this.isHost){
+          console.log('[HOST] Recebeu hello do cliente!');
+          this.oppName = data.name || 'Jogador 2';
+          this.lastOppPeerId = data.peerId || this.lastOppPeerId;
+          $('#opponent-name').textContent = this.oppName.toUpperCase();
+          this.clientReady = true;
+          this.handshakeDone = true;
+          // Host responde com hello-response
+          this.send({ type:'hello-response', name: this.hostName });
+          // Host inicia o jogo
+          $('#room-status').textContent = 'Handshake completo! Iniciando partida...';
+          setTimeout(()=>{
+            this.send({ type:'start' });
+            this.startCountdown();
+          }, 500);
+        }
         break;
         
       case 'hello-response':
         // CORREÇÃO: Cliente recebe resposta do host
-        this.oppName = data.name || 'Jogador 2';
-        $('#opponent-name').textContent = this.oppName.toUpperCase();
-        this.hostReady = true;
-        this.pingReceived = true; // Marca que recebeu resposta
-        this._checkBothReady();
+        if(!this.isHost){
+          console.log('[CLIENTE] Recebeu hello-response!');
+          this.oppName = data.name || 'Jogador 2';
+          $('#opponent-name').textContent = this.oppName.toUpperCase();
+          this.hostReady = true;
+          // Cliente espera o 'start'
+          $('#join-status').textContent = 'Host confirmou! Aguardando início...';
+        }
         break;
         
       case 'start':
@@ -1204,28 +1218,6 @@ const MP={
         this.cleanup();
         this.goToMulti();
         break;
-    }
-  },
-
-  // CORREÇÃO: Verifica se ambos trocaram nomes antes de iniciar
-  _checkBothReady(){
-    if(this.isHost){
-      // Host: precisa ter recebido hello do cliente
-      if(this.clientReady && this.conn && this.conn.open){
-        console.log('[HOST] Ambos prontos, enviando start em 1s...');
-        $('#room-status').textContent = 'Iniciando partida...';
-        setTimeout(()=>{
-          this.send({ type:'start' });
-          this.startCountdown();
-        }, 1000);
-      }
-    } else {
-      // Cliente: precisa ter recebido hello-response do host
-      if(this.hostReady){
-        console.log('[CLIENTE] Host respondeu, aguardando start...');
-        $('#join-status').textContent = 'Host confirmou! Iniciando...';
-        // Cliente espera o 'start' do host
-      }
     }
   },
 
@@ -1483,8 +1475,9 @@ const MP={
     this.waitingRematch = false;
     this.clientReady = false;
     this.hostReady = false;
-    this.pingReceived = false;
+    this.handshakeDone = false;
     this.joinAttempts = 0;
+    clearTimeout(this.pingTimer);
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -2024,7 +2017,7 @@ function showCompletePanel(){
   $('#comp-rec').classList.toggle('show',c.newBest);
   $('#comp-lines').innerHTML=
     '<div><span>Barreiras</span><b>'+G.passed+'/'+G.cfg.barriers+'</b></div>'+
-    '<div><span>Passagens perfeitas</span><b>'+G.perfects+'</b></div>'+
+    '<div><span>Passagens perfeitas</span><b>'+G.perfects'</b></div>'+
     '<div class="gem"><span>Diamantes coletados</span><b>+'+G.runGems+' 💎</b></div>'+
     '<div class="gem"><span>Recompensa'+(c.first?' (1ª vez!)':'')+'</span><b>+'+c.reward+' 💎</b></div>';
   $('#comp-criteria').textContent='★ concluir · ★ sem reviver · ★ '+c.need+'+ perfeitas';
