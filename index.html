@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#05030f">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>Barreiras de Cores — Multiplayer Split-Screen</title>
+<title>Barreiras de Cores — Multiplayer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Chakra+Petch:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -135,223 +135,90 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .rank-item .name .sub{font-size:10px;color:var(--dim);display:block;margin-top:2px}
 .rank-item .score{font-weight:700;color:var(--cyan);font-size:14px}
 @keyframes blink{50%{opacity:.4}}
-
-/* SPLIT SCREEN STYLES - Apenas para Multiplayer */
-.split-container {
-  display: flex;
-  flex-direction: column;
-  height: 100vh;
-  width: 100vw;
-  position: relative;
-  background: #000;
-}
-.player-screen {
-  flex: 1;
-  position: relative;
-  overflow: hidden;
-  border-bottom: 2px solid rgba(139,92,255,0.3);
-}
-.player-canvas {
-  width: 100%;
-  height: 100%;
-  display: block;
-}
-
-/* HUD SUPERIOR (TOPO DA TELA) - Apenas Multiplayer */
-.top-hud-bar {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 50px;
-  z-index: 30;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 10px;
-  background: rgba(5,3,15,0.8);
-  backdrop-filter: blur(4px);
-  border-bottom: 1px solid var(--line2);
-}
-.top-hud-left {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.top-hud-center {
-  font-family: var(--disp);
-  font-size: 14px;
-  letter-spacing: 0.1em;
-  color: var(--ink);
-  text-transform: uppercase;
-}
-.top-hud-right {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.hud-icon-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 10px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--cyan);
-}
-.hud-gem-display {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  background: rgba(33,230,255,0.1);
-  border: 1px solid rgba(33,230,255,0.3);
-  border-radius: 999px;
-  padding: 4px 10px;
-  font-weight: 700;
-  font-size: 13px;
-  color: var(--cyan);
-}
-.hud-gem-display svg.ic { width: 14px; height: 14px; }
-
-/* PLAYER INFO BOXES (LATERAIS) - Apenas Multiplayer */
-.player-info-box {
-  position: absolute;
-  z-index: 20;
-  background: rgba(19,12,44,0.85);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 8px 12px;
-  backdrop-filter: blur(4px);
-  min-width: 100px;
-}
-.player-info-box.p2 {
-  top: 60px;
-  left: 10px;
-  border-color: rgba(255,46,196,0.4);
-}
-.player-info-box.p1 {
-  bottom: 100px; /* Acima dos controles */
-  left: 10px;
-  border-color: rgba(33,230,255,0.4);
-}
-.pi-label {
-  font-size: 8px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-bottom: 2px;
-}
-.p2 .pi-label { color: var(--magenta); }
-.p1 .pi-label { color: var(--cyan); }
-.pi-name { font-size: 12px; font-weight: 700; margin-bottom: 2px; color: var(--ink); }
-.pi-score { font-family: var(--disp); font-size: 16px; }
-.p2 .pi-score { color: var(--magenta); }
-.p1 .pi-score { color: var(--cyan); }
-.pi-lives { display: flex; gap: 3px; margin-top: 4px; }
-.pi-life { width: 10px; height: 10px; border-radius: 50%; background: var(--red); box-shadow: 0 0 4px var(--red); }
-.pi-life.lost { background: #333; box-shadow: none; opacity: 0.4; }
-
-.controls {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  z-index: 25;
-  display: flex;
-  pointer-events: auto;
-  padding: 8px;
-  gap: 8px;
-}
-.control-zone {
-  flex: 1;
-  height: 70px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 12px;
-  background: rgba(10,5,30,0.4);
-  border: 1px solid rgba(100,50,255,0.2);
-  font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.1em;
-  color: var(--muted);
-  backdrop-filter: blur(4px);
-}
-.control-zone.p1 { border-color: rgba(0,255,255,0.3); }
-.control-zone.p2 { border-color: rgba(255,0,255,0.3); }
-.control-zone span { pointer-events: none; text-align: center; line-height: 1.3; }
-
-.split-vs {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 15;
-  font-family: var(--disp);
-  font-size: clamp(30px, 8vw, 50px);
-  background: linear-gradient(180deg, var(--cyan), var(--magenta));
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  text-shadow: 0 0 20px rgba(0,255,255,0.5);
-  pointer-events: none;
-  animation: pulse 1.5s ease-in-out infinite;
-}
-@keyframes pulse{50%{transform:translate(-50%,-50%) scale(1.15);text-shadow:0 0 24px var(--magenta)}}
-
-.split-countdown {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 20;
-  font-family: var(--disp);
-  font-size: clamp(40px, 15vw, 80px);
-  color: #fff;
-  text-shadow: 0 0 30px rgba(0,255,255,0.8), 0 0 60px rgba(255,0,255,0.4);
-  pointer-events: none;
-  animation: cdPop .5s ease both;
-}
-@keyframes cdPop{from{transform:translate(-50%,-50%) scale(2);opacity:0}to{transform:translate(-50%,-50%) scale(1);opacity:1}}
-
-.result-modal-split {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: none;
-  align-items: center;
-  justify-content: center;
-  background: rgba(0,0,0,0.85);
-  backdrop-filter: blur(8px);
-  pointer-events: auto;
-}
-.result-modal-split.show { display: flex; }
-.result-panel-split {
-  background: linear-gradient(180deg, rgba(20,10,50,0.95), rgba(10,5,30,0.98));
-  border: 1px solid var(--line);
-  border-radius: 20px;
-  padding: 24px 20px;
-  max-width: 380px;
-  width: 90%;
-  text-align: center;
-  animation: panelIn .4s ease both;
-}
-@keyframes panelIn{from{opacity:0;transform:translateY(30px) scale(.9)}to{opacity:1;transform:none}}
-.result-panel-split h2 { font-family: var(--disp); font-size: 24px; margin-bottom: 16px; color: var(--green); }
-.result-players-split { display: flex; gap: 12px; margin-bottom: 16px; }
-.result-player-split { flex: 1; padding: 12px; border-radius: 12px; background: rgba(100,50,255,0.1); border: 1px solid var(--line); }
-.result-player-split.winner { border-color: var(--amber); background: rgba(255,176,32,0.1); }
-.result-player-split .rp-name { font-size: 11px; font-weight: 700; letter-spacing: 0.1em; margin-bottom: 4px; }
-.result-player-split .rp-score { font-family: var(--disp); font-size: 22px; }
-.btn-result-split { width: 100%; padding: 14px; border-radius: 12px; font-weight: 700; font-size: 14px; letter-spacing: 0.05em; margin-bottom: 8px; }
-.btn-result-split.primary { background: linear-gradient(135deg, var(--cyan), var(--green)); color: #000; border: 0; }
-.btn-result-split.ghost { background: rgba(100,50,255,0.1); border: 1px solid var(--line); }
-
-/* ORIGINAL HUD ELEMENTS (Hidden in MP mode) */
-#hud{position:absolute;inset:0;pointer-events:none;z-index:6; display: none;}
-#screen-game:not(.mp-mode) #hud { display: block; }
+.lives-hud{position:absolute;top:calc(58px + var(--sat));left:12px;display:flex;gap:5px;z-index:8;
+  background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:6px 10px}
+.life-heart{width:20px;height:20px;fill:var(--red);filter:drop-shadow(0 0 4px var(--red));transition:.3s}
+.life-heart.lost{fill:#3a3163;filter:none;opacity:.4}
+.opponent-hud{position:absolute;top:calc(58px + var(--sat));right:12px;text-align:right;z-index:8;
+  background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:6px 12px}
+.opponent-name{font-size:10px;font-weight:700;color:var(--magenta);letter-spacing:.1em}
+.opponent-lives{display:flex;gap:3px;justify-content:flex-end;margin-top:3px}
+.opponent-lives .life-heart{width:16px;height:16px}
+.vs-badge{position:absolute;top:calc(100px + var(--sat));left:50%;transform:translateX(-50%);
+  font-family:var(--disp);font-size:24px;color:var(--magenta);text-shadow:0 0 16px var(--magenta);
+  z-index:8;animation:pulse 1.2s ease-in-out infinite;letter-spacing:.1em}
+@keyframes pulse{50%{transform:translateX(-50%) scale(1.15);text-shadow:0 0 24px var(--magenta)}}
+#multiplayer-hud{display:none}
+#multiplayer-hud.show{display:block}
+#screen-game.active #multiplayer-hud.show{pointer-events:none}
+.waiting-overlay{position:fixed;inset:0;z-index:100;display:none;align-items:center;justify-content:center;
+  background:rgba(3,1,10,.85);backdrop-filter:blur(6px)}
+.waiting-overlay.show{display:flex}
+.waiting-box{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:30px 24px;
+  text-align:center;max-width:340px;animation:panelIn .38s cubic-bezier(.2,.9,.3,1.2) both}
+.waiting-box .spinner{width:48px;height:48px;margin:0 auto 16px;border:4px solid var(--line2);
+  border-top-color:var(--cyan);border-radius:50%;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.waiting-box h3{font-family:var(--disp);font-size:18px;color:var(--cyan);margin-bottom:8px}
+.waiting-box p{font-size:13px;color:var(--muted);line-height:1.5}
+.waiting-box .btn{margin-top:16px}
+.endless-card{display:flex;align-items:center;gap:14px;padding:16px;border-radius:18px;margin-bottom:20px;
+  background:linear-gradient(120deg,rgba(255,46,196,.16),rgba(139,92,255,.14),rgba(33,230,255,.14));
+  border:1px solid rgba(255,46,196,.4);box-shadow:0 8px 24px rgba(139,92,255,.16)}
+.endless-card .inf{font-family:var(--disp);font-size:38px;color:var(--magenta);text-shadow:0 0 14px var(--magenta);animation:hueSpin 6s linear infinite}
+.endless-card .txt{flex:1}
+.endless-card .txt b{font-family:var(--disp);font-size:15px;letter-spacing:.05em;display:block}
+.endless-card .txt span{font-size:11.5px;color:var(--muted);display:block;margin-top:3px;line-height:1.45}
+.endless-card .txt em{font-style:normal;color:var(--amber);font-weight:700;font-size:11px;letter-spacing:.08em}
+.world{margin-bottom:22px}
+.world-head{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.world-head .dot{width:11px;height:11px;border-radius:4px;box-shadow:0 0 10px currentColor}
+.world-head b{font-family:var(--disp);font-size:13px;letter-spacing:.08em}
+.world-head span{margin-left:auto;color:var(--dim);font-size:11px;font-weight:700;letter-spacing:.1em}
+.lv-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:9px}
+.lv{aspect-ratio:1;border-radius:14px;border:1px solid var(--line2);background:var(--surface);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;position:relative;transition:transform .12s}
+.lv:active{transform:scale(.92)}
+.lv .n{font-family:var(--disp);font-size:17px}
+.lv .st{display:flex;gap:2px}
+.lv .st svg{width:9px;height:9px;fill:#3a3163}
+.lv .st svg.on{fill:var(--amber);filter:drop-shadow(0 0 2px rgba(255,176,32,.7))}
+.lv.locked{opacity:.45}
+.lv.locked .n{display:none}
+.lv.locked svg.ic{width:17px;height:17px;color:var(--dim)}
+.lv.done{border-color:rgba(61,255,136,.35);background:linear-gradient(160deg,rgba(61,255,136,.10),var(--surface))}
+.lv.current{border-color:hsl(var(--ph) 100% 60%);box-shadow:0 0 12px hsl(var(--ph) 100% 55% / .4);animation:curPulse 1.6s ease-in-out infinite}
+@keyframes curPulse{50%{box-shadow:0 0 18px hsl(var(--ph) 100% 55% / .6)}}
+.lv.shake{animation:denyShake .35s}
+@keyframes denyShake{20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+#shop-scroll{flex:1;padding:16px 14px calc(30px + var(--sab))}
+.shop-sec{font-family:var(--disp);font-size:14px;letter-spacing:.1em;margin:6px 0 12px;display:flex;align-items:center;gap:9px}
+.shop-sec svg.ic{width:19px;height:19px;color:var(--cyan)}
+.shop-note{font-size:11px;color:var(--dim);line-height:1.6;margin:-4px 0 14px;border-left:2px solid var(--line);padding-left:10px}
+.pack{display:flex;align-items:center;gap:13px;padding:15px;border-radius:16px;background:var(--surface);border:1px solid var(--line2);margin-bottom:10px;position:relative}
+.pack .pg{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;flex:none;
+  background:linear-gradient(135deg,rgba(33,230,255,.2),rgba(139,92,255,.2));color:var(--cyan)}
+.pack .pg svg.ic{width:26px;height:26px;filter:drop-shadow(0 0 5px rgba(33,230,255,.6))}
+.pack .pt{flex:1}
+.pack .pt b{font-size:17px;font-weight:700;display:flex;align-items:center;gap:7px}
+.pack .pt b svg{width:15px;height:15px;fill:var(--cyan)}
+.pack .pt span{font-size:11px;color:var(--muted)}
+.pack .tag{position:absolute;top:-8px;right:12px;font-size:9px;font-weight:700;letter-spacing:.12em;padding:3px 9px;border-radius:999px;
+  background:linear-gradient(90deg,var(--amber),var(--orange));color:#241000}
+.item{display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;background:var(--surface);border:1px solid var(--line2);margin-bottom:10px}
+.item .ig{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;flex:none}
+.item .ig svg.ic{width:23px;height:23px}
+.item .it{flex:1}
+.item .it b{font-size:14px;display:block}
+.item .it span{font-size:11px;color:var(--muted);line-height:1.4;display:block;margin-top:2px}
+.item .own{font-size:10px;font-weight:700;color:var(--green);letter-spacing:.1em}
+.switch{position:relative;width:46px;height:26px;flex:none}
+.switch input{position:absolute;opacity:0;inset:0;cursor:pointer;z-index:2}
+.switch .tr{position:absolute;inset:0;border-radius:999px;background:#241b4d;border:1px solid var(--line);transition:.2s}
+.switch .tr::after{content:'';position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--dim);transition:.2s}
+.switch input:checked + .tr{background:rgba(61,255,136,.25);border-color:var(--green)}
+.switch input:checked + .tr::after{left:23px;background:var(--green);box-shadow:0 0 6px var(--green)}
+#hud{position:absolute;inset:0;pointer-events:none;z-index:6}
 .hud-top{position:absolute;top:0;left:0;right:0;padding:calc(10px + var(--sat)) 62px 0 12px;display:flex;align-items:flex-start;gap:10px}
 .hud-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px}
 .hud-level{display:flex;align-items:center;gap:8px;font-size:11px;font-weight:700;letter-spacing:.22em;color:var(--muted)}
@@ -359,15 +226,15 @@ svg.ic{width:22px;height:22px;fill:currentColor;flex:none;display:block}
 .prog{width:min(46vw,220px);height:6px;border-radius:99px;background:rgba(139,92,255,.18);overflow:hidden;border:1px solid var(--line2)}
 .prog i{display:block;height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,hsl(var(--ph) 100% 55%),var(--cyan));transition:width .3s;box-shadow:0 0 6px hsl(var(--ph) 100% 55%)}
 #hud-score{font-family:var(--disp);font-size:clamp(26px,7.5vw,36px);line-height:1;color:#fff;
-text-shadow:0 0 14px hsl(var(--ph) 100% 55% / .8),0 2px 0 rgba(0,0,0,.6)}
+  text-shadow:0 0 14px hsl(var(--ph) 100% 55% / .8),0 2px 0 rgba(0,0,0,.6)}
 #hud-combo{font-size:11px;font-weight:700;letter-spacing:.18em;color:var(--amber);opacity:0;transition:opacity .2s;text-shadow:0 0 8px rgba(255,176,32,.6)}
 #hud-combo.show{opacity:1}
 .hud-gems{display:flex;align-items:center;gap:5px;background:var(--surface);border:1px solid rgba(33,230,255,.3);
-border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--cyan)}
+  border-radius:999px;padding:8px 12px;font-weight:700;font-size:13px;color:var(--cyan)}
 .hud-gems svg.ic{width:15px;height:15px}
 #hud-immune{position:absolute;top:calc(118px + var(--sat));left:50%;transform:translateX(-50%);display:none;align-items:center;gap:7px;
-font-family:var(--disp);font-size:13px;color:var(--cyan);background:rgba(4,20,28,.88);border:1px solid var(--cyan);
-padding:7px 16px;border-radius:999px;box-shadow:0 0 14px rgba(33,230,255,.45);animation:immunePulse .7s ease-in-out infinite}
+  font-family:var(--disp);font-size:13px;color:var(--cyan);background:rgba(4,20,28,.88);border:1px solid var(--cyan);
+  padding:7px 16px;border-radius:999px;box-shadow:0 0 14px rgba(33,230,255,.45);animation:immunePulse .7s ease-in-out infinite}
 #hud-immune.show{display:flex}
 #hud-immune svg.ic{width:16px;height:16px}
 @keyframes immunePulse{50%{box-shadow:0 0 22px rgba(33,230,255,.7)}}
@@ -382,14 +249,14 @@ padding:7px 16px;border-radius:999px;box-shadow:0 0 14px rgba(33,230,255,.45);an
 .gauge{width:104px;height:30px;border-radius:999px;background:var(--surface);border:1px solid var(--line2);position:relative;overflow:hidden}
 .gauge::before{content:'';position:absolute;left:50%;top:4px;bottom:4px;width:1px;background:rgba(167,157,214,.4)}
 #gauge-bubble{position:absolute;top:50%;left:50%;width:16px;height:16px;border-radius:50%;margin:-8px 0 0 -8px;
-background:hsl(var(--ph) 100% 60%);box-shadow:0 0 8px hsl(var(--ph) 100% 55%);transition:background .3s}
+  background:hsl(var(--ph) 100% 60%);box-shadow:0 0 8px hsl(var(--ph) 100% 55%);transition:background .3s}
 #gauge-mode{position:absolute;left:0;right:0;bottom:-16px;text-align:center;font-size:8.5px;font-weight:700;letter-spacing:.22em;color:var(--green)}
 #gauge-mode.fb{color:var(--amber)}
 #btn-calib{width:34px;height:34px;border-radius:11px;color:var(--muted)}
 #btn-calib svg.ic{width:17px;height:17px}
 .sp-wrap{position:absolute;right:14px;bottom:calc(14px + var(--sab));display:flex;flex-direction:column;align-items:center;gap:5px}
 #btn-special{position:relative;width:84px;height:84px;border-radius:50%;background:var(--surface);border:1px solid var(--line);
-display:flex;align-items:center;justify-content:center;transition:transform .12s;color:hsl(var(--ph) 100% 62%)}
+  display:flex;align-items:center;justify-content:center;transition:transform .12s;color:hsl(var(--ph) 100% 62%)}
 #btn-special:active{transform:scale(.9)}
 #btn-special svg.ring{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
 #btn-special .track{fill:none;stroke:rgba(139,92,255,.2);stroke-width:5}
@@ -400,32 +267,32 @@ display:flex;align-items:center;justify-content:center;transition:transform .12s
 @keyframes spReady{50%{box-shadow:0 0 18px rgba(61,255,136,.55)}}
 #btn-special.deny{animation:denyShake .35s}
 #sp-badge{position:absolute;top:-4px;right:-4px;min-width:22px;height:22px;border-radius:999px;background:var(--amber);color:#241000;
-font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg0)}
+  font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 5px;border:2px solid var(--bg0)}
 #sp-label{font-size:9.5px;font-weight:700;letter-spacing:.2em;color:var(--muted)}
 #hud-hint{position:absolute;left:50%;bottom:calc(128px + var(--sab));transform:translateX(-50%);white-space:nowrap;
-font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink);background:rgba(8,4,22,.88);border:1px solid var(--line);
-padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .5s;text-align:center}
+  font-size:12px;font-weight:700;letter-spacing:.16em;color:var(--ink);background:rgba(8,4,22,.88);border:1px solid var(--line);
+  padding:9px 16px;border-radius:999px;opacity:0;transition:opacity .5s;text-align:center}
 #hud-hint.show{opacity:1}
 .ov{position:absolute;inset:0;z-index:7;display:none;align-items:center;justify-content:center;padding:calc(64px + var(--sat)) 16px calc(20px + var(--sab));
-background:rgba(4,2,13,.85);pointer-events:auto}
+  background:rgba(4,2,13,.85);pointer-events:auto}
 .ov.show{display:flex}
 .ov.clear{background:transparent;pointer-events:none}
 .panel{width:min(94vw,410px);max-height:100%;background:var(--surface);border:1px solid var(--line);border-radius:22px;
-padding:24px 20px;box-shadow:0 16px 48px rgba(0,0,0,.6);animation:panelIn .38s cubic-bezier(.2,.9,.3,1.2) both;
-display:flex;flex-direction:column;gap:12px}
+  padding:24px 20px;box-shadow:0 16px 48px rgba(0,0,0,.6);animation:panelIn .38s cubic-bezier(.2,.9,.3,1.2) both;
+  display:flex;flex-direction:column;gap:12px}
 @keyframes panelIn{from{opacity:0;transform:translateY(22px) scale(.95)}to{opacity:1;transform:none}}
 .panel h3{font-family:var(--disp);font-size:22px;text-align:center;letter-spacing:.03em}
 .panel .psub{text-align:center;color:var(--muted);font-size:12.5px;line-height:1.55;margin-top:-6px}
 #cd-num{font-family:var(--disp);font-size:clamp(80px,26vw,120px);color:#fff;text-align:center;
-text-shadow:0 0 28px hsl(var(--ph) 100% 55%),0 6px 0 rgba(0,0,0,.5);animation:cdPop .5s ease both}
+  text-shadow:0 0 28px hsl(var(--ph) 100% 55%),0 6px 0 rgba(0,0,0,.5);animation:cdPop .5s ease both}
 @keyframes cdPop{from{transform:scale(1.6);opacity:0}to{transform:scale(1);opacity:1}}
 #cd-hint{text-align:center;color:var(--muted);font-size:13px;font-weight:600;letter-spacing:.14em;margin-top:14px;line-height:1.7}
 .big-score{font-family:var(--disp);font-size:38px;text-align:center;color:#fff;text-shadow:0 0 16px hsl(var(--ph) 100% 55% / .7)}
 .rec-chip{align-self:center;font-size:10.5px;font-weight:700;letter-spacing:.18em;color:#241000;background:linear-gradient(90deg,var(--amber),var(--orange));
-padding:5px 14px;border-radius:999px;display:none}
+  padding:5px 14px;border-radius:999px;display:none}
 .rec-chip.show{display:block;animation:curPulse 1.4s infinite}
 .dead-ico{width:62px;height:62px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;
-background:rgba(255,51,85,.14);border:2px solid var(--red);color:var(--red);box-shadow:0 0 18px rgba(255,51,85,.35)}
+  background:rgba(255,51,85,.14);border:2px solid var(--red);color:var(--red);box-shadow:0 0 18px rgba(255,51,85,.35)}
 .dead-ico svg.ic{width:30px;height:30px}
 .reason{display:flex;align-items:center;justify-content:center;gap:9px;font-size:12.5px;color:var(--muted);font-weight:600;flex-wrap:wrap;text-align:center;line-height:1.6}
 .reason .sw{width:22px;height:22px;border-radius:7px}
@@ -452,7 +319,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border-radius:50%;bac
 #sensor-status{font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--amber)}
 #sensor-status.ok{color:var(--green)}
 .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;padding:calc(64px + var(--sat)) 14px calc(18px + var(--sab));
-background:rgba(3,1,10,.88)}
+  background:rgba(3,1,10,.88)}
 .modal.open{display:flex}
 .modal .panel{max-height:100%;overflow-y:auto}
 .modal-head{display:flex;align-items:center;gap:10px;margin-bottom:2px}
@@ -472,7 +339,7 @@ background:rgba(3,1,10,.88)}
 .tut-nav .btn{flex:1}
 .pay-tabs{display:flex;gap:8px}
 .pay-tabs button{flex:1;padding:11px;border-radius:12px;border:1px solid var(--line2);background:rgba(139,92,255,.06);
-font-weight:700;font-size:12.5px;letter-spacing:.1em;color:var(--muted)}
+  font-weight:700;font-size:12.5px;letter-spacing:.1em;color:var(--muted)}
 .pay-tabs button.on{background:linear-gradient(135deg,rgba(33,230,255,.18),rgba(61,255,136,.14));border-color:var(--cyan);color:var(--ink)}
 .pay-pack{display:flex;align-items:center;gap:11px;background:rgba(33,230,255,.07);border:1px solid rgba(33,230,255,.25);border-radius:14px;padding:12px 14px}
 .pay-pack svg.ic{width:26px;height:26px;color:var(--cyan)}
@@ -490,13 +357,13 @@ font-weight:700;font-size:12.5px;letter-spacing:.1em;color:var(--muted)}
 .gplay-sheet .gp-btn{background:#01875f;color:#fff;border-radius:999px;padding:12px;font-weight:700;font-size:14px;text-align:center}
 #pay-success{display:none;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:14px 0}
 #pay-success .ok{width:70px;height:70px;border-radius:50%;background:rgba(61,255,136,.14);border:2px solid var(--green);color:var(--green);
-display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(61,255,136,.45);animation:starPop .5s both}
+  display:flex;align-items:center;justify-content:center;box-shadow:0 0 22px rgba(61,255,136,.45);animation:starPop .5s both}
 #pay-success .ok svg.ic{width:34px;height:34px}
 #pay-success b{font-family:var(--disp);font-size:20px;color:var(--green)}
 #pay-success-txt{font-family:var(--disp);font-size:20px;color:var(--green)}
 #toasts{position:fixed;left:50%;bottom:calc(120px + var(--sab));transform:translateX(-50%);z-index:96;display:flex;flex-direction:column;align-items:center;gap:8px;pointer-events:none;width:min(92vw,380px)}
 .toast{display:flex;align-items:center;gap:9px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--info);
-border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2) both;max-width:100%}
+  border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow:0 8px 24px rgba(0,0,0,.5);animation:toastIn .3s cubic-bezier(.2,.9,.3,1.2) both;max-width:100%}
 .toast.success{border-left-color:var(--success)} .toast.warn{border-left-color:var(--warn)} .toast.error{border-left-color:var(--danger)}
 .toast svg.ic{width:17px;height:17px;color:var(--info)}
 .toast.success svg.ic{color:var(--success)} .toast.warn svg.ic{color:var(--warn)} .toast.error svg.ic{color:var(--danger)}
@@ -566,7 +433,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
         <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
       </div>
     </div>
-    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v11.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+    <p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v3.8<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
   </div>
 </section>
 
@@ -652,74 +519,18 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
   </div>
 </section>
 
-<!-- CORREÇÃO: Estrutura HTML para Split-Screen (Apenas Multiplayer) -->
 <section id="screen-game" class="screen">
-  <div id="game-container" class="split-container" style="display:none;">
-    
-    <!-- TOP HUD BAR -->
-    <div class="top-hud-bar">
-      <div class="top-hud-left">
-        <!-- VS Badge moved to top center -->
-        <div class="split-vs" style="position:static; transform:none; animation:none; font-size:20px; text-shadow:none;">VS</div>
-      </div>
-      <div class="top-hud-center">
-        <span id="hud-level-name">INFINITO</span> ∞ <span id="hud-frac">0</span> ∞
-      </div>
-      <div class="top-hud-right">
-        <div class="hud-gem-display">
-          <svg class="ic"><use href="#i-gem"/></svg>
-          <span id="hud-gems">0</span>
-        </div>
-        <button id="btn-sound-mp" class="hud-icon-btn clickable" aria-label="Som"><svg class="ic"><use id="sound-ic-mp" href="#i-sound"/></svg></button>
-      </div>
-    </div>
-
-    <!-- Player 2 Screen (Top) - Oponente -->
-    <div class="player-screen" id="p2-screen">
-      <canvas class="player-canvas" id="p2-canvas"></canvas>
-      <div class="player-info-box p2">
-        <div class="pi-label">JOGADOR 2 (RIVAL)</div>
-        <div class="pi-name" id="p2-name-display">Jogador 2</div>
-        <div class="pi-score" id="p2-score">0</div>
-        <div class="pi-lives" id="p2-lives">
-          <div class="pi-life"></div><div class="pi-life"></div><div class="pi-life"></div>
-        </div>
-      </div>
-    </div>
-    
-    <!-- Player 1 Screen (Bottom) - Você -->
-    <div class="player-screen" id="p1-screen">
-      <canvas class="player-canvas" id="p1-canvas"></canvas>
-      <div class="player-info-box p1">
-        <div class="pi-label">JOGADOR 1 (VOCÊ)</div>
-        <div class="pi-name" id="p1-name-display">Jogador 1</div>
-        <div class="pi-score" id="p1-score">0</div>
-        <div class="pi-lives" id="p1-lives">
-          <div class="pi-life"></div><div class="pi-life"></div><div class="pi-life"></div>
-        </div>
-      </div>
-    </div>
-    
-    <div class="split-countdown" id="countdown" style="display:none">3</div>
-    
-    <div class="controls" id="controls" style="display:none">
-      <div class="control-zone p2" id="ctrl-p2"><span>← ARRASTE →<br>JOGADOR 2</span></div>
-      <div class="control-zone p1" id="ctrl-p1"><span>← ARRASTE →<br>JOGADOR 1</span></div>
-    </div>
-  </div>
-
-  <!-- ORIGINAL SINGLE PLAYER HUD (kept for compatibility) -->
   <div id="hud">
     <div class="hud-top">
       <button id="hud-home" class="iconbtn clickable" aria-label="Menu" style="margin-right:4px"><svg class="ic"><use href="#i-home"/></svg></button>
       <button id="hud-pause" class="iconbtn clickable" aria-label="Pausar"><svg class="ic"><use href="#i-pause"/></svg></button>
       <div class="hud-mid">
-        <div class="hud-level"><b id="hud-level-name-sp">FASE 1</b><span id="hud-frac-sp">0/8</span></div>
+        <div class="hud-level"><b id="hud-level-name">FASE 1</b><span id="hud-frac">0/8</span></div>
         <div class="prog"><i id="hud-prog-fill"></i></div>
         <div id="hud-score">0</div>
         <div id="hud-combo">COMBO ×2</div>
       </div>
-      <div class="hud-gems"><svg class="ic"><use href="#i-gem"/></svg><span id="hud-gems-sp">0</span></div>
+      <div class="hud-gems"><svg class="ic"><use href="#i-gem"/></svg><span id="hud-gems">0</span></div>
     </div>
     <div id="hud-immune"><svg class="ic"><use href="#i-shield"/></svg><span id="immune-txt">IMUNE 5.0s</span></div>
     <div class="hud-bl">
@@ -745,7 +556,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
     <div id="hud-hint">⟵ INCLINE O CELULAR ⟶</div>
   </div>
 
-  <div id="multiplayer-hud" style="display:none">
+  <div id="multiplayer-hud">
     <div class="lives-hud" id="my-lives">
       <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
@@ -759,6 +570,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
         <svg class="life-heart" viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
       </div>
     </div>
+    <div class="vs-badge">VS</div>
   </div>
 
   <div id="ov-count" class="ov clear"><div><div id="cd-num">3</div><div id="cd-hint"></div></div></div>
@@ -860,7 +672,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
     <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
     <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
     <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-    <p class="note">Barreiras de Cores v11.0 · Multiplayer Split-Screen Online<br>Desenvolvido por ewdeveloper</p>
+    <p class="note">Barreiras de Cores v3.8 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
   </div>
 </div>
 
@@ -915,8 +727,8 @@ const fmt=n=>n.toLocaleString('pt-BR');
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
 function genRoomCode(){return String(Math.floor(100000 + Math.random()*900000));}
 
-const KEY='barreiras-de-cores-v11';
-function defaultSave(){return{v:11,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
+const KEY='barreiras-de-cores-v1';
+function defaultSave(){return{v:1,diamonds:40,levels:{},endlessBest:0,inv:{charge:1,shield:1,trail:false},trailOn:false,
   settings:{sound:true,music:true,sens:1,invert:false},tutorialSeen:false,playerName:'',mpNameSet:false}}
 const Save={data:null,
   load(){let d=null;try{d=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -1004,55 +816,12 @@ const Ads={
   }
 };
 
-/* ================================================================
-   MULTIPLAYER — PeerJS v11.0 COM SPLIT-SCREEN ONLINE CORRIGIDO
-   - Tela dividida verticalmente (P2 em cima, P1 em baixo)
-   - Lógica de jogo iniciada corretamente para ambos os players
-   - Sincronização de posição em tempo real
-   - Handshake robusto via dados
-   - Modo Offline intacto
-   ================================================================ */
 const MP={
   peer:null, conn:null, isHost:false, roomId:null,
   myLives:3, oppLives:3, myScore:0, oppScore:0,
   oppName:'Jogador 2', active:false, ended:false, syncTimer:null,
   lastOppPeerId:null, myPeerId:null, waitingRematch:false,
-  hostName:'', joinAttempts:0, handshakeDone:false,
-  helloSent:false, pingSent:false,
-  
-  // Dados do oponente para renderização split-screen
-  oppPlayer: { x: 0.5, vx: 0, lives: 3, score: 0, immune: 0, trail: [] },
-
-  peerConfig: {
-    debug: 0,
-    config: {
-      iceServers: [
-        { urls: 'stun:stun.l.google.com:19302' },
-        { urls: 'stun:stun1.l.google.com:19302' },
-        { urls: 'stun:stun2.l.google.com:19302' },
-        { urls: 'stun:stun3.l.google.com:19302' },
-        { urls: 'stun:stun4.l.google.com:19302' },
-        { urls: 'stun:global.stun.twilio.com:3478' },
-        { 
-          urls: 'turn:openrelay.metered.ca:80',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        },
-        {
-          urls: 'turn:openrelay.metered.ca:443?transport=tcp',
-          username: 'openrelayproject',
-          credential: 'openrelayproject'
-        }
-      ],
-      iceCandidatePoolSize: 10,
-      iceTransportPolicy: 'all'
-    }
-  },
+  hostName:'',
 
   init(){ 
     this.loadRanking();
@@ -1112,62 +881,34 @@ const MP={
     this.isHost = true;
     this.ended = false;
     this.hostName = this.getMyName();
-    this.handshakeDone = false;
-    this.helloSent = false;
-    this.pingSent = false;
-    this.joinAttempts = 0;
-    
-    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
-    
     try{
-      this.peer = new Peer('bc-'+this.roomId, this.peerConfig);
-    }catch(e){ 
-      console.error('Erro ao criar Peer:', e);
-      toast('error','Erro ao criar sala.'); 
-      return; 
-    }
+      this.peer = new Peer('bc-'+this.roomId);
+    }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',(id)=>{
-      console.log('[HOST] Peer aberto:', id);
       this.myPeerId = id;
       $('#room-id-display').textContent = this.roomId;
       $('#room-created').style.display = 'block';
       $('#btn-create-room').disabled = true;
-      $('#room-status').textContent = 'Aguardando jogador entrar...';
+      $('#room-status').textContent = 'Aguardando jogador...';
       $('#room-status').className = 'multi-status waiting';
-      toast('info','Sala criada! Código: ' + this.roomId);
+      toast('info','Sala criada! Compartilhe o código');
     });
 
     this.peer.on('connection',(conn)=>{
-      console.log('[HOST] Cliente conectou!', conn.peer);
       this.conn = conn;
       this.setupConn();
-      $('#room-status').textContent = 'Jogador conectado! Iniciando handshake...';
-      $('#room-status').className = 'multi-status info';
-      
+      $('#room-status').textContent = 'Jogador conectado! Iniciando...';
+      $('#room-status').className = 'multi-status connected';
       setTimeout(()=>{
-        if(this.conn && !this.pingSent){
-          console.log('[HOST] Enviando ping...');
-          this.pingSent = true;
-          this.send({ type:'ping', name: this.hostName });
-        }
-      }, 1000);
-    });
-
-    this.peer.on('disconnected',()=>{
-      console.warn('[HOST] Desconectado do servidor, reconectando...');
-      try{ this.peer.reconnect(); }catch(e){}
+        this.send({ type:'hello-response', name: this.hostName });
+      }, 500);
+      setTimeout(()=>this.startGame(), 1500);
     });
 
     this.peer.on('error',(err)=>{
-      console.error('[HOST] Peer error:', err);
-      if(err.type === 'unavailable-id'){
-        toast('error','Código já em uso.');
-      } else if(err.type === 'network'){
-        toast('error','Erro de rede.');
-      } else {
-        toast('error','Erro: ' + (err.type || 'desconhecido'));
-      }
+      console.error(err);
+      toast('error','Erro ao criar sala');
       $('#btn-create-room').disabled = false;
     });
   },
@@ -1176,117 +917,40 @@ const MP={
     this.roomId = code;
     this.isHost = false;
     this.ended = false;
-    this.handshakeDone = false;
-    this.helloSent = false;
     const fullId = 'bc-'+code;
     this.lastOppPeerId = fullId;
     const myId = 'p-'+Math.floor(100000 + Math.random()*900000);
     this.myPeerId = myId;
-    this.joinAttempts = 0;
-    
-    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
-    if(this.conn){ try{this.conn.close();}catch(e){} this.conn=null; }
-    
-    $('#join-status').style.display = 'block';
-    $('#join-status').textContent = 'Conectando... (1/5)';
-    $('#join-status').className = 'multi-status waiting';
-    
     try{
-      this.peer = new Peer(myId, this.peerConfig);
-    }catch(e){ 
-      console.error('Erro ao criar Peer:', e);
-      $('#join-status').textContent = 'Erro ao conectar.';
-      $('#join-status').className = 'multi-status error';
-      toast('error','Erro ao conectar.'); 
-      return; 
-    }
+      this.peer = new Peer(myId);
+    }catch(e){ toast('error','PeerJS não carregou'); return; }
 
     this.peer.on('open',()=>{
-      console.log('[CLIENTE] Peer aberto:', myId);
-      this._doConnect(fullId, myId);
-    });
+      $('#join-status').style.display = 'block';
+      $('#join-status').textContent = 'Conectando...';
+      $('#join-status').className = 'multi-status waiting';
+      this.conn = this.peer.connect(fullId, { reliable: true });
 
-    this.peer.on('disconnected',()=>{
-      console.warn('[CLIENTE] Desconectado, reconectando...');
-      try{ this.peer.reconnect(); }catch(e){}
+      this.conn.on('open',()=>{
+        this.setupConn();
+        $('#join-status').textContent = 'Conectado! Aguardando início...';
+        $('#join-status').className = 'multi-status connected';
+        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
+      });
+
+      this.conn.on('error',(err)=>{
+        console.error(err);
+        $('#join-status').textContent = 'Erro ao conectar';
+        $('#join-status').className = 'multi-status error';
+      });
     });
 
     this.peer.on('error',(err)=>{
-      console.error('[CLIENTE] Peer error:', err);
-      if(err.type === 'peer-unavailable'){
-        $('#join-status').textContent = 'Sala não encontrada.';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Sala não encontrada.');
-      } else if(err.type === 'network'){
-        $('#join-status').textContent = 'Erro de rede.';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Erro de rede.');
-      } else {
-        $('#join-status').textContent = 'Erro: ' + (err.type || 'desconhecido');
-        $('#join-status').className = 'multi-status error';
-      }
+      console.error(err);
+      $('#join-status').style.display = 'block';
+      $('#join-status').textContent = 'Sala não encontrada';
+      $('#join-status').className = 'multi-status error';
     });
-  },
-
-  _doConnect(fullId, myId){
-    this.joinAttempts++;
-    console.log('[CLIENTE] Tentativa:', this.joinAttempts);
-    $('#join-status').textContent = 'Conectando... (' + this.joinAttempts + '/5)';
-    
-    this.conn = this.peer.connect(fullId, { 
-      reliable: true,
-      serialization: 'json'
-    });
-
-    this.conn.on('data',(data)=>this.handleData(data));
-
-    this.conn.on('error',(err)=>{
-      console.error('[CLIENTE] Connection error:', err);
-      if(this.joinAttempts < 5){
-        setTimeout(()=>{
-          this._doConnect(fullId, myId);
-        }, 2000);
-      } else {
-        $('#join-status').textContent = 'Falha após 5 tentativas.';
-        $('#join-status').className = 'multi-status error';
-        toast('error','Não foi possível conectar.');
-        this.joinAttempts = 0;
-      }
-    });
-
-    this.conn.on('close',()=>{
-      console.warn('[CLIENTE] Conexão fechada');
-      if(!this.active && !this.ended && !this.handshakeDone){
-        if(this.joinAttempts < 5){
-          setTimeout(()=>{
-            this._doConnect(fullId, myId);
-          }, 2000);
-        }
-      }
-    });
-
-    setTimeout(()=>{
-      if(this.conn && !this.helloSent){
-        console.log('[CLIENTE] Enviando hello...');
-        this.helloSent = true;
-        this.send({ type:'hello', name: this.getMyName(), peerId: myId });
-      }
-    }, 1000);
-
-    clearTimeout(this.pingTimer);
-    this.pingTimer = setTimeout(()=>{
-      if(!this.handshakeDone){
-        console.warn('[CLIENTE] Timeout - tentando novamente');
-        if(this.joinAttempts < 5){
-          this._doConnect(fullId, myId);
-        } else {
-          $('#join-status').textContent = 'Tempo esgotado. Host offline?';
-          $('#join-status').className = 'multi-status error';
-          toast('error','Tempo esgotado. Verifique se o host está online.');
-          this.joinAttempts = 0;
-        }
-      }
-    }, 45000);
   },
 
   setupConn(){
@@ -1303,72 +967,32 @@ const MP={
         this.goToMulti();
       }
     });
-    this.conn.on('error',(err)=>{
-      console.error('Conn error:', err);
-    });
   },
 
   handleData(data){
     if(!data || !data.type) return;
-    console.log('Recebido:', data.type, data);
-    
     switch(data.type){
-      case 'ping':
-        if(!this.isHost){
-          console.log('[CLIENTE] Recebeu ping do host!');
-          this.oppName = data.name || 'Jogador 2';
-          $('#opponent-name').textContent = this.oppName.toUpperCase();
-          this.handshakeDone = true;
-          clearTimeout(this.pingTimer);
-          $('#join-status').textContent = 'Handshake completo! Iniciando...';
-          $('#join-status').className = 'multi-status connected';
-          this.send({ type:'hello', name: this.getMyName(), peerId: this.myPeerId });
-        }
-        break;
-        
       case 'hello':
-        if(this.isHost){
-          console.log('[HOST] Recebeu hello do cliente!');
-          this.oppName = data.name || 'Jogador 2';
-          this.lastOppPeerId = data.peerId || this.lastOppPeerId;
-          $('#opponent-name').textContent = this.oppName.toUpperCase();
-          this.handshakeDone = true;
-          this.send({ type:'hello-response', name: this.hostName });
-          $('#room-status').textContent = 'Handshake completo! Iniciando partida...';
-          setTimeout(()=>{
-            this.send({ type:'start' });
-            this.startCountdown();
-          }, 500);
-        }
+        this.oppName = data.name || 'Jogador 2';
+        this.lastOppPeerId = data.peerId || this.lastOppPeerId;
+        $('#opponent-name').textContent = this.oppName.toUpperCase();
+        this.send({ type:'hello-response', name: this.hostName });
         break;
-        
       case 'hello-response':
-        if(!this.isHost){
-          console.log('[CLIENTE] Recebeu hello-response!');
-          this.oppName = data.name || 'Jogador 2';
-          $('#opponent-name').textContent = this.oppName.toUpperCase();
-          $('#join-status').textContent = 'Host confirmou! Aguardando início...';
-        }
+        this.oppName = data.name || 'Jogador 2';
+        $('#opponent-name').textContent = this.oppName.toUpperCase();
         break;
-        
-      case 'start':
-        this.startCountdown();
+      case 'sync':
+        this.oppScore = data.score || 0;
+        this.oppLives = data.lives ?? 3;
+        this.updateOppHUD();
         break;
-        
-      // CORREÇÃO: Novo tipo de mensagem para sincronizar estado do oponente
-      case 'sync-state':
-        if(data.x !== undefined) this.oppPlayer.x = data.x;
-        if(data.vx !== undefined) this.oppPlayer.vx = data.vx;
-        if(data.lives !== undefined) this.oppPlayer.lives = data.lives;
-        if(data.score !== undefined) this.oppPlayer.score = data.score;
-        if(data.immune !== undefined) this.oppPlayer.immune = data.immune;
-        if(data.trail) this.oppPlayer.trail = data.trail;
-        break;
-        
       case 'death':
         toast('info', this.oppName + ' perdeu 1 vida!');
         break;
-        
+      case 'start':
+        this.startCountdown();
+        break;
       case 'end':
         if(this.active && !this.ended){
           if(data.loser === 'me'){
@@ -1378,7 +1002,6 @@ const MP={
           }
         }
         break;
-        
       case 'rematch-request':
         const resultModal = document.getElementById('modal-result');
         if(resultModal) resultModal.remove();
@@ -1395,14 +1018,12 @@ const MP={
           }, 300);
         });
         break;
-        
       case 'rematch-accept':
         toast('success','Revanche aceita! Iniciando...');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.startCountdown();
         break;
-        
       case 'rematch-decline':
         toast('warn', this.oppName + ' não aceitou a revanche');
         this.waitingRematch = false;
@@ -1412,7 +1033,6 @@ const MP={
           this.goToMulti();
         }, 1500);
         break;
-        
       case 'rematch-cancel':
         toast('warn', this.oppName + ' cancelou a revanche');
         this.waitingRematch = false;
@@ -1425,25 +1045,12 @@ const MP={
 
   send(data){
     if(this.conn && this.conn.open){
-      try{ 
-        this.conn.send(data); 
-      }catch(e){
-        console.error('Erro ao enviar:', e);
-      }
+      try{ this.conn.send(data); }catch(e){}
     }
   },
 
   syncState(){
-    // CORREÇÃO: Enviar estado completo do jogador para split-screen
-    this.send({ 
-      type:'sync-state', 
-      x: G.player.x, 
-      vx: G.player.vx,
-      lives: MP.myLives,
-      score: G.score,
-      immune: G.immune,
-      trail: G.trail.slice(-10) // Enviar apenas últimas posições do rastro
-    });
+    this.send({ type:'sync', score: G.score, lives: this.myLives });
   },
 
   notifyDeath(){
@@ -1475,9 +1082,9 @@ const MP={
     const myId = this.myPeerId || ('p-'+Math.floor(100000 + Math.random()*900000));
     this.myPeerId = myId;
     try{
-      this.peer = new Peer(myId, this.peerConfig);
+      this.peer = new Peer(myId);
       this.peer.on('open',()=>{
-        this.conn = this.peer.connect(oppId, { reliable: true, serialization: 'json' });
+        this.conn = this.peer.connect(oppId, { reliable: true });
         this.conn.on('open',()=>{
           this.setupConn();
           this.send({ type:'hello', name: this.getMyName(), peerId: myId });
@@ -1497,7 +1104,7 @@ const MP={
       });
       this.peer.on('error',(err)=>{
         console.error(err);
-        toast('error','Erro ao reconectar');
+        toast('error','Erro ao reconectar com oponente');
         this.waitingRematch = false;
         $('#waiting-rematch').classList.remove('show');
         this.cleanup();
@@ -1524,6 +1131,11 @@ const MP={
     this.goToMulti();
   },
 
+  startGame(){
+    this.send({ type:'start' });
+    this.startCountdown();
+  },
+
   startCountdown(){
     this.active = true;
     this.ended = false;
@@ -1532,31 +1144,22 @@ const MP={
     this.oppLives = 3;
     this.myScore = 0;
     this.oppScore = 0;
-    
-    // Resetar dados do oponente
-    this.oppPlayer = { x: 0.5, vx: 0, lives: 3, score: 0, immune: 0, trail: [] };
 
     hideOv('ov-dead');
     hideOv('ov-complete');
     hideOv('ov-pause');
     $('#waiting-rematch').classList.remove('show');
 
-    // CORREÇÃO: Ativar modo split-screen e iniciar o jogo
     $('#multiplayer-hud').classList.add('show');
     this.updateMyHUD();
     this.updateOppHUD();
 
-    // CORREÇÃO: Iniciar o jogo corretamente para multiplayer
     startRun('endless', 0);
-    G.state = 'count';
-    G.cd = 3.45;
-    G.cdPrev = 99;
-    showCount('SEGURE CONFORTÁVEL…<br>⟵ INCLINE PARA MOVER ⟶');
 
     if(this.syncTimer) clearInterval(this.syncTimer);
     this.syncTimer = setInterval(()=>{
       if(this.active) this.syncState();
-    }, 100); // Atualizar mais frequentemente para movimento suave
+    }, 500);
 
     toast('success','Partida iniciada! VS ' + this.oppName);
   },
@@ -1685,19 +1288,11 @@ const MP={
   },
 
   cleanup(){
-    if(this.peer){ 
-      try{this.peer.destroy();}catch(e){} 
-      this.peer=null; 
-    }
+    if(this.peer){ try{this.peer.destroy();}catch(e){} this.peer=null; }
     this.conn = null;
     this.active = false;
     this.ended = false;
     this.waitingRematch = false;
-    this.handshakeDone = false;
-    this.helloSent = false;
-    this.pingSent = false;
-    this.joinAttempts = 0;
-    clearTimeout(this.pingTimer);
     $('#room-created').style.display = 'none';
     $('#btn-create-room').disabled = false;
     $('#join-status').style.display = 'none';
@@ -1785,13 +1380,8 @@ const Sensor={active:false,got:false,listening:false,lat:null,neutral:0,fbTimer:
       $('#btn-sensor-enable').textContent='ATIVAR';}}
 };
 
-// CORREÇÃO: Canvas para split-screen
-const p1Canvas=document.createElement('canvas'), p1Ctx=p1Canvas.getContext('2d');
-const p2Canvas=document.createElement('canvas'), p2Ctx=p2Canvas.getContext('2d');
-let W,H,DPR;
-
 const canvas=$('#bg'),ctx=canvas.getContext('2d');
-let anchor=H*.68,PR=14;
+let W=innerWidth,H=innerHeight,DPR=1,anchor=H*.68,PR=14;
 const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0,hueIdx:0,
   cam:0,nextY:.55,barCount:0,lastPrevY:null,passed:0,score:0,combo:0,perfects:0,runGems:0,special:0,
   revives:0,usedAd:false,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
@@ -1915,6 +1505,7 @@ function updateWorld(dt){
   G.gems=G.gems.filter(g=>!g.got&&g.y>G.cam-.5);
   G.barriers=G.barriers.filter(b=>b.y>G.cam-.5);
   genAhead();
+  // CORREÇÃO: verificar fim de fase no modo offline também
   if(G.mode==='level' && G.passed >= G.cfg.barriers){
     finish();
   }
@@ -1938,7 +1529,9 @@ function passBarrier(b,si){
   syncHUD();
 }
 
+// CORREÇÃO: função die() agora sincroniza cor corretamente no modo offline
 function die(type,info){
+  // Modo multiplayer
   if(MP.active || MP.ended || MP.waitingRematch){
     if(MP.active){
       MP.loseLife();
@@ -1960,8 +1553,12 @@ function die(type,info){
     G.state = 'play';
     return;
   }
+  
+  // Modo offline - CORREÇÃO: sincronizar cor com próxima barreira
   const b = info && info.b;
   if(b && !b.resolved){ b.resolved = true; shatter(b); }
+  
+  // Encontrar próxima barreira não resolvida
   const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
   if(nextBarrier){
     G.hueIdx = nextBarrier.idx;
@@ -1969,6 +1566,7 @@ function die(type,info){
     G.hueIdx++;
   }
   setPh(hueAt(G.hueIdx));
+  
   G.state='dead';G.deadT=0;G.deathInfo=Object.assign({type},info);
   burst(G.player.x,G.cam,hueAt(G.hueIdx),42);burst(G.player.x,G.cam,'#ffffff',14);ring(G.player.x,G.cam,hueAt(G.hueIdx));
   G.shake=16;flash('rgba(255,51,85,.35)',420);A.death();hideHint();
@@ -1979,8 +1577,30 @@ function die(type,info){
   G.deathInfo.rec=rec;Save.save();
 }
 
+// CORREÇÃO: função doRevive() agora sincroniza cor corretamente
+function doRevive(){
+  G.revives++;
+  const b=G.deathInfo&&G.deathInfo.b;
+  if(b&&!b.resolved){b.resolved=true;shatter(b);}
+  G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
+  
+  // Encontrar próxima barreira não resolvida
+  const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
+  if(nextBarrier){
+    G.hueIdx = nextBarrier.idx;
+  } else {
+    G.hueIdx++;
+  }
+  setPh(hueAt(G.hueIdx));
+  
+  G.immune=2.6;hideOv('ov-dead');
+  G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
+  toast('success','Revivido! Imune por 2,6s');
+}
+
 function finish(){
-  if(G.state === 'complete') return;
+  // CORREÇÃO: garantir que o jogo termine corretamente
+  if(G.state === 'complete') return; // já finalizou
   G.state='complete';G.completeT=0;G.panelShown=false;hideHint();
   const need=Math.ceil(G.cfg.barriers*.35);
   const stars=1+(G.revives===0?1:0)+(G.perfects>=need?1:0);
@@ -1991,22 +1611,7 @@ function finish(){
   G.compData={stars,reward,first,need,newBest};
   confettiBurst();A.fanfare();
 }
-function doRevive(){
-  G.revives++;
-  const b=G.deathInfo&&G.deathInfo.b;
-  if(b&&!b.resolved){b.resolved=true;shatter(b);}
-  G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
-  const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
-  if(nextBarrier){
-    G.hueIdx = nextBarrier.idx;
-  } else {
-    G.hueIdx++;
-  }
-  setPh(hueAt(G.hueIdx));
-  G.immune=2.6;hideOv('ov-dead');
-  G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
-  toast('success','Revivido! Imune por 2,6s');
-}
+
 function trySpecial(){
   if(G.state!=='play')return;
   if(G.immune>0)return;
@@ -2018,196 +1623,40 @@ function trySpecial(){
 function activateSpecial(){G.immune=5;A.special();flash('rgba(33,230,255,.22)',350);
   ring(G.player.x,G.cam,190);burst(G.player.x,G.cam,'#21e6ff',20);toast('success','IMUNE por 5s!');}
 
-function resize(){
-  W=innerWidth;H=innerHeight;DPR=Math.min(1.5,devicePixelRatio||1);
-  
-  // Resize main canvas for single player
-  canvas.width=W*DPR;canvas.height=H*DPR;
+function resize(){W=innerWidth;H=innerHeight;DPR=Math.min(1.5,window.devicePixelRatio||1);
+  canvas.width=Math.round(W*DPR);canvas.height=Math.round(H*DPR);
   canvas.style.width=W+'px';canvas.style.height=H+'px';
-  ctx.setTransform(DPR,0,0,DPR,0,0);anchor=H*.68;PR=clamp(Math.min(W,H)*.028,9,16);gKey='';
-  
-  // Resize split-screen canvases
-  p1Canvas.width=W*DPR;p1Canvas.height=(H/2)*DPR;
-  p1Canvas.style.width=W+'px';p1Canvas.style.height=(H/2)+'px';
-  p1Ctx.setTransform(DPR,0,0,DPR,0,0);
-  
-  p2Canvas.width=W*DPR;p2Canvas.height=(H/2)*DPR;
-  p2Canvas.style.width=W+'px';p2Canvas.style.height=(H/2)+'px';
-  p2Ctx.setTransform(DPR,0,0,DPR,0,0);
-  
-  anchor=(H/2)*.68;PR=clamp(Math.min(W,H/2)*.025,8,14);
-}
-
+  ctx.setTransform(DPR,0,0,DPR,0,0);anchor=H*.68;PR=clamp(Math.min(W,H)*.028,9,16);gKey='';}
 function buildAmbient(){const r=mulberry32(777);G.stars=[];G.dust=[];
   [[40,.10,.9],[30,.22,1.4],[22,.42,2.1]].forEach(L=>{for(let i=0;i<L[0];i++)G.stars.push({x:r(),y:r(),par:L[1],s:L[2]*(.6+.8*r()),tw:.5+2*r(),ph:r()*9});});
   for(let i=0;i<24;i++)G.dust.push({x:r(),y:r(),s:1+2.5*r(),v:.5+r(),ph:r()*9});}
 
-// CORREÇÃO: Função de renderização para split-screen
-function renderSplitScreen(playerIndex, isOpponent){
-  const p = isOpponent ? MP.oppPlayer : G.player;
-  const ph = hueAt(G.hueIdx + (isOpponent ? 180 : 0));
-  const halfH = H/2;
-  const c = isOpponent ? p2Ctx : p1Ctx;
-  
-  c.fillStyle='#0a0520';c.fillRect(0,0,W,halfH);
-  
-  // Stars
-  for(const s of G.stars){
-    const y=mod(s.y+G.cam*s.par,1)*halfH;
-    c.fillStyle=`rgba(200,200,255,${.2+.4*Math.abs(Math.sin(G.rt*s.tw+s.ph))})`;
-    c.fillRect(s.x*W,y,s.s,s.s);
-  }
-  
-  // Dust
-  c.fillStyle='rgba(150,140,200,.1)';
-  for(const d of G.dust){
-    const y=mod(d.y-G.rt*d.v*.01,1)*halfH,x=(d.x+Math.sin(G.rt*.3+d.ph)*.01)*W;
-    c.beginPath();c.arc(x,y,d.s,0,TAU);c.fill();
-  }
-  
-  c.save();
-  if(G.shake>.2)c.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
-  
-  // Barriers
-  for(const b of G.barriers){
-    if(b.resolved)continue;
-    const sy=anchor-(b.y-G.cam)*halfH;if(sy<-50||sy>halfH+50)continue;
-    const th=b.th*halfH,w=W/b.segs;
-    for(let i=0;i<b.segs;i++){
-      const x0=(i/b.segs)*W;
-      c.fillStyle=hueCSS(b.hues[i],100,50,.15);c.fillRect(x0-2,sy-th-3,w+4,th+6);
-      c.fillStyle=hueCSS(b.hues[i],100,55);c.fillRect(x0,sy-th,w,th);
-      c.fillStyle=hueCSS(b.hues[i],100,70,.9);c.fillRect(x0,sy-th,w,2);
-      c.fillStyle=hueCSS(b.hues[i],100,35);c.fillRect(x0,sy-2,w,2);
-    }
-    c.fillStyle='rgba(5,3,15,.8)';
-    for(let i=0;i<b.segs;i++){const x=(i/b.segs)*W;c.fillRect(x-1,sy-th,2,th);}
-  }
-  
-  // Gems
-  for(const g of G.gems){
-    const y=anchor-(g.y-G.cam)*halfH;if(y<-20||y>halfH+20)continue;
-    const x=g.x*W,bob=Math.sin(G.rt*2+g.t)*3;
-    const gl=c.createRadialGradient(x,y+bob,0,x,y+bob,18);gl.addColorStop(0,'rgba(0,255,255,.3)');gl.addColorStop(1,'transparent');
-    c.fillStyle=gl;c.fillRect(x-18,y+bob-18,36,36);
-    c.save();c.translate(x,y+bob);c.rotate(Math.sin(G.rt*1.5+g.t)*.2);
-    c.beginPath();c.moveTo(0,-8);c.lineTo(6,-2);c.lineTo(0,8);c.lineTo(-6,-2);c.closePath();
-    c.fillStyle='#8ef';c.fill();c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1;c.stroke();
-    c.restore();
-  }
-  
-  // Enemies
-  for(const e of G.enemies){
-    const y=anchor-(e.y-G.cam)*halfH;if(y<-30||y>halfH+30)continue;
-    const x=e.x*W,r=PR*.7,rot=G.time*1.2+e.phase;
-    const gl=c.createRadialGradient(x,y,0,x,y,r*2);gl.addColorStop(0,'rgba(255,50,80,.2)');gl.addColorStop(1,'transparent');
-    c.fillStyle=gl;c.fillRect(x-r*2,y-r*2,r*4,r*4);
-    c.strokeStyle='rgba(255,50,80,.8)';c.lineWidth=2;c.beginPath();
-    for(let i=0;i<6;i++){const a=rot+i*TAU/6;c.moveTo(x+Math.cos(a)*r*.6,y+Math.sin(a)*r*.6);c.lineTo(x+Math.cos(a)*r*1.2,y+Math.sin(a)*r*1.2);}
-    c.stroke();
-    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle='#150b2c';c.fill();c.strokeStyle='#f35';c.lineWidth=1.5;c.stroke();
-    c.beginPath();c.arc(x,y,r*.35,0,TAU);c.fillStyle='#f35';c.fill();
-  }
-  
-  // Trail
-  const trail = isOpponent ? MP.oppPlayer.trail : G.trail;
-  const n=trail.length;
-  for(let i=0;i<n;i++){
-    const t=trail[i],y=anchor-(t.y-G.cam)*halfH;if(y>halfH+15)continue;
-    const f=(i+1)/n;
-    c.fillStyle=hueCSS(t.h,100,55,f*.35);
-    c.beginPath();c.arc(t.x*W,y,PR*(.2+.5*f),0,TAU);c.fill();
-  }
-  
-  // Player
-  const x=p.x*W,y=anchor,r=PR*(1+G.pop*.2);
-  const gl=c.createRadialGradient(x,y,0,x,y,r*3);gl.addColorStop(0,p.color+'66');gl.addColorStop(1,'transparent');
-  c.fillStyle=gl;c.fillRect(x-r*3,y-r*3,r*6,r*6);
-  c.save();c.translate(x,y);c.rotate(p.vx*.2);c.scale(1+Math.abs(p.vx)*.1,1-Math.abs(p.vx)*.05);
-  const bg=c.createRadialGradient(-r*.2,-r*.3,r*.1,0,0,r);
-  bg.addColorStop(0,'#fff');bg.addColorStop(.4,p.color);bg.addColorStop(1,hueCSS(hueAt(G.hueIdx+(isOpponent?180:0)),100,35));
-  c.beginPath();c.arc(0,0,r,0,TAU);c.fillStyle=bg;c.fill();
-  c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=1.5;c.stroke();c.restore();
-  
-  if(p.immune>0){
-    c.save();c.translate(x,y);c.rotate(G.rt*2);
-    c.strokeStyle='rgba(255,255,255,.8)';c.lineWidth=2;c.beginPath();
-    for(let i=0;i<6;i++){const a=i*TAU/6,rr=r+7;i?c.lineTo(Math.cos(a)*rr,Math.sin(a)*rr):c.moveTo(Math.cos(a)*rr,Math.sin(a)*rr);}
-    c.closePath();c.stroke();c.restore();
-  }
-  
-  // Parts (only for self)
-  if(!isOpponent){
-    for(const part of G.parts){
-      const y=anchor-(part.y-G.cam)*halfH,x=part.x*W,a=1-part.t;
-      if(part.type==='ring'){c.strokeStyle=hueCSS(part.h,100,60,a);c.lineWidth=2*a;
-        c.beginPath();c.arc(x,y,8+part.t*60,0,TAU);c.stroke();}
-      else if(part.size){c.save();c.translate(x,y);c.rotate(part.rot||0);
-        c.globalAlpha=a;c.fillStyle=part.color||hueCSS(part.h,100,55);
-        c.fillRect(-part.size/2,-part.size/4,part.size,part.size/2);c.restore();}
-      else{c.globalAlpha=a;c.fillStyle=part.color||'#fff';
-        c.beginPath();c.arc(x,y,part.size||2,0,TAU);c.fill();c.globalAlpha=1;}
-    }
-    
-    // Texts (only for self)
-    c.textAlign='center';
-    for(const t of G.texts){
-      const y=anchor-(t.y-G.cam)*halfH,x=clamp(t.x*W,30,W-30),a=1-t.t;
-      c.font='bold 13px Bungee, sans-serif';
-      c.globalAlpha=a;c.lineWidth=3;c.strokeStyle='rgba(0,0,0,.7)';
-      c.strokeText(t.txt,x,y);c.fillStyle=t.color;c.fillText(t.txt,x,y);c.globalAlpha=1;
-    }
-    
-    // Confetti (only for self)
-    for(const cc of G.confetti){c.save();c.translate(cc.x,cc.y);c.rotate(cc.rot);
-      c.globalAlpha=1-cc.t;c.fillStyle=hueCSS(cc.hue,100,55);c.fillRect(-cc.w/2,-cc.h/2,cc.w,cc.h);c.restore();}
-  }
-  
-  c.restore();
-  
-  // Speed lines
-  if(G.speed>.25){c.strokeStyle=`rgba(${mod(ph,360)>180?'0,255,255':'255,0,255'},.05)`;c.lineWidth=1;
-    for(let i=0;i<6;i++){const x=mod(i*.17+i*i*.03,1)*W,y=mod(G.rt*(.8+i*.1)+i*.3,1)*(halfH+60)-30;
-      c.beginPath();c.moveTo(x,y);c.lineTo(x,y+halfH*.08);c.stroke();}}
-}
-
 function render(){
-  if(MP.active){
-    // CORREÇÃO: Renderizar split-screen com ordem correta
-    // Metade Superior: Jogador 2 (Oponente)
-    renderSplitScreen(1, true); 
-    // Metade Inferior: Jogador 1 (Você)
-    renderSplitScreen(0, false);
-  } else {
-    // Render normal single player
-    const ph=hueAt(G.hueIdx);
-    const key=ph.toFixed(1)+'|'+W+'|'+H;
-    if(key!==gKey){gKey=key;
-      gBg=ctx.createLinearGradient(0,0,0,H);gBg.addColorStop(0,hueCSS(ph,55,7));gBg.addColorStop(.5,'#070417');gBg.addColorStop(1,hueCSS(ph+70,45,9));
-      gGl1=ctx.createRadialGradient(-W*.05,H*.45,0,-W*.05,H*.45,H*.75);gGl1.addColorStop(0,hueCSS(ph,100,55,.13));gGl1.addColorStop(1,'transparent');
-      gGl2=ctx.createRadialGradient(W*1.05,H*.6,0,W*1.05,H*.6,H*.7);gGl2.addColorStop(0,hueCSS(ph+50,100,55,.11));gGl2.addColorStop(1,'transparent');}
-    ctx.fillStyle=gBg;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle=gGl1;ctx.fillRect(0,0,W,H);
-    ctx.fillStyle=gGl2;ctx.fillRect(0,0,W,H);
-    for(const s of G.stars){const y=mod(s.y+G.cam*s.par,1)*H,a=.22+.5*Math.abs(Math.sin(G.rt*s.tw+s.ph));
-      ctx.fillStyle=s.par>.3?hueCSS(ph,80,75,a):`rgba(244,241,255,${a})`;
-      ctx.fillRect(s.x*W,y,s.s,s.s);}
-    ctx.fillStyle='rgba(167,157,214,.14)';
-    for(const d of G.dust){const y=mod(d.y-G.rt*d.v*.015,1)*H,x=(d.x+Math.sin(G.rt*.4+d.ph)*.01)*W;
-      ctx.beginPath();ctx.arc(x,y,d.s,0,TAU);ctx.fill();}
-    ctx.save();
-    if(G.shake>.2)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
-    drawBarriers();drawGems();drawEnemies();drawTrail();if(G.state!=='dead')drawPlayer(ph);
-    drawParts();drawTexts();
-    ctx.restore();
-    drawConfetti();
-    if(G.state==='play'&&(G.speed>.3||G.immune>0)){ctx.strokeStyle=hueCSS(ph,100,70,.07);ctx.lineWidth=2;
-      for(let i=0;i<9;i++){const x=mod(i*.113+i*i*.037,1)*W,y=mod(G.rt*(1.1+i*.13)+i*.23,1)*(H+80)-40;
-        ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+H*.12);ctx.stroke();}}
-  }
+  const ph=hueAt(G.hueIdx);
+  const key=ph.toFixed(1)+'|'+W+'|'+H;
+  if(key!==gKey){gKey=key;
+    gBg=ctx.createLinearGradient(0,0,0,H);gBg.addColorStop(0,hueCSS(ph,55,7));gBg.addColorStop(.5,'#070417');gBg.addColorStop(1,hueCSS(ph+70,45,9));
+    gGl1=ctx.createRadialGradient(-W*.05,H*.45,0,-W*.05,H*.45,H*.75);gGl1.addColorStop(0,hueCSS(ph,100,55,.13));gGl1.addColorStop(1,'transparent');
+    gGl2=ctx.createRadialGradient(W*1.05,H*.6,0,W*1.05,H*.6,H*.7);gGl2.addColorStop(0,hueCSS(ph+50,100,55,.11));gGl2.addColorStop(1,'transparent');}
+  ctx.fillStyle=gBg;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=gGl1;ctx.fillRect(0,0,W,H);
+  ctx.fillStyle=gGl2;ctx.fillRect(0,0,W,H);
+  for(const s of G.stars){const y=mod(s.y+G.cam*s.par,1)*H,a=.22+.5*Math.abs(Math.sin(G.rt*s.tw+s.ph));
+    ctx.fillStyle=s.par>.3?hueCSS(ph,80,75,a):`rgba(244,241,255,${a})`;
+    ctx.fillRect(s.x*W,y,s.s,s.s);}
+  ctx.fillStyle='rgba(167,157,214,.14)';
+  for(const d of G.dust){const y=mod(d.y-G.rt*d.v*.015,1)*H,x=(d.x+Math.sin(G.rt*.4+d.ph)*.01)*W;
+    ctx.beginPath();ctx.arc(x,y,d.s,0,TAU);ctx.fill();}
+  ctx.save();
+  if(G.shake>.2)ctx.translate((Math.random()-.5)*G.shake,(Math.random()-.5)*G.shake);
+  drawBarriers();drawGems();drawEnemies();drawTrail();if(G.state!=='dead')drawPlayer(ph);
+  drawParts();drawTexts();
+  ctx.restore();
+  drawConfetti();
+  if(G.state==='play'&&(G.speed>.3||G.immune>0)){ctx.strokeStyle=hueCSS(ph,100,70,.07);ctx.lineWidth=2;
+    for(let i=0;i<9;i++){const x=mod(i*.113+i*i*.037,1)*W,y=mod(G.rt*(1.1+i*.13)+i*.23,1)*(H+80)-40;
+      ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+H*.12);ctx.stroke();}}
 }
-
-// Original render functions kept for single player mode
 function drawBarriers(){
   const tutorial=G.mode==='level'&&G.level<=5;
   for(const b of G.barriers){
@@ -2608,7 +2057,6 @@ function bindUI(){
     const id = $('#room-id-input').value.trim();
     if(!id){ toast('warn','Digite o código da sala'); return; }
     if(!/^\d{6}$/.test(id)){ toast('warn','Código deve ter 6 números'); return; }
-    MP.joinAttempts = 0;
     MP.joinRoom(id);
   });
   $('#btn-cancel-wait').addEventListener('click',()=>{
