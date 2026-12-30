@@ -1415,7 +1415,7 @@ else{die('enemy',{e});return;}}}
 G.enemies=G.enemies.filter(e=>!e.dead&&e.y>G.cam-.5);
 for(const g of G.gems){const dx=(P.x-g.x)*W,dy=(G.cam-g.y)*H,rr=PR+13;
 if(!g.got&&dx*dx+dy*dy<rr*rr){g.got=true;G.runGems++;Save.data.diamonds++;Save.save();
-G.score+=25;addText(g.x,g.y,'+25 💎','#8ef4ff',false);burst(g.x,g.y,'#21e6ff',12);A.diamond();refreshWallet();syncHUD();}}
+G.score+=1;addText(g.x,g.y,'+1 💎','#8ef4ff',false);burst(g.x,g.y,'#21e6ff',12);A.diamond();refreshWallet();syncHUD();}}
 G.gems=G.gems.filter(g=>!g.got&&g.y>G.cam-.5);
 G.barriers=G.barriers.filter(b=>b.y>G.cam-.5);
 genAhead();
