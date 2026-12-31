@@ -1323,10 +1323,15 @@ moving:n>=14,moveAmp:Math.min(.20,.05+.17*t),
 gemProb:.5};}
 function dynCfg(idx){
 if(G.mode==='level'||G.mode==='attract')return G.cfg;
-const baseSpread = Math.max(32, 80 - idx * 0.4);
-return {segments: 3 + Math.min(3, Math.floor(idx / 12)), spread: baseSpread,
-enemyProb: idx < 4 ? 0 : Math.min(.85, idx * 0.02), enemyFreq: .4 + Math.min(.8, idx * 0.012),
-moving: idx >= 15, moveAmp: Math.min(.20, .05 + idx * 0.003), gemProb: .5};}
+return {
+    segments: Math.min(4, 3 + Math.floor(idx / 20)),
+    spread: Math.max(60, 80 - idx * 0.08),
+    enemyProb: idx < 4 ? 0 : Math.min(.85, idx * 0.02),
+    enemyFreq: .4 + Math.min(.8, idx * 0.012),
+    moving: false,
+    moveAmp: 0,
+    gemProb: .5
+};}
 const hueAt=k=>mod(G.hueStart+k*137.508,360);
 const bOff=b=>b.amp?b.amp*Math.sin(G.time*b.freq*TAU+b.phase):0;
 const segCenter=(b,i)=>mod((i+.5)/b.segs+bOff(b),1);
