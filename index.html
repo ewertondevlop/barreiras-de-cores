@@ -429,7 +429,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
 <button id="btn-multi" class="btn ghost"><svg class="ic"><use href="#i-users"/></svg>MULTI</button>
 </div>
 </div>
-<p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.0<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
+<p class="menu-foot rise" style="--i:6">60 FASES + MODO INFINITO + MULTIPLAYER<br>MOVIMENTO PELO SENSOR DO CELULAR · v4.3<br>Desenvolvido por <b style="color:var(--cyan)">ewdeveloper</b></p>
 </div>
 </section>
 <section id="screen-levels" class="screen">
@@ -578,11 +578,11 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
 <div class="reason" id="dead-reason"></div>
 <div class="big-score" id="dead-score">0</div>
 <span class="rec-chip" id="dead-rec">★ NOVO RECORDE!</span>
-<button id="btn-revive-ad" class="btn primary"><svg class="ic"><use href="#i-play"/></svg><span>CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO · 1× POR MORTE</span></span></button>
+<button id="btn-revive-ad" class="btn primary"><svg class="ic"><use href="#i-play"/></svg><span>CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO</span></span></button>
 <button id="btn-revive-gem" class="btn ghost" style="border-color:rgba(33,230,255,.4);color:var(--cyan)"><svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>REVIVER · 30 💎</button>
 <button id="btn-restart-d" class="btn ghost"><svg class="ic"><use href="#i-restart"/></svg>RECOMEÇAR</button>
 <button id="btn-quit-d" class="linkbtn">VOLTAR AO MAPA</button>
-<p class="note">Assista ao anúncio premiado para continuar.</p>
+<p class="note">Reviva quantas vezes quiser para continuar!</p>
 </div>
 </div>
 <div id="ov-complete" class="ov">
@@ -651,7 +651,7 @@ border-radius:13px;padding:10px 16px;font-size:12.5px;font-weight:600;box-shadow
 <div class="set-row"><span>Inverter eixo<span class="desc">Inclinar direita = mover esquerda</span></span><label class="switch"><input type="checkbox" id="set-invert"><span class="tr"></span></label></div>
 <div class="set-row"><span>Sensor<span class="desc" id="sensor-status">Aguardando…</span></span><button id="btn-sensor-enable" class="btn ghost small">ATIVAR</button></div>
 <button id="btn-reset" class="btn danger small" style="margin-top:8px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>ZERAR PROGRESSO</button>
-<p class="note">Barreiras de Cores v4.0 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
+<p class="note">Barreiras de Cores v4.3 · Multiplayer PeerJS<br>Desenvolvido por ewdeveloper</p>
 </div>
 </div>
 <div id="modal-pay" class="modal" role="dialog" aria-modal="true">
@@ -768,7 +768,11 @@ native:(typeof window.Android!=='undefined' && typeof window.Android.showRewarde
 pending:null,
 showRewarded(cb){
 cb=cb||{};
-if(!this.native){toast('warn','Anúncio indisponível');cb.onClose&&cb.onClose();return;}
+if(!this.native){
+// Sem Android (navegador): simula o anúncio para permitir testes do revive
+setTimeout(()=>{if(cb.onReward)cb.onReward();if(cb.onClose)cb.onClose();},800);
+return;
+}
 if(this.pending){toast('warn','Aguarde…');return;}
 this.pending={cb,shown:false,reward:false,
 t:setTimeout(()=>{if(this.pending&&!this.pending.shown){toast('warn','Anúncio não abriu');this.settle(false);}},15000)};
@@ -1302,7 +1306,7 @@ const canvas=$('#bg'),ctx=canvas.getContext('2d');
 let W=innerWidth,H=innerHeight,DPR=1,anchor=H*.68,PR=14;
 const G={state:'menu',mode:'attract',level:0,cfg:null,rng:Math.random,hueStart:0,hueIdx:0,
 cam:0,nextY:.55,barCount:0,lastPrevY:null,passed:0,score:0,combo:0,perfects:0,runGems:0,special:0,
-revives:0,usedAd:false,usedGem:false,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
+revives:0,immune:0,pendingShield:false,shake:0,pop:0,time:0,rt:0,frame:0,
 deadT:0,completeT:0,panelShown:false,compData:null,deathInfo:null,hintT:0,sparkAcc:0,immuneAcc:0,
 speed:.16,cd:0,cdPrev:0,lastTilt:0,_wasImmune:false,
 player:{x:.5,vx:0},trail:[],barriers:[],enemies:[],gems:[],parts:[],texts:[],confetti:[],
@@ -1333,7 +1337,7 @@ G.cfg=mode==='level'?levelCfg(level):mode==='endless'?{barriers:Infinity,gemProb
 G.rng=mulberry32(mode==='level'?level*7919+11:(Math.random()*1e9|0));
 G.hueStart=mode==='level'?(level*47)%360:Math.floor(Math.random()*360);
 G.cam=0;G.nextY=.55;G.barCount=0;G.lastPrevY=null;G.passed=0;G.score=0;G.combo=0;G.perfects=0;G.runGems=0;
-G.special=mode==='attract'?0:.25;G.revives=0;G.usedAd=false;G.usedGem=false;G.immune=0;G.pendingShield=false;
+G.special=mode==='attract'?0:.25;G.revives=0;G.immune=0;G.pendingShield=false;
 G.shake=0;G.pop=0;G.deadT=0;G.completeT=0;G.panelShown=false;G.compData=null;G.deathInfo=null;
 G.hintT=0;G.time=0;G.hueIdx=0;G.player.x=.5;G.player.vx=0;G.lastTilt=0;G._wasImmune=false;
 G.trail=[];G.barriers=[];G.enemies=[];G.gems=[];G.parts=[];G.texts=[];G.confetti=[];
@@ -1419,8 +1423,10 @@ G.score+=25;addText(g.x,g.y,'+25 💎','#8ef4ff',false);burst(g.x,g.y,'#21e6ff',
 G.gems=G.gems.filter(g=>!g.got&&g.y>G.cam-.5);
 G.barriers=G.barriers.filter(b=>b.y>G.cam-.5);
 genAhead();
-// CORREÇÃO FINAL: verificar fim de fase de forma robusta
-if(G.mode==='level' && G.passed >= G.cfg.barriers && G.state==='play'){
+// ★★★ CORREÇÃO DEFINITIVA DO LOOP ★★★
+// Finaliza a fase quando: passou de todas as barreiras OU todas foram geradas e nenhuma está pendente.
+// Isso cobre o caso de morrer na última barreira e reviver (a barreira já fica "resolved" e o passed trava).
+if(G.mode==='level' && (G.passed >= G.cfg.barriers || (G.barCount >= G.cfg.barriers && !G.barriers.some(b=>!b.resolved)))){
 finish();
 }
 }
@@ -1465,7 +1471,7 @@ return;
 G.state = 'play';
 return;
 }
-// Modo offline
+// Modo offline - sincroniza cor com próxima barreira
 const b = info && info.b;
 if(b && !b.resolved){ b.resolved = true; shatter(b); }
 const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
@@ -1484,24 +1490,23 @@ rec=G.score>L.best&&G.score>0;if(rec)L.best=G.score;}
 else if(G.mode==='endless'){rec=G.score>Save.data.endlessBest;if(rec)Save.data.endlessBest=G.score;}
 G.deathInfo.rec=rec;Save.save();
 }
-// CORREÇÃO DO BUG DO LOOP: função doRevive() limpa obstáculos próximos
+// ★★★ REVIVE CORRIGIDO: continua de onde parou e FINALIZA se chegou na META ★★★
 function doRevive(){
 G.revives++;
 const b=G.deathInfo&&G.deathInfo.b;
 if(b&&!b.resolved){b.resolved=true;shatter(b);}
-// Limpeza agressiva para evitar loop no final da fase
-G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>1.2);
-G.barriers=G.barriers.filter(bar=>!bar.resolved && bar.y > G.cam + 0.8);
-// Encontrar próxima barreira não resolvida
+G.enemies=G.enemies.filter(e=>Math.abs(e.y-G.cam)>.6);
+// Se não existe mais barreira à frente (morte na última barreira / META), finaliza a fase imediatamente.
+if(G.mode==='level' && G.barCount >= G.cfg.barriers && !G.barriers.some(x=>!x.resolved)){
+hideOv('ov-dead');
+finish();
+return;
+}
+// Continua de onde parou: puxa a cor da próxima barreira à frente
 const nextBarrier = G.barriers.find(x => !x.resolved && x.y > G.cam);
 if(nextBarrier){
 G.hueIdx = nextBarrier.idx;
 } else {
-// Se não há próxima barreira, verificar se a fase deve terminar
-if(G.mode==='level' && G.passed >= G.cfg.barriers){
-finish();
-return;
-}
 G.hueIdx++;
 }
 setPh(hueAt(G.hueIdx));
@@ -1509,14 +1514,10 @@ G.immune=2.6;hideOv('ov-dead');
 G.state='count';G.cd=1.45;G.cdPrev=99;showCount('DE VOLTA…');
 toast('success','Revivido! Imune por 2,6s');
 }
-// CORREÇÃO: finish() com proteção contra loop
 function finish(){
-if(G.state === 'complete' || G.state === 'dead') return;
-// Força estado complete imediatamente
+if(G.state === 'complete') return; // já finalizou
 G.state='complete';G.completeT=0;G.panelShown=false;hideHint();
-// Limpa todos os obstáculos para evitar processamento adicional
-G.enemies=[];
-G.barriers=G.barriers.filter(b=>b.resolved);
+G.enemies=[]; // limpa inimigos para evitar qualquer processamento restante
 const need=Math.ceil(G.cfg.barriers*.35);
 const stars=1+(G.revives===0?1:0)+(G.perfects>=need?1:0);
 const L=Save.data.levels[G.level]||(Save.data.levels[G.level]={stars:0,best:0});
@@ -1739,11 +1740,13 @@ $('#dead-reason').innerHTML=d.type==='enemy'
 :'Sua cor <span class="sw" style="background:'+hueCSS(d.need)+';color:'+hueCSS(d.need)+'"></span> bateu em <span class="sw" style="background:'+hueCSS(d.hit)+';color:'+hueCSS(d.hit)+'"></span> — cor errada!';
 $('#dead-score').textContent=fmt(G.score);
 $('#dead-rec').classList.toggle('show',!!d.rec);
-const ad=$('#btn-revive-ad');ad.disabled=G.usedAd;
-ad.querySelector('span').innerHTML=G.usedAd?'ANÚNCIO JÁ USADO<span class="sub">1× POR PARTIDA</span>':'CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO · 1× POR MORTE</span>';
-const gem=$('#btn-revive-gem');const can=!G.usedGem&&Save.data.diamonds>=30;
+// Anúncio: SEMPRE disponível (sem limite)
+const ad=$('#btn-revive-ad');ad.disabled=false;
+ad.querySelector('span').innerHTML='CONTINUAR<span class="sub">VER ANÚNCIO PREMIADO</span>';
+// Diamante: disponível quantas vezes quiser, só precisa ter saldo
+const gem=$('#btn-revive-gem');const can=Save.data.diamonds>=30;
 gem.disabled=!can;gem.innerHTML='<svg class="ic" style="width:18px;height:18px"><use href="#i-gem"/></svg>'+
-(G.usedGem?'DIAMANTES JÁ USADOS':Save.data.diamonds<30?'REVIVER · 30 💎 (insuficiente)':'REVIVER · 30 💎');
+(Save.data.diamonds<30?'REVIVER · 30 💎 (insuficiente)':'REVIVER · 30 💎');
 $('#ov-dead').classList.add('show');
 }
 function showCompletePanel(){
@@ -1895,10 +1898,12 @@ $('#pause-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
 $('#btn-calib').addEventListener('click',()=>{A.click();Sensor.calibrate();});
 $('#btn-special').addEventListener('click',trySpecial);
 $('#pause-sens').addEventListener('input',e=>setSens(+e.target.value));
-$('#btn-revive-ad').addEventListener('click',()=>{if(G.usedAd)return;A.click();
-Ads.showRewarded({onReward:()=>{G.usedAd=true;doRevive();},onClose:()=>{}});});
-$('#btn-revive-gem').addEventListener('click',()=>{if(G.usedGem||Save.data.diamonds<30)return;
-Save.data.diamonds-=30;G.usedGem=true;Save.save();refreshWallet();A.click();doRevive();});
+// Revive por anúncio: SEM LIMITE
+$('#btn-revive-ad').addEventListener('click',()=>{A.click();
+Ads.showRewarded({onReward:()=>{doRevive();},onClose:()=>{}});});
+// Revive por diamante: SEM LIMITE (só precisa ter saldo)
+$('#btn-revive-gem').addEventListener('click',()=>{if(Save.data.diamonds<30)return;
+Save.data.diamonds-=30;Save.save();refreshWallet();A.click();doRevive();});
 $('#btn-restart-d').addEventListener('click',()=>{A.click();startRun(G.mode==='endless'?'endless':'level',G.level);});
 $('#btn-quit-d').addEventListener('click',()=>{A.click();showScreen('screen-levels');});
 $('#btn-next').addEventListener('click',()=>{A.click();
