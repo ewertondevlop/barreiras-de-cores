@@ -769,7 +769,7 @@ pending:null,
 showRewarded(cb){
 cb=cb||{};
 if(!this.native){
-// Sem Android (navegador): simula o anúncio para permitir testes do revive
+// Teste no navegador: simula o anúncio
 setTimeout(()=>{if(cb.onReward)cb.onReward();if(cb.onClose)cb.onClose();},800);
 return;
 }
